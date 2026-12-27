@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bốc điện: thiết lập và duyệt</title>
+<style>
+:root{--paper:#F7FAFD;--ink:#0A2540;--mute:#5C6795;--accent:#0B4FD9;--line:#D9E3F0;--bad:#D00000;--good:#3E8914}
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line);padding:14px 28px 0}
+h1{font-size:20px;margin:0}h2{font-size:18px;margin:26px 0 6px}h3{font-size:15px;margin:18px 0 6px}
+.sub{color:var(--mute);font-size:13.5px}p{max-width:78ch;margin:6px 0 12px}
+main{padding:6px 28px 90px;max-width:1500px}
+nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;white-space:nowrap}
+nav button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+nav .n{background:#FBE5E5;color:var(--bad);border-radius:9px;padding:0 7px;margin-left:6px;font-size:12.5px;font-weight:600}
+button,select,input{font:inherit;color:var(--ink);background:#fff;border:1px solid #C5D3E8;border-radius:6px;padding:5px 10px;min-height:34px;max-width:100%}
+input[type=checkbox],input[type=radio]{min-height:0;width:16px;height:16px;padding:0;flex:none}
+input[type=number]{width:104px;text-align:right}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+a{color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px;border-bottom:1px solid #C5D3E8;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #E8EEF6;vertical-align:middle}
+.r{text-align:right}tr.part td{font-weight:600;padding-top:18px;border-bottom-color:#C5D3E8}
+td svg{width:48px;height:38px;display:block}
+.need{color:var(--bad)}.good{color:var(--good)}
+.ask{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid #C5D3E8;scroll-margin-top:120px}
+.ask img{width:300px;height:190px;object-fit:contain;border:1px solid var(--line);background:#fff}
+.opt{display:flex;gap:10px;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer}.opt:hover{background:var(--paper)}.opt svg{width:44px;height:34px;flex:none}
+.ask.done{background:linear-gradient(90deg,#F1F8EE,#fff 340px)}
+.chip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:3}
+details{border-top:1px solid #C5D3E8;padding:14px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){header,main,footer{padding-left:14px;padding-right:14px}.ask{grid-template-columns:minmax(0,1fr)}.ask img{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>Bốc điện: thiết lập và duyệt</h1><div class="sub" id="lead"></div><nav role="tablist" id="nav"></nav></header>
+<main id="main"></main>
+<footer><button class="main" id="bSave"></button><span class="sub" id="state" aria-live="polite"></span></footer>
+<script>
+"use strict";
+const D = {"job": "vi-du", "sig": "ada0ee6b", "answers": {}, "catalog": [{"id": "Kf3789e", "by": "bảng ký hiệu", "row": "R819017b", "no": "1", "name": "ĐÈN DOWNLIGHT ÂM TRẦN", "en": "DOWNLIGHT", "kind": "đèn", "mount": "âm trần", "height_mm": null, "tag": "", "raw_row": "R819017b", "status": "khớp", "cands": ["R819017b"], "layer": "E-LIGHT", "inner": [], "thumb": {"w": 12.0, "h": 12.0, "d": "M0.0 6.0L0.2 7.6L0.8 9.0L1.8 10.2L3.0 11.2L4.4 11.8L6.0 12.0L7.6 11.8L9.0 11.2L10.2 10.2L11.2 9.0L11.8 7.6L12.0 6.0L11.8 4.4L11.2 3.0L10.2 1.8L9.0 0.8L7.6 0.2L6.0 0.0L4.4 0.2L3.0 0.8L1.8 1.8L0.8 3.0L0.2 4.4L0.0 6.0M1.8 1.8L10.2 10.2M1.8 10.2L10.2 1.8L1.8 10.2"}, "at": ["new", "E-105-MAT-BANG-CHIEU-SANG-TANG-5", [623, 286, 635, 298]], "new": 18, "old": 16, "sheets": ["E-105-MAT-BANG-CHIEU-SANG-TANG-5"]}, {"id": "Kef0f6a", "by": "bảng ký hiệu", "row": "R468f969", "no": "2", "name": "CÔNG TẮC GẮN TƯỜNG H=1200MM", "en": "ONE WAY SWITCH", "kind": "công tắc", "mount": "gắn tường", "height_mm": 1200, "tag": "", "raw_row": "R468f969", "status": "khớp", "cands": ["R468f969"], "layer": "E-SWITCH", "inner": [], "thumb": {"w": 13.6, "h": 11.6, "d": "M0.0 9.0L0.1 9.7L0.4 10.3L0.8 10.8L1.3 11.2L1.9 11.5L2.6 11.6L3.3 11.5L3.9 11.2L4.4 10.8L4.9 10.3L5.1 9.7L5.2 9.0L5.1 8.3L4.9 7.7L4.4 7.2L3.9 6.8L3.3 6.5L2.6 6.4L1.9 6.5L1.3 6.8L0.8 7.2L0.4 7.7L0.1 8.3L0.0 9.0M4.6 7.3L10.6 0.0L13.6 2.5"}, "at": ["new", "E-105-MAT-BANG-CHIEU-SANG-TANG-5", [711, 314, 725, 326]], "new": 8, "old": 8, "sheets": ["E-105-MAT-BANG-CHIEU-SANG-TANG-5"]}, {"id": "Kf633be", "by": "bảng ký hiệu", "row": "Rc556000", "no": "3", "name": "Ổ CẮM ĐÔI GẮN TƯỜNG H=300MM", "en": "SOCKET OUTLET", "kind": "ổ cắm", "mount": "gắn tường", "height_mm": 300, "tag": "", "raw_row": "Rc556000", "status": "khớp", "cands": ["Rc556000"], "layer": "E-SOCKET", "inner": [], "thumb": {"w": 12.0, "h": 12.0, "d": "M0.0 0.0L0.2 1.6L0.8 3.0L1.8 4.2L3.0 5.2L4.4 5.8L6.0 6.0L7.6 5.8L9.0 5.2L10.2 4.2L11.2 3.0L11.8 1.6L12.0 0.0M0.0 0.0L6.0 0.0L12.0 0.0L0.0 0.0M6.0 6.0L6.0 12.0L6.0 6.0"}, "at": ["new", "E-105-MAT-BANG-CHIEU-SANG-TANG-5", [580, 575, 592, 587]], "new": 8, "old": 8, "sheets": ["E-105-MAT-BANG-CHIEU-SANG-TANG-5"]}], "sheets": [{"side": "new", "key": "CS-05-MAT-BANG-CHIEU-SANG-TANG-5", "levels": "5", "scale": 100, "scale_source": "khung_ten", "run_mm": null, "run_from": "", "devices": {}, "wire": {}, "wire_m": 0, "shop_m": 0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {}, "no_home": 0, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "old", "key": "CS-05-MAT-BANG-CHIEU-SANG-TANG-5", "levels": "5", "scale": 100, "scale_source": "khung_ten", "run_mm": null, "run_from": "", "devices": {}, "wire": {}, "wire_m": 0, "shop_m": 0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {}, "no_home": 0, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "new", "key": "CS-06-MAT-BANG-CHIEU-SANG-TANG-6", "levels": "6", "scale": 100, "scale_source": "khung_ten", "run_mm": null, "run_from": "", "devices": {}, "wire": {}, "wire_m": 0, "shop_m": 0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {}, "no_home": 0, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "old", "key": "CS-06-MAT-BANG-CHIEU-SANG-TANG-6", "levels": "6", "scale": 100, "scale_source": "khung_ten", "run_mm": null, "run_from": "", "devices": {}, "wire": {}, "wire_m": 0, "shop_m": 0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {}, "no_home": 0, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "new", "key": "CS-07-MAT-BANG-CHIEU-SANG-TANG-7", "levels": "7", "scale": 100, "scale_source": "khung_ten", "run_mm": null, "run_from": "", "devices": {}, "wire": {}, "wire_m": 0, "shop_m": 0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {}, "no_home": 0, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "old", "key": "CS-07-MAT-BANG-CHIEU-SANG-TANG-7", "levels": "7", "scale": 100, "scale_source": "khung_ten", "run_mm": null, "run_from": "", "devices": {}, "wire": {}, "wire_m": 0, "shop_m": 0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {}, "no_home": 0, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "new", "key": "E-105-MAT-BANG-CHIEU-SANG-TANG-5", "levels": "5", "scale": 100, "scale_source": "kich_thuoc", "run_mm": null, "run_from": "", "devices": {"Kf3789e": 18, "Kf633be": 8, "Kef0f6a": 8}, "wire": {"không ghi mã": 59.14}, "wire_m": 59.1, "shop_m": 67.0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {"Kef0f6a": 8, "Kf3789e": 28}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {"phân nhánh": 8, "chưa có dây": 8}, "no_home": 8, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}, {"side": "old", "key": "E-105-MAT-BANG-CHIEU-SANG-TANG-5", "levels": "5", "scale": 100, "scale_source": "kich_thuoc", "run_mm": null, "run_from": "", "devices": {"Kf3789e": 16, "Kf633be": 8, "Kef0f6a": 8}, "wire": {"không ghi mã": 54.98}, "wire_m": 55.0, "shop_m": 62.0, "proposed_m": 0, "home_m": 0, "vertical_m": 0.0, "ends": {"Kef0f6a": 8, "Kf3789e": 24}, "home_ends": {}, "tray_levels": [], "floors": 1, "repeats": {}, "topology": {"phân nhánh": 8, "chưa có dây": 8}, "no_home": 8, "open_ends": 0, "homes_elsewhere": [], "to_equipment": []}], "legend": {"new": {"sheet": "E-001", "borrowed": false, "rows": [{"row": "R819017b", "no": "1", "name": "ĐÈN DOWNLIGHT ÂM TRẦN", "en": "DOWNLIGHT", "kind": "đèn", "mount": "âm trần", "height_mm": null, "tag": "", "tags": [], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 12.0, "h": 12.0, "d": "M0.0 6.0L0.2 7.6L0.8 9.0L1.8 10.2L3.0 11.2L4.4 11.8L6.0 12.0L7.6 11.8L9.0 11.2L10.2 10.2L11.2 9.0L11.8 7.6L12.0 6.0L11.8 4.4L11.2 3.0L10.2 1.8L9.0 0.8L7.6 0.2L6.0 0.0L4.4 0.2L3.0 0.8L1.8 1.8L0.8 3.0L0.2 4.4L0.0 6.0M1.8 1.8L10.2 10.2M1.8 10.2L10.2 1.8L1.8 10.2"}}, {"row": "R468f969", "no": "2", "name": "CÔNG TẮC GẮN TƯỜNG H=1200MM", "en": "ONE WAY SWITCH", "kind": "công tắc", "mount": "gắn tường", "height_mm": 1200, "tag": "", "tags": [], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 13.6, "h": 11.6, "d": "M0.0 9.0L0.1 9.7L0.4 10.3L0.8 10.8L1.3 11.2L1.9 11.5L2.6 11.6L3.3 11.5L3.9 11.2L4.4 10.8L4.8 10.3L5.1 9.7L5.2 9.0L5.1 8.3L4.8 7.7L4.4 7.2L3.9 6.8L3.3 6.5L2.6 6.4L1.9 6.5L1.3 6.8L0.8 7.2L0.4 7.7L0.1 8.3L0.0 9.0M4.6 7.3L10.6 0.0L13.6 2.5"}}, {"row": "Rc556000", "no": "3", "name": "Ổ CẮM ĐÔI GẮN TƯỜNG H=300MM", "en": "SOCKET OUTLET", "kind": "ổ cắm", "mount": "gắn tường", "height_mm": 300, "tag": "", "tags": [], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 12.0, "h": 12.0, "d": "M0.0 0.0L0.2 1.6L0.8 3.0L1.8 4.2L3.0 5.2L4.4 5.8L6.0 6.0L7.6 5.8L9.0 5.2L10.2 4.2L11.2 3.0L11.8 1.6L12.0 0.0M0.0 0.0L6.0 0.0L12.0 0.0L0.0 0.0M6.0 6.0L6.0 12.0L6.0 6.0"}}, {"row": "Ra37ab8d", "no": "4", "name": "DÂY CHIẾU SÁNG", "en": "LIGHTING WIRING", "kind": "dây", "mount": "", "height_mm": null, "tag": "EL", "tags": ["EL"], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 38.0, "h": 0.0, "d": "M0.0 0.0L38.0 0.0"}}]}, "old": {"sheet": "E-001", "borrowed": false, "rows": [{"row": "R819017b", "no": "1", "name": "ĐÈN DOWNLIGHT ÂM TRẦN", "en": "DOWNLIGHT", "kind": "đèn", "mount": "âm trần", "height_mm": null, "tag": "", "tags": [], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 12.0, "h": 12.0, "d": "M0.0 6.0L0.2 7.6L0.8 9.0L1.8 10.2L3.0 11.2L4.4 11.8L6.0 12.0L7.6 11.8L9.0 11.2L10.2 10.2L11.2 9.0L11.8 7.6L12.0 6.0L11.8 4.4L11.2 3.0L10.2 1.8L9.0 0.8L7.6 0.2L6.0 0.0L4.4 0.2L3.0 0.8L1.8 1.8L0.8 3.0L0.2 4.4L0.0 6.0M1.8 1.8L10.2 10.2M1.8 10.2L10.2 1.8L1.8 10.2"}}, {"row": "R468f969", "no": "2", "name": "CÔNG TẮC GẮN TƯỜNG H=1200MM", "en": "ONE WAY SWITCH", "kind": "công tắc", "mount": "gắn tường", "height_mm": 1200, "tag": "", "tags": [], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 13.6, "h": 11.6, "d": "M0.0 9.0L0.1 9.7L0.4 10.3L0.8 10.8L1.3 11.2L1.9 11.5L2.6 11.6L3.3 11.5L3.9 11.2L4.4 10.8L4.8 10.3L5.1 9.7L5.2 9.0L5.1 8.3L4.8 7.7L4.4 7.2L3.9 6.8L3.3 6.5L2.6 6.4L1.9 6.5L1.3 6.8L0.8 7.2L0.4 7.7L0.1 8.3L0.0 9.0M4.6 7.3L10.6 0.0L13.6 2.5"}}, {"row": "Rc556000", "no": "3", "name": "Ổ CẮM ĐÔI GẮN TƯỜNG H=300MM", "en": "SOCKET OUTLET", "kind": "ổ cắm", "mount": "gắn tường", "height_mm": 300, "tag": "", "tags": [], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 12.0, "h": 12.0, "d": "M0.0 0.0L0.2 1.6L0.8 3.0L1.8 4.2L3.0 5.2L4.4 5.8L6.0 6.0L7.6 5.8L9.0 5.2L10.2 4.2L11.2 3.0L11.8 1.6L12.0 0.0M0.0 0.0L6.0 0.0L12.0 0.0L0.0 0.0M6.0 6.0L6.0 12.0L6.0 6.0"}}, {"row": "Ra37ab8d", "no": "4", "name": "DÂY CHIẾU SÁNG", "en": "LIGHTING WIRING", "kind": "dây", "mount": "", "height_mm": null, "tag": "EL", "tags": ["EL"], "table": "BẢNG KÝ HIỆU ĐIỆN", "thumb": {"w": 38.0, "h": 0.0, "d": "M0.0 0.0L38.0 0.0"}}]}}, "questions": [{"type": "cao độ", "kind": "đèn · âm trần", "n": 52, "text": "Cao độ lắp không ghi trên bản vẽ nên chưa tính được đoạn lên xuống"}, {"type": "cao độ", "kind": "tuyến dây", "n": 8, "text": "Cao độ đi dây không ghi trên các tờ này", "sheets": ["new/CS-05-MAT-BANG-CHIEU-SANG-TANG-5", "old/CS-05-MAT-BANG-CHIEU-SANG-TANG-5", "new/CS-06-MAT-BANG-CHIEU-SANG-TANG-6", "old/CS-06-MAT-BANG-CHIEU-SANG-TANG-6", "new/CS-07-MAT-BANG-CHIEU-SANG-TANG-7", "old/CS-07-MAT-BANG-CHIEU-SANG-TANG-7", "new/E-105-MAT-BANG-CHIEU-SANG-TANG-5", "old/E-105-MAT-BANG-CHIEU-SANG-TANG-5"]}], "answers_lost": [], "totals": {"new": {"devices": {"Kf3789e": 18, "Kf633be": 8, "Kef0f6a": 8}, "wire": {"không ghi mã": 59.1}, "shop_m": 67.0, "proposed_m": 0, "home_m": 0, "vertical_m": 0, "unknown_ends": 36}, "old": {"devices": {"Kf3789e": 16, "Kf633be": 8, "Kef0f6a": 8}, "wire": {"không ghi mã": 55.0}, "shop_m": 62.0, "proposed_m": 0, "home_m": 0, "vertical_m": 0, "unknown_ends": 32}}, "panels_moved": [], "skipped": {"tuyến điện nhẹ: không đọc được bảng ký hiệu của nhóm ELV": 1}, "errors": [], "heads": {"CS-05-MAT-BANG-CHIEU-SANG-TANG-5": {"no": {"new": "CS-05", "old": "CS-05"}, "title": {"new": "MẶT BẰNG CHIẾU SÁNG TẦNG 5", "old": "MẶT BẰNG CHIẾU SÁNG TẦNG 5"}, "strip": {"new": 978.0, "old": 978.0}}, "CS-06-MAT-BANG-CHIEU-SANG-TANG-6": {"no": {"new": "CS-06", "old": "CS-06"}, "title": {"new": "MẶT BẰNG CHIẾU SÁNG TẦNG 6", "old": "MẶT BẰNG CHIẾU SÁNG TẦNG 6"}, "strip": {"new": 978.0, "old": 978.0}}, "CS-07-MAT-BANG-CHIEU-SANG-TANG-7": {"no": {"new": "CS-07", "old": "CS-07"}, "title": {"new": "MẶT BẰNG CHIẾU SÁNG TẦNG 7", "old": "MẶT BẰNG CHIẾU SÁNG TẦNG 7"}, "strip": {"new": 978.0, "old": 978.0}}, "E-105-MAT-BANG-CHIEU-SANG-TANG-5": {"no": {"new": "E-105", "old": "E-105"}, "title": {"new": "MẶT BẰNG CHIẾU SÁNG TẦNG 5", "old": "MẶT BẰNG CHIẾU SÁNG TẦNG 5"}, "strip": {"new": 978.0, "old": 978.0}}}, "crops": {}, "kindColor": {"đèn": "#0B4FD9", "đèn thoát hiểm": "#3E8914", "ổ cắm": "#D00000", "công tắc": "#8A2BE2", "cảm biến": "#0E7C86", "tủ": "#0A2540", "cầu dao": "#C2187A", "hộp": "#7A0F2B", "loa": "#5E3FBE", "camera": "#134611", "đầu báo": "#D00000", "nút báo cháy": "#C2187A", "chuông còi báo cháy": "#7A0F2B", "đầu đọc thẻ": "#0E7C86", "ổ mạng điện thoại": "#5B9BF5", "kiểm soát cửa": "#8A2BE2"}, "grey": "#5C6795", "shop_questions": [{"id": "height:công tắc", "question": "Công tắc gắn tường lắp ở cao độ bao nhiêu, tính bằng mm từ sàn hoàn thiện?", "kind": "number", "options": [{"label": "1200 mm", "value": 1200, "source": "bảng ký hiệu của thiết kế: CÔNG TẮC GẮN TƯỜNG H=1200MM (dòng 2)"}, {"label": "1250 mm", "value": 1250, "source": "bộ shop mẫu của nhà thầu (ghi chú _heights của tokens.json)"}, {"label": "1300 mm", "value": 1300, "source": "gợi ý thông lệ, chưa đo trên bộ shop mẫu"}, {"label": "1400 mm", "value": 1400, "source": "gợi ý thông lệ, chưa đo trên bộ shop mẫu"}], "allow_other": true, "affects": {"devices": 16, "sheets": 1}}, {"id": "height:ổ cắm", "question": "Ổ cắm gắn tường lắp ở cao độ bao nhiêu, tính bằng mm từ sàn hoàn thiện?", "kind": "number", "options": [{"label": "300 mm", "value": 300, "source": "bảng ký hiệu của thiết kế: Ổ CẮM ĐÔI GẮN TƯỜNG H=300MM (dòng 3)"}, {"label": "400 mm", "value": 400, "source": "gợi ý thông lệ, chưa đo trên bộ shop mẫu"}, {"label": "1200 mm", "value": 1200, "source": "gợi ý thông lệ, chưa đo trên bộ shop mẫu"}], "allow_other": true, "affects": {"devices": 16, "sheets": 1}}, {"id": "storey_mm", "question": "Chiều cao tầng (từ sàn hoàn thiện tới trần, mm) để vẽ tờ mặt cắt tường là bao nhiêu?", "kind": "number", "options": [{"label": "2800 mm", "value": 2800, "source": "bộ shop căn hộ mẫu: cao độ trần H=FFL+2800 ghi trên tờ thiết bị trên trần (ghi chú _wall_sections của tokens.json)"}], "allow_other": true, "affects": {"devices": 32, "sheets": 1}}, {"id": "conduit_sizes", "question": "Cỡ ống luồn dây chọn theo số mạch đi chung trong một đoạn ống như thế nào?", "kind": "choice", "options": [{"label": "Mọi đoạn D20", "value": "d20", "source": "bộ cấp nguồn hầm mẫu: 558 m ống đều kiểu nét D20 (ghi chú _conduit_sizes của tokens.json)"}, {"label": "Tới 3 mạch D20, từ 4 mạch D25", "value": "d20-d25", "source": "gợi ý thông lệ, chưa đo trên bộ shop mẫu"}, {"label": "Tới 2 mạch D20, 3 đến 4 mạch D25, từ 5 mạch D32", "value": "d20-d25-d32", "source": "gợi ý thông lệ, chưa đo trên bộ shop mẫu"}], "allow_other": false, "affects": {"devices": 66, "sheets": 1}}, {"id": "route_sheets", "question": "Tuyến ống và dây kéo trình bày trên bản shop theo cách nào?", "kind": "choice", "options": [{"label": "Tách: mỗi hệ một tờ ống và một tờ kéo dây", "value": "split", "source": "bộ cấp nguồn hầm mẫu của nhà thầu tách hai loại tờ (ghi chú _route_sheets của tokens.json, DI-28)"}, {"label": "Gộp: mỗi hệ một tờ ống + kéo dây", "value": "merged", "source": "mặc định của lõi, giữ số tờ như hồ sơ mẫu"}], "allow_other": false, "affects": {"devices": 66, "sheets": 1}}, {"id": "title:client", "question": "Tên chủ đầu tư ghi trên khung tên là gì?", "kind": "text", "options": [], "allow_other": true, "affects": {"devices": 66, "sheets": 4}}, {"id": "title:contractor", "question": "Tên nhà thầu thi công ghi trên khung tên là gì?", "kind": "text", "options": [], "allow_other": true, "affects": {"devices": 66, "sheets": 4}}, {"id": "title:prepared", "question": "Ai là người vẽ (ô VẼ của khung tên)?", "kind": "text", "options": [], "allow_other": true, "affects": {"devices": 66, "sheets": 4}}, {"id": "title:reviewed", "question": "Ai kiểm tra bản vẽ (ô KIỂM TRA)?", "kind": "text", "options": [], "allow_other": true, "affects": {"devices": 66, "sheets": 4}}, {"id": "title:approved", "question": "Ai duyệt bản vẽ (ô PHÊ DUYỆT)?", "kind": "text", "options": [], "allow_other": true, "affects": {"devices": 66, "sheets": 4}}]};
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", VI = {new: "mới", old: "cũ"}, SIDES = ["old", "new"].filter(s => D.sheets.some(x => x.side === s));
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k in e && k !== "list" ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
+const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+const m1 = v => v.toLocaleString("vi-VN", {minimumFractionDigits: 1, maximumFractionDigits: 1}), n0 = v => Math.round(v).toLocaleString("vi-VN");
+const thumb = (t, c) => { if (!t) return ""; const s = sv("svg", {viewBox: `-1.5 -1.5 ${t.w + 3} ${t.h + 3}`}); s.append(sv("path", {d: t.d, fill: "none", stroke: c || "#0A2540", "stroke-width": Math.max(t.w, t.h) / 26})); return s; };
+const NO_CODE = "không ghi mã", MOUNTS = ["", "âm sàn", "âm tường", "nổi tường", "âm trần", "gắn trần", "gắn nổi"], KINDS = Object.keys(D.kindColor);
+const ROW = Object.fromEntries([...D.legend.old.rows, ...D.legend.new.rows].map(r => [r.row, r]));
+
+/* Câu trả lời: bản đang sửa giữ trong trình duyệt cho tới khi lưu; bản vẽ khác hoặc câu trả lời đã lưu khác thì bản nháp cũ không áp lại. */
+const KEY = `lpspec-dien-tra-loi:${D.job}:${D.sig}`, base = JSON.stringify(D.answers);
+let A = structuredClone(D.answers);
+try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.base === base) A = j.A; } catch (e) { /* chưa có bản nháp */ }
+const sub = k => A[k] || (A[k] = k.startsWith("off") ? [] : {});
+const clean = () => { for (const k of Object.keys(A)) if (A[k] === null || (typeof A[k] === "object" && !Object.keys(A[k]).length)) delete A[k]; };
+const dirty = () => JSON.stringify(A) !== base;
+function changed(full = true) { clean(); try { localStorage.setItem(KEY, JSON.stringify({base, A})); } catch (e) { /* trình duyệt chặn lưu */ } if (full) render(); else chrome(); }
+const setIn = (k, name, v) => { const o = sub(k); if (v === "" || v === null || v === undefined || Number.isNaN(v)) delete o[name]; else o[name] = v; };
+
+/* ---------- cùng công thức với electrical_job.py: decide, height_of, counted, totals_of */
+function item(c) {
+  const a = (A.shapes || {})[c.id] || {}; let o;
+  if (a.skip) o = {by: "người", skip: true, name: "Không phải thiết bị", kind: "", mount: "", height_mm: null};
+  else if (a.row && ROW[a.row]) o = {...ROW[a.row], by: "người"};
+  else if (a.name) o = {by: "người", name: a.name, kind: a.kind || "", mount: a.mount || "", height_mm: null, no: "", tag: ""};
+  else if (c.status === "khớp") o = {...ROW[c.raw_row], by: "bảng ký hiệu"};
+  else o = {...(c.raw_row ? ROW[c.raw_row] : {name: "", kind: "", mount: "", height_mm: null, no: "", tag: ""}), by: c.cands.length ? "chờ chọn" : "chưa có tên"};
+  if (a.mount) o.mount = a.mount;
+  if (a.height_mm != null) o.height_mm = a.height_mm; else if (o.height_mm == null && o.mount === "âm sàn") o.height_mm = 0;
+  return o;
+}
+let IT = {};
+const waiting = it => it.by === "chờ chọn" || it.by === "chưa có tên";
+const hkey = it => [it.kind || "chưa có tên", it.mount].filter(Boolean).join(" · ");
+const height = it => [it.height_mm, (A.heights_mm || {})[hkey(it)], (A.heights_mm || {})[it.kind]].find(v => v != null) ?? null;
+const run = s => (A.run_by_sheet || {})[s.key] || (s.tray_levels.length === 1 ? s.tray_levels[0] : A.run_mm || null);
+const floorsAuto = s => { const m = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(s.levels || ""); return m && +m[2] >= +m[1] ? +m[2] - +m[1] + 1 : 1; };
+const floors = s => (A.floors || {})[s.key] ?? floorsAuto(s);
+const SHEET = Object.fromEntries(D.sheets.map(s => [s.side + "/" + s.key, s]));
+const again = (s, g, f) => (s.repeats[g] || []).reduce((a, ks) => a + Math.min(f, ks.reduce((b, k) => b + floors(SHEET[s.side + "/" + k]), 0)), 0);     // trừ đúng số tầng mà tờ cấp nguồn có bốc
+function total(side) {
+  const off = new Set(A.off || []), offW = new Set(A.off_wire || []), offR = new Set(A.off_route || []), T = {devices: {}, wire: {}, shop_m: 0, proposed_m: 0, home_m: 0, vertical_m: 0, unknown_ends: 0};
+  for (const s of D.sheets) {
+    if (s.side !== side) continue; const f = floors(s), z = run(s); if (!f) continue;
+    for (const [g, n] of Object.entries(s.devices)) { const k = n * f - again(s, g, f); if (!off.has(g) && k > 0 && !IT[g].skip) T.devices[g] = (T.devices[g] || 0) + k; }
+    for (const [c, m] of Object.entries(s.wire)) if (!offW.has(c)) T.wire[c] = (T.wire[c] || 0) + m * f;
+    for (const [g, n] of [...Object.entries(s.ends), ...(offR.has("home_m") ? [] : Object.entries(s.home_ends))]) { if (IT[g].skip || off.has(g) || offR.has("vertical_m")) continue; const h = height(IT[g]); if (h == null || z == null) T.unknown_ends += n * f; else T.vertical_m += n * f * Math.abs(z - h) / 1000; }
+    for (const k of ["shop_m", "proposed_m", "home_m"]) if (!offR.has(k)) T[k] += s[k] * f;
+  }
+  return T;
+}
+
+/* ---------- từng bước */
+const num = (v, on, a = {}) => el("input", {type: "number", min: 0, max: 20000, value: v ?? "", ...a, onchange: e => on(e.target.value === "" ? null : +e.target.value)});
+const link = (key, g) => el("a", {href: `${key}.html${g ? "#g=" + g : ""}`}, key);
+
+function stepSheets() {
+  const keys = [...new Set(D.sheets.map(s => s.key))], body = keys.map(k => {
+    const ss = SIDES.map(s => D.sheets.find(x => x.key === k && x.side === s)), s = ss.find(x => x && x.side === "new") || ss.find(Boolean), z = run(s);
+    return el("tr", {}, el("td", {}, link(k), el("div", {className: "sub"}, (D.heads[k].title[s.side] || "").split(" / ")[0])),
+      el("td", {}, `1/${s.scale}`, el("div", {className: s.scale_source === "kich_thuoc" ? "sub" : "need"}, s.scale_source === "kich_thuoc" ? "đo từ kích thước" : "theo khung tên, chưa kiểm")),
+      el("td", {}, num((A.run_by_sheet || {})[k], v => { setIn("run_by_sheet", k, v); changed(); }, {placeholder: z || "chưa có", ariaLabel: "Cao độ đi dây tờ " + k}), el("div", {className: z ? "sub" : "need"}, s.tray_levels.length === 1 ? "bản vẽ ghi " + s.tray_levels[0] : s.tray_levels.length ? "bản vẽ ghi nhiều số: " + s.tray_levels.join(", ") : A.run_mm ? "theo số chung" : "bản vẽ không ghi")),
+      el("td", {}, num((A.floors || {})[k], v => { setIn("floors", k, v); changed(); }, {placeholder: floorsAuto(s), max: 200, ariaLabel: "Số tầng tờ " + k}), el("div", {className: "sub"}, s.levels ? "tầng " + s.levels.toLowerCase().replace(/^tầng /, "") : "")),
+      ...ss.flatMap(x => x ? [el("td", {className: "r"}, n0(Object.values(x.devices).reduce((a, b) => a + b, 0))), el("td", {className: "r"}, m1(x.wire_m))] : [el("td", {className: "r sub"}, "không có"), el("td", {})]));
+  });
+  return [el("h2", {}, "Tờ, tỉ lệ và cao độ đi dây"), el("p", {}, "Tỉ lệ đo từ kích thước ghi trên từng tờ. Cao độ đi dây dùng để tính đoạn lên xuống. Số in mờ trong ô là số đang dùng; nhập số khác thì ô của anh thắng. Nhập 0 tầng để không bốc tờ đó."),
+    el("div", {className: "row"}, el("label", {}, "Cao độ đi dây chung cho tờ không ghi, mm "), num(A.run_mm, v => { if (v) A.run_mm = v; else delete A.run_mm; changed(); }, {id: "runAll", ariaLabel: "Cao độ đi dây chung"})),
+    el("div", {className: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, ...["Tờ", "Tỉ lệ", "Cao độ đi dây, mm", "Số tầng"].map(t => el("th", {}, t)), ...SIDES.flatMap(s => [el("th", {className: "r"}, `Thiết bị bộ ${VI[s]}`), el("th", {className: "r"}, `Dây bộ ${VI[s]}, m`)]))), el("tbody", {}, ...body))),
+    ...(Object.keys(D.skipped).length ? [el("p", {className: "sub"}, "Không nằm trong phần bốc: " + Object.entries(D.skipped).map(([k, n]) => `${n} tờ ${k}`).join("; ") + ".")] : []),
+    ...(D.errors.length ? [el("p", {className: "need"}, "Tờ đọc lỗi: " + D.errors.map(e => `${e.side}/${e.key} (${e.error})`).join("; "))] : [])];
+}
+
+function stepItems() {
+  const T = Object.fromEntries(SIDES.map(s => [s, total(s)])), off = new Set(A.off || []), offW = new Set(A.off_wire || []), rows = [];
+  const flip = (k, v, on) => { const s = new Set(A[k] || []); on ? s.delete(v) : s.add(v); A[k] = [...s]; changed(); };
+  const by = new Map(); for (const c of D.catalog) { const it = IT[c.id]; if (it.skip) continue; const k = it.kind || "chưa có tên"; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+  for (const [k, cs] of [...by].sort((a, b) => b[1].reduce((n, c) => n + c.new, 0) - a[1].reduce((n, c) => n + c.new, 0))) {
+    const all = el("input", {type: "checkbox", checked: cs.some(c => !off.has(c.id)), ariaLabel: "Bốc mọi " + k, onchange: e => { const s = new Set(A.off || []); cs.forEach(c => e.target.checked ? s.delete(c.id) : s.add(c.id)); A.off = [...s]; changed(); }});
+    all.indeterminate = cs.some(c => off.has(c.id)) && cs.some(c => !off.has(c.id));
+    rows.push(el("tr", {className: "part"}, el("td", {}, all), el("td", {colSpan: 3}, el("span", {className: "chip", style: "background:" + (D.kindColor[k] || D.grey)}), k[0].toUpperCase() + k.slice(1)), ...SIDES.map(s => el("td", {className: "r"}, n0(cs.reduce((n, c) => n + (T[s].devices[c.id] || 0), 0)))), el("td", {})));
+    for (const c of cs) {
+      const it = IT[c.id], a = (A.shapes || {})[c.id] || {}, put = (f, v) => { const o = {...(A.shapes || {})[c.id]}; if (v === "" || v == null) delete o[f]; else o[f] = v; setIn("shapes", c.id, Object.keys(o).length ? o : null); changed(); };
+      rows.push(el("tr", {}, el("td", {}, el("input", {type: "checkbox", checked: !off.has(c.id), ariaLabel: "Bốc " + (it.name || c.id), onchange: e => flip("off", c.id, e.target.checked)})), el("td", {}, thumb(c.thumb, D.kindColor[it.kind])),
+        el("td", {}, it.name || "Chưa có tên", el("div", {className: waiting(it) ? "need" : "sub"}, waiting(it) ? el("a", {href: "#hoi=" + c.id}, "cần anh gọi tên, chưa cộng vào BOQ") : [it.no && `dòng ${it.no} bảng ký hiệu`, it.by === "người" && "anh đã chọn"].filter(Boolean).join(" · "))),
+        el("td", {}, el("div", {className: "row"}, el("select", {ariaLabel: "Kiểu lắp", onchange: e => put("mount", e.target.value)}, ...MOUNTS.map(m => new Option(m || (it.mount && !a.mount ? it.mount : "kiểu lắp: chưa ghi"), m, false, (a.mount || "") === m))), num(a.height_mm, v => put("height_mm", v), {placeholder: height(it) ?? "cao độ", ariaLabel: "Cao độ lắp, mm"}))),
+        ...SIDES.map(s => el("td", {className: "r"}, n0(T[s].devices[c.id] || 0))), el("td", {}, link(c.at[1], c.id), c.sheets.length > 1 ? ` và ${c.sheets.length - 1} tờ khác` : "")));
+    }
+  }
+  rows.push(el("tr", {className: "part"}, el("td", {}), el("td", {colSpan: 3}, "Dây trên bản vẽ, theo mã in trên tuyến (m)"), ...SIDES.map(s => el("td", {className: "r"}, m1(Object.values(T[s].wire).reduce((a, b) => a + b, 0)))), el("td", {})));
+  const codes = [...new Set(D.sheets.flatMap(s => Object.keys(s.wire)))].sort();
+  for (const c of codes) rows.push(el("tr", {}, el("td", {}, el("input", {type: "checkbox", checked: !offW.has(c), ariaLabel: "Bốc dây " + c, onchange: e => flip("off_wire", c, e.target.checked)})), el("td", {}, c === NO_CODE ? "" : c), el("td", {}, c === NO_CODE ? "Dây không in mã" : (D.legend.new.rows.find(r => r.kind === "dây" && r.tags.includes(c)) || {name: "Dây mã " + c}).name),
+    el("td", {}, c === NO_CODE ? "" : el("input", {type: "text", value: (A.cable || {})[c] || "", placeholder: "quy cách dây và ống luồn", ariaLabel: "Quy cách dây " + c, onchange: e => { setIn("cable", c, e.target.value.trim()); changed(); }})), ...SIDES.map(s => el("td", {className: "r"}, m1(T[s].wire[c] || 0))), el("td", {})));
+  const offR = new Set(A.off_route || []);
+  rows.push(el("tr", {className: "part"}, el("td", {}), el("td", {colSpan: 4 + SIDES.length}, "Tuyến máy tính thêm (m), cho mọi dây kể cả mã đã bỏ tích")));
+  for (const [k, t] of [["shop_m", "Tuyến thi công theo dây đã vẽ"], ["home_m", "Kéo về tủ trên mặt bằng"], ["vertical_m", "Lên xuống"], ["proposed_m", "Đề xuất nối thêm"]])
+    rows.push(el("tr", {}, el("td", {}, el("input", {type: "checkbox", checked: !offR.has(k), id: "r-" + k, ariaLabel: "Bốc " + t, onchange: e => flip("off_route", k, e.target.checked)})), el("td", {}), el("td", {}, t), el("td", {}), ...SIDES.map(s => el("td", {className: "r"}, m1(T[s][k]))), el("td", {})));
+  return [el("h2", {}, "Hạng mục bốc"), el("p", {}, "Bỏ tích để không cộng một loại; bỏ thiết bị thì bỏ luôn đoạn lên xuống của nó, còn dây trên mặt bằng bỏ theo mã dây ở cuối bảng. Kiểu lắp và cao độ lấy từ bảng ký hiệu khi bản vẽ có ghi; ô trống là bản vẽ không ghi. Số lượng đã nhân số tầng, tủ cùng mã vẽ trên hai loại tờ chỉ đếm một lần."),
+    el("div", {className: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Bốc"), el("th", {}, "Ký hiệu"), el("th", {}, "Tên"), el("th", {}, "Kiểu lắp, cao độ mm"), ...SIDES.map(s => el("th", {className: "r"}, "Bộ " + VI[s])), el("th", {}, "Xem tại"))), el("tbody", {}, ...rows)))];
+}
+
+const asked = () => D.catalog.filter(c => c.status !== "khớp");
+const heightsNeeded = () => { const n = {}; for (const s of D.sheets) for (const [g, k] of [...Object.entries(s.ends), ...Object.entries(s.home_ends)]) { const it = IT[g]; if (!it.skip && it.height_mm == null) { const h = hkey(it); n[h] = (n[h] || 0) + k; } } return Object.entries(n).filter(([k]) => !k.startsWith("chưa có tên")).sort((a, b) => b[1] - a[1]); };
+function open3() { return asked().filter(c => waiting(IT[c.id])).length + heightsNeeded().filter(([k]) => ((A.heights_mm || {})[k] ?? (A.heights_mm || {})[k.split(" · ")[0]]) == null).length; }
+
+function question(c) {
+  const a = (A.shapes || {})[c.id] || {}, it = IT[c.id], put = o => { const keep = {}; for (const f of ["mount", "height_mm"]) if (a[f] != null) keep[f] = a[f]; setIn("shapes", c.id, o ? {...keep, ...o} : Object.keys(keep).length ? keep : null); changed(); };
+  const opt = (label, on, fn, th) => el("label", {className: "opt"}, el("input", {type: "radio", name: "q-" + c.id, checked: on, onchange: fn}), th || "", el("span", {}, ...[].concat(label)));
+  const name = el("input", {type: "text", placeholder: "Tên khác", value: a.name || "", ariaLabel: "Tên khác"}), kind = el("select", {ariaLabel: "Loại"}, new Option("loại…", ""), ...KINDS.map(k => new Option(k, k, false, a.kind === k)));
+  const own = () => name.value.trim() ? put({name: name.value.trim(), ...(kind.value ? {kind: kind.value} : {})}) : null; name.onchange = own; kind.onchange = own;
+  const more = el("select", {ariaLabel: "Dòng khác của bảng ký hiệu", onchange: e => e.target.value && put({row: e.target.value})}, new Option("Dòng khác của bảng ký hiệu…", ""), ...D.legend.new.rows.filter(r => r.kind !== "dây" && !c.cands.includes(r.row)).map(r => new Option(`${r.no}. ${r.name}`, r.row, false, a.row === r.row)));
+  return el("section", {className: "ask" + (waiting(it) ? "" : " done"), id: "hoi-" + c.id}, el("div", {}, el("img", {src: D.crops[c.id], alt: "Ký hiệu khoanh đỏ trên tờ " + c.at[1], loading: "lazy"}), el("div", {className: "sub"}, link(c.at[1], c.id), ` bộ ${VI[c.at[0]]} · ${SIDES.map(s => `bộ ${VI[s]} ${c[s]} cái`).join(", ")} · ${c.sheets.length} tờ`)),
+    el("div", {}, ...c.cands.map(r => opt([ROW[r].name, el("span", {className: "sub"}, ` · dòng ${ROW[r].no}` + (r === c.raw_row ? " · hình gần nhất" : ""))], a.row === r, () => put({row: r}), thumb(ROW[r].thumb, "#0A2540"))),
+      opt("Không phải thiết bị, bỏ khỏi mọi tờ", !!a.skip, () => put({skip: true})), el("div", {className: "row", style: "margin-top:8px"}, more, name, kind, ...(a.row || a.name || a.skip ? [el("button", {onclick: () => put(null)}, "Bỏ chọn")] : []))));
+}
+function lostAnswers() {                      // đợt phát hành sau có thể bỏ hẳn một hình: báo ra, không bỏ câu trả lời im lặng
+  const L = (D.answers_lost || []).filter(x => (A.shapes || {})[x.id] || (A.off || []).includes(x.id)); if (!L.length) return [];
+  return [el("div", {id: "tra-loi-mat"}, el("p", {className: "need"}, `${L.length} câu trả lời trước đây không còn chỗ dùng, nên không được tính:`), el("ul", {}, ...L.map(x => el("li", {}, `${x.name || x.id}: ${x.why}`))),
+    el("button", {onclick: () => { for (const x of L) { if (A.shapes) delete A.shapes[x.id]; A.off = (A.off || []).filter(g => g !== x.id); } changed(); }}, "Xoá các câu này"))];
+}
+function stepAsk() {
+  const qs = asked().sort((a, b) => b.new + b.old - a.new - a.old), big = qs.filter(c => c.new + c.old > 2), rare = qs.filter(c => c.new + c.old <= 2);
+  return [el("h2", {}, "Ký hiệu cần anh gọi tên"), el("p", {}, "Chọn một lần cho mọi tờ của cả hai bộ. Phần chưa chọn không được cộng vào BOQ."), ...lostAnswers(), ...big.map(question),
+    ...(rare.length ? [el("details", {open: rare.some(c => "#hoi=" + c.id === location.hash)}, el("summary", {}, `${rare.length} hình lẻ, mỗi hình không quá 2 cái`), ...rare.map(question))] : []),
+    el("h2", {}, "Cao độ lắp bản vẽ không ghi"), el("p", {}, "Tính từ mặt sàn hoàn thiện. Đoạn lên xuống của mỗi đầu dây bằng hiệu giữa cao độ đi dây và cao độ lắp."),
+    el("table", {style: "max-width:760px"}, el("tbody", {}, ...heightsNeeded().map(([k, n]) => el("tr", {}, el("td", {}, k), el("td", {className: "r sub"}, `${n0(n)} đầu dây`), el("td", {}, num((A.heights_mm || {})[k], v => { setIn("heights_mm", k, v); changed(); }, {placeholder: (A.heights_mm || {})[k.split(" · ")[0]] ?? "mm", ariaLabel: "Cao độ lắp " + k})))))),
+    ...(D.sheets.some(s => run(s) == null) ? [el("p", {className: "need"}, `${D.sheets.filter(s => run(s) == null).length} tờ chưa có cao độ đi dây. `, el("a", {href: "#buoc=1"}, "Nhập ở bước Tờ và cao độ"))] : [])];
+}
+
+function stepLegend() {
+  const n = {}; for (const c of D.catalog) { const it = IT[c.id]; if (it.row && !waiting(it)) for (const s of SIDES) (n[it.row] = n[it.row] || {})[s] = (n[it.row][s] || 0) + c[s]; }
+  const only = s => new Set(D.legend[s].rows.map(r => r.row)), o = only("old"), w = only("new"), rows = [...D.legend.new.rows, ...D.legend.old.rows.filter(r => !w.has(r.row))];
+  return [el("h2", {}, "Bảng ký hiệu của hồ sơ"), el("p", {}, `Đọc từ tờ ${D.legend.new.sheet}. Tên và kiểu lắp ở mọi trang lấy từ đây, dòng tô xanh là dòng có mặt trên các tờ đang bốc.`),
+    el("div", {className: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, ...["Dòng", "Ký hiệu", "Mô tả", "Loại", "Kiểu lắp", "Cao độ ghi"].map(t => el("th", {}, t)), ...SIDES.map(s => el("th", {className: "r"}, "Trên các tờ, bộ " + VI[s])))), el("tbody", {}, ...rows.map(r => el("tr", {style: n[r.row] ? "background:#EAF1FD" : ""}, el("td", {}, r.no), el("td", {}, thumb(r.thumb, D.kindColor[r.kind])), el("td", {}, r.name, el("div", {className: "sub"}, r.en), !o.has(r.row) ? el("div", {className: "good"}, "chỉ có ở bộ mới") : !w.has(r.row) ? el("div", {className: "need"}, "chỉ có ở bộ cũ") : ""), el("td", {}, r.kind), el("td", {}, r.mount), el("td", {}, r.height_mm != null ? r.height_mm + " mm" : ""), ...SIDES.map(s => el("td", {className: "r"}, n[r.row] ? n0(n[r.row][s] || 0) : ""))))))) ];
+}
+
+function lines() {
+  const T = Object.fromEntries(SIDES.map(s => [s, total(s)])), out = [], by = new Map();
+  for (const c of D.catalog) { const it = IT[c.id]; if (it.skip) continue; const k = waiting(it) ? "\uffff" : it.kind + "\u0001" + it.name + "\u0001" + it.mount; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+  for (const [k, cs] of [...by].sort((a, b) => a[0].localeCompare(b[0], "vi"))) { const it = IT[cs[0].id], v = SIDES.map(s => cs.reduce((n, c) => n + (T[s].devices[c.id] || 0), 0)); if (v.some(Boolean)) out.push({part: "Thiết bị", name: k === "\uffff" ? "Chờ anh gọi tên, chưa vào BOQ" : it.name, note: k === "\uffff" ? "" : [it.kind, it.mount].filter(Boolean).join(" · "), unit: "cái", v}); }
+  for (const c of [...new Set(SIDES.flatMap(s => Object.keys(T[s].wire)))].sort()) out.push({part: "Dây đo trên bản vẽ", name: c === NO_CODE ? "Dây không in mã" : "Dây mã " + c, note: (A.cable || {})[c] || "", unit: "m", v: SIDES.map(s => T[s].wire[c] || 0)});
+  for (const [k, t, note] of [["shop_m", "Tuyến thi công theo dây đã vẽ", "vẽ lại vuông góc, bám hướng nhà"], ["home_m", "Kéo về tủ trên mặt bằng", "chỉ mạch có tủ vẽ trên cùng tờ"], ["vertical_m", "Lên xuống", "theo cao độ đã có"], ["proposed_m", "Đề xuất nối thêm", "thiết bị chưa có dây trên bản vẽ"]]) out.push({part: "Tuyến thi công đề xuất", name: t, note, unit: "m", v: SIDES.map(s => T[s][k])});
+  return {out, T};
+}
+function stepTotals() {
+  const {out, T} = lines(), rows = []; let part = "";
+  for (const r of out) { if (r.part !== part) rows.push(el("tr", {className: "part"}, el("td", {colSpan: 2 + SIDES.length + 1}, part = r.part))); const [a, b] = r.v; rows.push(el("tr", {}, el("td", {}, r.name, r.note ? el("div", {className: "sub"}, r.note) : ""), el("td", {}, r.unit), ...r.v.map(v => el("td", {className: "r"}, r.unit === "m" ? m1(v) : n0(v))), el("td", {className: "r"}, SIDES.length < 2 ? "" : (b - a > 0 ? "+" : "") + (r.unit === "m" ? m1(b - a) : n0(b - a))))); }
+  const u = SIDES.filter(s => T[s].unknown_ends), n = Object.fromEntries(SIDES.map(s => [s, D.sheets.filter(x => x.side === s).length]));
+  return [el("h2", {}, "Khối lượng"), el("p", {}, `Đã nhân số tầng. Bộ cũ có ${n.old || 0} tờ, bộ mới có ${n.new || 0} tờ, nên chênh lệch gồm cả những tờ chỉ có ở một bộ.`),
+    ...(u.length ? [el("p", {className: "need"}, `Đoạn lên xuống chưa đủ: ${u.map(s => `bộ ${VI[s]} còn ${n0(T[s].unknown_ends)} đầu dây`).join(", ")} chưa biết cao độ. `, el("a", {href: "#buoc=3"}, "Nhập cao độ"))] : []),
+    el("div", {className: "row"}, el("button", {id: "csv", onclick: csv}, "Xuất CSV"), el("a", {href: "../boq_dien.json"}, "Dòng BOQ (JSON)")),
+    el("div", {className: "scroll"}, el("table", {id: "totals"}, el("thead", {}, el("tr", {}, el("th", {}, "Mục"), el("th", {}, "Đơn vị"), ...SIDES.map(s => el("th", {className: "r"}, "Bộ " + VI[s])), el("th", {className: "r"}, "Mới trừ cũ"))), el("tbody", {}, ...rows))),
+    ...(D.panels_moved.length ? [el("h3", {}, "Tủ nằm hai chỗ khác nhau giữa tờ chiếu sáng và tờ cấp nguồn"), el("p", {}, "Cùng mã tủ, cùng tầng, nhưng hai tờ vẽ lệch vị trí. Cần thiết kế chốt lại trước khi kéo dây."),
+      el("table", {style: "max-width:900px"}, el("thead", {}, el("tr", {}, ...["Mã tủ", "Tờ chiếu sáng", "Tờ cấp nguồn", "Bộ", "Lệch"].map(t => el("th", {}, t)))), el("tbody", {}, ...D.panels_moved.map(p => el("tr", {}, el("td", {}, p.panel.replace("*", "X")), el("td", {}, link(p.sheet)), el("td", {}, link(p.home)), el("td", {}, VI[p.side]), el("td", {}, p.m.toFixed(2).replace(".", ",") + " m")))))] : [])];
+}
+function csv() { const q = v => `"${String(v).replace(/"/g, '""')}"`, rows = [["Phần", "Mục", "Ghi chú", "Đơn vị", ...SIDES.map(s => "Bộ " + VI[s])], ...lines().out.map(r => [r.part, r.name, r.note, r.unit, ...r.v.map(v => String(Math.round(v * 10) / 10).replace(".", ","))])]; save("khoi-luong-dien.csv", "\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n"), "text/csv"); }
+
+/* Tra cứu: mọi dòng trả về đều kèm tờ và dòng bảng ký hiệu; không suy diễn. */
+let query = "";
+const plain = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+function answers() {
+  const words = plain(query).split(/\s+/).filter(Boolean).map(w => new RegExp("(^|[^a-z0-9])" + w.replace(/[^a-z0-9]/g, "\\$&") + (w.length < 3 ? "(?![a-z0-9])" : ""))), out = [];     // từ ngắn như "ổ" phải trùng cả từ if (!words.length) return out;
+  for (const s of D.sheets) {
+    const head = `${s.key} ${D.heads[s.key].title[s.side] || ""} bo ${VI[s.side]} tang ${s.levels}`;
+    for (const [g, n] of Object.entries(s.devices)) { const c = D.catalog.find(x => x.id === g), it = IT[g], t = plain(`${head} ${it.name} ${it.en || ""} ${it.kind} ${it.mount} ${it.tag || ""}`); if (words.every(w => w.test(t))) out.push({s, what: it.name || "Chưa có tên", note: [it.kind, it.mount, waiting(it) && "chờ anh gọi tên"].filter(Boolean).join(" · "), n: `${n} cái`, src: it.no ? `dòng ${it.no}, tờ ${D.legend[s.side].sheet}` : "chưa có dòng ký hiệu", g, k: n}); }
+    for (const [c, m] of Object.entries(s.wire)) { const t = plain(`${head} day ma ${c}`); if (words.every(w => w.test(t))) out.push({s, what: c === NO_CODE ? "Dây không in mã" : "Dây mã " + c, note: "đo trên bản vẽ", n: m1(m) + " m", src: `tỉ lệ 1/${s.scale}`, k: 0}); }
+    for (const p of [...s.homes_elsewhere, ...s.to_equipment]) { const t = plain(`${head} tu ${p}`); if (words.every(w => w.test(t))) out.push({s, what: p, note: s.homes_elsewhere.includes(p) ? "mạch cấp từ tủ không vẽ trên tờ này" : "đường dóng trỏ vào thiết bị cơ", n: "", src: "mã tủ in trên tờ", k: 0}); }
+  }
+  return out;
+}
+function results() { const r = answers(), sum = SIDES.map(s => `bộ ${VI[s]} ${n0(r.filter(x => x.s.side === s).reduce((a, x) => a + x.k, 0))} cái`).join(", "); return !query.trim() ? [] : [el("p", {}, r.length ? `${r.length} dòng khớp. Cộng trên các tờ, chưa nhân số tầng: ${sum}.` : "Không có dòng nào khớp. Thử bớt từ, ví dụ chỉ ghi loại thiết bị hoặc số tầng."), ...(r.length ? [el("div", {className: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, ...["Tờ", "Bộ", "Mục", "Số", "Nguồn"].map(t => el("th", {}, t)))), el("tbody", {}, ...r.slice(0, 300).map(x => el("tr", {}, el("td", {}, link(x.s.key, x.g)), el("td", {}, VI[x.s.side]), el("td", {}, x.what, el("div", {className: "sub"}, x.note)), el("td", {}, x.n), el("td", {className: "sub"}, x.src))))))] : [])]; }
+function stepFind() {
+  const box = el("div", {id: "found"}, ...results());
+  return [el("h2", {}, "Tra cứu trong hồ sơ"), el("p", {}, "Gõ loại thiết bị, mã tủ, mã dây, tầng hoặc số tờ. Mỗi dòng trả lời kèm tờ và dòng bảng ký hiệu để anh mở ra kiểm. Có thể gõ không dấu."), el("input", {type: "search", id: "q", value: query, placeholder: "ví dụ: ổ cắm đôi 26-30 mới", style: "width:min(520px,100%)", ariaLabel: "Tra cứu", oninput: e => { query = e.target.value; box.replaceChildren(...results()); }}), box];
+}
+
+/* ---------- câu hỏi trước khi dựng shop (DI-38): lõi tính câu và lựa chọn (shop_questions.py); trang chỉ hiện chúng và gửi câu trả lời, cùng đường REST với nút "Lưu và tính lại" */
+const SQ = D.shop_questions || [], PICK = {};
+let sqNote = "", sqBusy = false;
+function shopAsk(q) {
+  const cur = PICK[q.id], fresh = cur !== undefined && !q.options.some(o => o.value === cur) ? cur : "", put = v => { if (v === null || v === "" || v === undefined) delete PICK[q.id]; else PICK[q.id] = v; sqNote = ""; render(); };
+  return el("section", {id: "sq-" + q.id, style: "border-top:1px solid #C5D3E8;padding:14px 0"}, el("strong", {}, q.question), el("div", {className: "sub"}, `ảnh hưởng ${n0(q.affects.devices)} thiết bị trên ${n0(q.affects.sheets)} tờ`),
+    ...q.options.map(o => el("label", {className: "opt"}, el("input", {type: "radio", name: "sq-" + q.id, checked: cur === o.value, onchange: () => put(o.value)}), el("span", {}, o.label, el("span", {className: "sub"}, " · " + o.source)))),
+    ...(q.allow_other ? [el("div", {className: "row", style: "margin-top:6px"}, el("span", {}, q.kind === "number" ? "Số khác, mm" : "Nhập"),
+      q.kind === "number" ? num(fresh, v => put(v > 0 ? v : null), {ariaLabel: q.question}) : el("input", {type: "text", value: fresh, size: 40, ariaLabel: q.question, onchange: e => put(e.target.value.trim())}))] : []));
+}
+async function shopSave() {
+  const fail = m => { sqBusy = false; sqNote = m; render(); };
+  sqBusy = true; sqNote = "Đang lưu và dựng lại bản shop…"; render();
+  try { await call("PUT", "shop/cau-hoi", PICK); } catch (e) { return fail("Chưa lưu được: " + e.message); }
+  try { await call("POST", "steps/dien-cad"); location.reload(); } catch (e) { fail("Đã lưu câu trả lời, chưa dựng lại được bản shop: " + e.message + ". Chạy lại bước dien-cad."); }
+}
+function stepShop() {
+  const n = Object.keys(PICK).length, json = JSON.stringify(PICK, null, 1), head = [el("h2", {}, "Câu hỏi trước khi dựng shop"),
+    el("p", {}, "Bản thiết kế không ghi các thông số này nên lõi không tự đặt số. Chọn một lựa chọn hoặc nhập số khác. Câu để trống thì bản shop giữ mặc định: không ghi cao độ lắp, mọi đoạn ống D20, gộp một tờ ống + kéo dây, khung tên trống.")];
+  if (!SQ.length) return [...head, el("p", {className: "good"}, "Hồ sơ đã trả lời hết các câu này.")];
+  const act = api ? [el("div", {className: "row", style: "margin-top:14px"}, el("button", {className: "main", disabled: !n || sqBusy, onclick: shopSave}, "Lưu câu trả lời và dựng lại shop"), el("span", {className: "sub", ariaLive: "polite"}, sqNote || (n ? `${n} câu đã chọn` : "Chưa chọn câu nào")))]
+    : [el("p", {className: "sub", style: "margin-top:14px"}, "Trang mở từ tệp nên không lưu thẳng được. Chép JSON dưới đây đưa cho agent (công cụ qltk_shop_answers), hoặc gửi PUT /v1/jobs/" + D.job + "/shop/cau-hoi, rồi chạy bước dien-cad."),
+      el("pre", {id: "sqJson", style: "background:#F7FAFD;border:1px solid #D9E3F0;border-radius:6px;padding:10px;overflow-x:auto"}, n ? json : "{}"),
+      el("div", {className: "row"}, el("button", {disabled: !n, onclick: () => (navigator.clipboard ? navigator.clipboard.writeText(json) : Promise.reject()).then(() => { sqNote = "Đã chép."; render(); }, () => { sqNote = "Trình duyệt chặn chép, bôi đen khung trên rồi chép tay."; render(); })}, "Chép câu trả lời"), el("span", {className: "sub", ariaLive: "polite"}, sqNote))];
+  return [...head, ...SQ.map(shopAsk), ...act];
+}
+
+/* ---------- khung trang, lưu */
+const STEPS = [["Tờ và cao độ", stepSheets], ["Hạng mục bốc", stepItems], ["Cần anh trả lời", stepAsk], ["Bảng ký hiệu", stepLegend], ["Khối lượng", stepTotals], ["Tra cứu", stepFind], ["Câu hỏi trước khi dựng shop", stepShop]];
+let step = 0;
+const api = /^\/v1\/jobs\/([^/]+)\/files\//.exec(location.pathname);
+function save(name, text, type) { const a = el("a", {href: URL.createObjectURL(new Blob([text], {type})), download: name}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function chrome() {
+  $("nav").replaceChildren(...STEPS.map(([t], i) => { const b = el("button", {role: "tab", ariaSelected: String(i === step), onclick: () => { location.hash = "buoc=" + (i + 1); }}, `${i + 1}. ${t}`); if (i === 2 && open3()) b.append(el("span", {className: "n"}, String(open3()))); if (i === STEPS.length - 1 && SQ.length) b.append(el("span", {className: "n"}, String(SQ.length))); return b; }));
+  $("lead").textContent = `${D.job} · ${SIDES.map(s => `bộ ${VI[s]} ${D.sheets.filter(x => x.side === s).length} tờ`).join(", ")} · số đọc từ PDF, là khối lượng sơ bộ`;
+  $("bSave").textContent = api ? "Lưu và tính lại" : "Tải tệp trả lời"; $("bSave").disabled = !dirty();
+  if (!busy) $("state").textContent = dirty() ? (api ? "Có thay đổi chưa lưu. Ghép mạch, đề xuất nối thêm và đoạn lên xuống được tính lại khi lưu." : `Có thay đổi chưa lưu. Chép tệp tải về vào dien/tra-loi.json rồi chạy: python -m lpspec --job ${D.job} dien`) : "Các câu trả lời đã nằm trong số liệu.";
+}
+let busy = false;
+const call = async (method, path, body) => { const r = await fetch(`/v1/jobs/${api[1]}/${path}`, {method, headers: {"Content-Type": "application/json"}, body: body && JSON.stringify(body)}), j = await r.json(); if (!j.ok) throw new Error(j.error.message); };
+$("bSave").onclick = async () => {
+  if (!api) { save("tra-loi.json", JSON.stringify(A, null, 1), "application/json"); return; }
+  busy = true; $("bSave").disabled = true; $("state").textContent = "Đang lưu và tính lại…";
+  try {
+    await call("PUT", "dien/tra-loi", A); await call("POST", "steps/dien"); localStorage.removeItem(KEY); location.reload();
+  } catch (e) { busy = false; chrome(); $("state").textContent = "Chưa lưu được: " + e.message; }
+};
+function render() { IT = Object.fromEntries(D.catalog.map(c => [c.id, item(c)])); const y = scrollY; $("main").replaceChildren(...STEPS[step][1]()); chrome(); scrollTo(0, y); }
+function route() {
+  const b = /buoc=(\d)/.exec(location.hash), h = /hoi=(K\w+)/.exec(location.hash), was = step; step = h ? 2 : b ? Math.min(Math.max(+b[1] - 1, 0), STEPS.length - 1) : step;
+  render(); if (was !== step) scrollTo(0, 0); if (h && $("hoi-" + h[1])) $("hoi-" + h[1]).scrollIntoView();
+}
+addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>

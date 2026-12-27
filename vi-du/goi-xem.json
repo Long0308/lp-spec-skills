@@ -1,0 +1,56 @@
+{
+ "job": "vi-du",
+ "built": "2026-12-28 05:24",
+ "pdf": "nhe",
+ "cad": false,
+ "max_mb": 25.0,
+ "pages": [
+  "bao-cao.html",
+  "khoi-luong-cad.html",
+  "khoi-luong.html",
+  "so-sanh-cad.html",
+  "so-sanh-tung-diem.html"
+ ],
+ "files": 163,
+ "mb": 46.8,
+ "by_ext": {
+  ".pdf": {
+   "n": 57,
+   "mb": 37.4
+  },
+  ".html": {
+   "n": 24,
+   "mb": 3.8
+  },
+  ".dxf": {
+   "n": 2,
+   "mb": 3.6
+  },
+  ".png": {
+   "n": 47,
+   "mb": 1.1
+  },
+  ".dwg": {
+   "n": 2,
+   "mb": 0.6
+  },
+  ".jpg": {
+   "n": 15,
+   "mb": 0.2
+  },
+  ".json": {
+   "n": 1,
+   "mb": 0.0
+  },
+  ".js": {
+   "n": 15,
+   "mb": 0.0
+  }
+ },
+ "swapped": 0,
+ "omitted": 0,
+ "omitted_mb": 0,
+ "omitted_top": [],
+ "source_files": 315,
+ "source_mb": 64.6
+}

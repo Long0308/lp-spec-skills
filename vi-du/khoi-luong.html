@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khối lượng trên bản vẽ</title>
+<style>
+:root{--paper:#F7FAFD;--ink:#0A2540;--mute:#5C6795;--accent:#0B4FD9;--line:#D9E3F0;--bad:#D00000;--good:#3E8914}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#FFFFFF;color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+body{display:grid;grid-template-columns:320px 1fr;overflow:hidden}body.wide{grid-template-columns:1fr}body.wide nav{display:none}
+#show{position:absolute;left:0;top:50%;z-index:3;border-radius:0 6px 6px 0;padding:14px 6px;display:none}body.wide #show{display:block}
+.head button{white-space:nowrap}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+nav{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--paper)}
+nav header{padding:14px 14px 10px;background:#FFFFFF;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0}h2{font-size:22px;line-height:1.25;margin:0 0 6px}h3{font-size:16px;margin:26px 0 6px}
+.sub{color:var(--mute);font-size:12.5px}
+button,select,input{font:inherit;color:var(--ink);background:#FFFFFF;border:1px solid #C5D3E8;border-radius:6px;padding:5px 10px;min-height:32px}
+button:disabled{cursor:default}button:not(:disabled){cursor:pointer}button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.main{width:100%;margin-top:10px}button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.find{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.find input,.find select{width:100%;min-width:0}.find input{grid-column:1/-1}
+#n{padding:8px 14px 4px}
+#sheets{flex:1;overflow:auto;padding:0 8px 16px}
+.s{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:6px;padding:7px 8px;margin:0}
+.s:hover{background:#EAF1FD}.s[aria-current=true]{background:#FFFFFF;border-color:var(--accent)}
+.s b{display:flex;justify-content:space-between;gap:8px;font-weight:600}.s b span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.s i{display:block;font-style:normal;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{color:var(--accent);font-weight:600}
+main{position:relative;min-width:0;min-height:0}
+#total{height:100%;overflow:auto;padding:22px 26px 48px}#total>div{max-width:1040px}
+iframe{border:0;width:100%;height:100%;display:block;background:#FFFFFF}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:right;font-weight:600;color:var(--mute);font-size:12.5px;padding:6px 8px;border-bottom:1px solid #C5D3E8;vertical-align:bottom}
+td{text-align:right;padding:5px 8px;border-bottom:1px solid #E8EEF6}
+th:first-child,td:first-child{text-align:left}
+tr.f td{font-weight:600;padding-top:10px}tr.z td:first-child{padding-left:26px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#EAF1FD}
+.up{color:var(--good)}.down{color:var(--bad)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:2px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:42vh 1fr}nav{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<nav>
+  <header>
+    <div class="head"><div><h1>Khối lượng trên bản vẽ</h1><div class="sub" id="job"></div></div><button id="hide">Thu gọn</button></div>
+    <button class="main" id="bTotal" aria-pressed="true">Tổng cả hồ sơ</button>
+    <div class="find"><input id="q" type="search" placeholder="Tìm số hoặc tên bản vẽ" aria-label="Tìm bản vẽ"><select id="g" aria-label="Bộ môn"></select><select id="f" aria-label="Hệ"></select></div>
+  </header>
+  <div class="sub" id="n"></div>
+  <div id="sheets"></div>
+</nav>
+<main>
+  <button id="show" aria-label="Hiện danh sách bản vẽ">›</button>
+  <section id="total"><div>
+    <h2>Tổng khối lượng sơ bộ</h2>
+    <div class="sub">Bấm một dòng để mở mặt bằng có hệ, cỡ đó với các ống đã tô sẵn. Bấm một bản vẽ bên trái để xem, kiểm từng tuyến, sửa hoặc vẽ thêm ống ngay trên bản vẽ.</div>
+    <div class="bar"><button id="csv">Xuất CSV tổng</button><a id="dien" href="dien/index.html" target="_blank" rel="noopener" hidden>Bốc điện: thiết bị, mạch, dây</a><span class="sub" id="edited"></span></div>
+    <div class="down" id="miss" role="status"></div>
+    <div id="tables"></div>
+    <h3>Đọc số này thế nào</h3>
+    <ul>
+      <li>"Tờ có ở cả hai bộ" mới so ngang được. Tổng cả bộ còn chênh vì số tờ phát hành khác nhau.</li>
+      <li>Chỉ có tuyến nằm ngang, chưa trừ phụ kiện. Ống đứng đếm số trục theo nhãn; mét ống đứng chỉ có khi profile cho chiều cao tầng.</li>
+      <li>Một tờ điển hình tính cho một tầng; số đã nhân tầng (theo profile) nằm ở quantity.json và Excel.</li>
+      <li>Ống gió và thang máng tính mét tim, ghép từ hai mép vẽ. "rộng 550" là bề rộng đo trên hình, bản vẽ không ghi cỡ khớp.</li>
+      <li>Đầu phun đếm theo hình ký hiệu trên từng tờ. Thiết bị và ống đứng đếm theo mã ghi trên mặt bằng, một mã có trên nhiều tờ chỉ tính một lần. Van gió, miệng gió, tủ chữa cháy đếm theo nhãn; cái nào không ghi nhãn thì không có trong số.</li>
+      <li>Co, tê, côn, chữ thập suy từ các nút của mạng tuyến đã đo (không đo lại nét): tuyến ngắn hơn 300 mm thật gộp vào nút; góc 45° và 90° nhận trong dung sai 12°. Ống mềm theo tên lớp, hoặc giả định đoạn ống gió cụt ngắn nối miệng gió. Bảo ôn theo luật hệ của profile.</li>
+      <li>Thiết bị vệ sinh đếm theo HÌNH lặp lại trên lớp thiết bị của tờ cấp thoát nước: mỗi nhóm hình giống nhau là một mục; có bảng ký hiệu đọc được thì lấy tên ở đó, không thì ghi "chưa có tên · nhóm H1 (≈700 mm)" và bạn tự gọi tên. Mục chưa có tên không vào dòng BOQ. Van trên ống không ghi mã chưa bật vì chưa chứng minh được độ đúng trên bản vẽ thật. Trên từng bản vẽ có mục Đo tay để đếm thêm.</li>
+      <li>Mẫu nét và ký hiệu mẫu trong bảng chú thích của bản thiết kế nằm ngoài cụm vẽ chính: không cộng vào mét và số cái, vẫn hiện mờ trên trang của tờ để truy được.</li>
+      <li>Phần đo tay nằm riêng trong từng bản vẽ, chưa cộng vào đây.</li>
+    </ul>
+  </div></section>
+  <iframe id="view" title="Bản vẽ đang đo" hidden></iframe>
+</main>
+<script>
+"use strict";
+const D = {"job": "vi-du", "errors": [], "dien": true, "sheets": [{"key": "F-105-MAT-BANG-CHUA-CHAY-TANG-5", "no": "F-105", "name": "MẶT BẰNG CHỮA CHÁY TẦNG 5", "group": "Chữa cháy", "levels": "5", "sides": ["old", "new"], "page": true, "store": "lpspec-tuyen:vi-du:7954a9d4:vi-du:4f31d83b:F-105-MAT-BANG-CHUA-CHAY-TANG-5", "stamp": "21e3968559eef42b|9eb857be9795ec03", "dem_stamp": "bf53dfeeaf195c16|6f50fcaae909c141", "dem": [["Đầu phun, ký hiệu rỗng", "SPRINKLERS", 14, 16]], "rows": [["Chữa cháy", "ong", "DN100", 26.2, 26.2], ["Chữa cháy", "ong", "DN25", 38.5, 44.0]], "pk": [["Chữa cháy", "tê thu", "DN100 / DN25", 1, 0]], "mem": [], "bo": [], "floors": {"old": 1, "new": 1}, "out": [0.0, 0.0, 0, 0]}, {"key": "P-105-MAT-BANG-THOAT-NUOC-TANG-5", "no": "P-105", "name": "MẶT BẰNG THOÁT NƯỚC TẦNG 5", "group": "Cấp thoát nước", "levels": "5", "sides": ["old", "new"], "page": true, "store": "lpspec-tuyen:vi-du:0fc4f85b:vi-du:158a7f27:P-105-MAT-BANG-THOAT-NUOC-TANG-5", "stamp": "0f70a5ce950980a1|70d6e94a7a056b0e", "dem_stamp": "8c2c2c15ecf42982|683574b0b386eb16", "dem": [["Thiết bị vệ sinh · chưa có tên · nhóm H1 (≈700 mm)", "", 8, 8], ["Thiết bị vệ sinh · chưa có tên · nhóm H2 (≈550 mm)", "", 8, 8]], "rows": [["Thoát nước", "ong", "DN100", 25.2, 0.0], ["Thoát nước", "ong", "DN125", 0.0, 25.2], ["Thoát nước", "ong", "DN50", 9.8, 11.2], ["Thoát nước", "ong", "DN80", 22.7, 25.6], ["Thoát nước mưa", "ong", "DN200", 26.6, 26.6]], "pk": [["Thoát nước", "tê thu", "DN100 / DN80", 1, 0], ["Thoát nước", "tê thu", "DN80 / DN50", 14, 16]], "mem": [], "bo": [], "floors": {"old": 1, "new": 1}, "out": [0.0, 0.0, 0, 0]}, {"key": "P-106-MAT-BANG-THOAT-NUOC-TANG-6", "no": "P-106", "name": "MẶT BẰNG THOÁT NƯỚC TẦNG 6", "group": "Cấp thoát nước", "levels": "6", "sides": ["old", "new"], "page": true, "store": "lpspec-tuyen:vi-du:50254ca5:vi-du:20087360:P-106-MAT-BANG-THOAT-NUOC-TANG-6", "stamp": "6d706fde9c1e40a0|70d6e94a7a056b0e", "dem_stamp": "683574b0b386eb16|683574b0b386eb16", "dem": [["Thiết bị vệ sinh · chưa có tên · nhóm H1 (≈700 mm)", "", 8, 8], ["Thiết bị vệ sinh · chưa có tên · nhóm H2 (≈550 mm)", "", 8, 8]], "rows": [["Thoát nước", "ong", "DN100", 25.2, 0.0], ["Thoát nước", "ong", "DN125", 0.0, 25.2], ["Thoát nước", "ong", "DN50", 11.2, 11.2], ["Thoát nước", "ong", "DN80", 25.6, 25.6], ["Thoát nước mưa", "ong", "DN200", 26.6, 26.6]], "pk": [["Thoát nước", "tê thu", "DN80 / DN50", 16, 16]], "mem": [], "bo": [], "floors": {"old": 1, "new": 1}, "out": [0.0, 0.0, 0, 0]}, {"key": "M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5", "no": "M-105", "name": "MẶT BẰNG ĐIỀU HÒA THÔNG GIÓ TẦNG 5", "group": "HVAC", "levels": "5", "sides": ["old", "new"], "page": true, "store": "lpspec-tuyen:vi-du:3c02fc18:vi-du:b15734e3:M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5", "stamp": "d2ae4c94db141c23|991d8abe5d919ce3", "dem_stamp": "fd86118766934a2f|d8c53a9788d5a32b", "dem": [["FCU / dàn lạnh · FCU", "MECHANICAL EQUIPMENT", {"FCU-5-01": 1, "FCU-5-02": 1, "FCU-5-03": 1, "FCU-5-04": 1, "FCU-5-05": 1, "FCU-5-06": 1, "FCU-5-08": 1}, {"FCU-5-01": 1, "FCU-5-02": 1, "FCU-5-03": 1, "FCU-5-04": 1, "FCU-5-05": 1, "FCU-5-06": 1, "FCU-5-07": 1, "FCU-5-08": 1}], ["Miệng gió có ghi cỡ và tên", "AIR TERMINAL", 7, 8], ["Van gió chỉnh tay VCD", "DUCT ACCESSORY", 7, 8]], "rows": [["HVAC · nước lạnh", "ong", "DN25", 31.901, 37.601], ["HVAC · nước lạnh", "ong", "DN50", 52.399, 52.399], ["HVAC · ống gió", "ong_gio", "300x200", 20.75, 22.401], ["HVAC · ống gió", "ong_gio", "600x300", 25.8, 0.0], ["HVAC · ống gió", "ong_gio", "800x300", 0.0, 25.8]], "pk": [["HVAC · nước lạnh", "tê thu", "DN50 / DN25", 2, 0], ["HVAC · ống gió", "tê thu", "600x300 / 300x200", 7, 0], ["HVAC · ống gió", "tê thu", "800x300 / 300x200", 0, 8]], "mem": [["HVAC · ống gió", "ống mềm nối miệng gió (giả định)", 3, 4, 7.35, 9.4]], "bo": [["Nước lạnh", "HVAC · nước lạnh", "DN25", 31.9, 37.6, 3.38, 3.98, null, null], ["Nước lạnh", "HVAC · nước lạnh", "DN50", 52.4, 52.4, 9.93, 9.93, null, null], ["Ống gió cấp, gió tươi", "HVAC · ống gió", "300x200", 20.75, 22.4, 20.75, 22.4, null, null], ["Ống gió cấp, gió tươi", "HVAC · ống gió", "600x300", 25.8, 0.0, 46.44, null, null, null], ["Ống gió cấp, gió tươi", "HVAC · ống gió", "800x300", 0.0, 25.8, null, 56.76, null, null]], "floors": {"old": 1, "new": 1}, "out": [0.0, 0.0, 0, 0]}]};
+const $ = i => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const fmt = v => v.toLocaleString("vi-VN", {minimumFractionDigits: 1, maximumFractionDigits: 1}), sum = a => a.reduce((x, y) => x + y, 0);
+const num = z => { const m = /\d+/.exec(z); return m ? +m[0] : 1e9; };
+let size = "", cur = "", thing = "";
+/* Phần đếm: [mục, tên sheet BOQ, bộ cũ, bộ mới]; giá trị là số cái hoặc {mã: số cái}. Mã có trên nhiều tờ chỉ tính một lần. */
+const add = vs => { let n = 0; const t = {}; for (const v of vs) if (typeof v === "object") Object.assign(t, v); else n += v; return n + sum(Object.values(t)); };
+/* Dòng của một tờ: [hệ, loại, cỡ, cũ, mới]. Người dùng đã sửa trên trang của tờ thì lấy tổng đã sửa, nếu dấu số đo còn khớp. */
+function load(s) {
+  s.now = s.rows; s.fixed = false; s.seen = ""; s.old = false;
+  try { const j = JSON.parse(localStorage.getItem(s.store + ":tong")); if (j && j.stamp === s.stamp) { s.now = j.rows; s.fixed = true; } else s.old = !!j; } catch (e) { /* trình duyệt chặn lưu */ }
+  s.dnow = s.dem; try { const j = JSON.parse(localStorage.getItem(s.store + ":dem")); if (j && j.stamp === s.dem_stamp) { s.dnow = j.rows; s.fixed = true; } else if (j) s.old = true; } catch (e) { /* như trên */ }
+  try { const j = JSON.parse(localStorage.getItem(s.store + ":kiem")); if (j && j.stamp === s.stamp) s.seen = "đã kiểm " + s.sides.map(x => `${s.sides.length > 1 ? (x === "old" ? "cũ " : "mới ") : ""}${Math.floor(j.pct[x] * 100)} %`).join(", "); } catch (e) { /* như trên */ }
+}
+D.sheets.forEach(load);
+const hit = r => (!$("f").value || r[0] === $("f").value) && (!size || r[2] === size);
+const label = s => s.no || s.key;
+
+function list() {
+  const q = $("q").value.trim().toLowerCase(), g = $("g").value, flow = $("f").value;
+  const L = D.sheets.filter(s => (!q || (label(s) + " " + s.name + " " + s.levels).toLowerCase().includes(q)) && (!g || s.group === g) && (!flow && !size || s.now.some(hit)) && (!thing || s.dnow.some(r => r[0] === thing)));
+  $("n").textContent = `${L.length} bản vẽ${flow || size || thing ? " có " + [flow, size, thing].filter(Boolean).join(" · ") : ""}`;
+  if (size || thing) $("n").append(" ", el("button", {textContent: "Bỏ lọc", onclick: () => { size = thing = ""; list(); }}));
+  $("sheets").replaceChildren(...L.map(s => {
+    const R = s.now.filter(hit), a = sum(R.map(r => r[3])), b = sum(R.map(r => r[4]));
+    const c = s.dnow.find(r => r[0] === thing), n = i => add([c[i]]);
+    const m = c ? s.sides.length < 2 ? `${n(s.sides[0] === "old" ? 2 : 3)} cái` : `${n(2)} → ${n(3)} cái` : !R.length ? "" : s.sides.length < 2 ? `${fmt(s.sides[0] === "old" ? a : b)} m` : `${fmt(a)} → ${fmt(b)} m`;
+    const e = el("button", {className: "s", title: s.name, disabled: !s.page, onclick: () => open(s.key)}, el("b", {}, label(s), el("span", {textContent: m})),
+      el("i", {textContent: s.name || s.group}), el("i", {}, s.sides.length < 2 ? `chỉ đo được ở bộ ${s.sides[0] === "old" ? "cũ" : "mới"}` : "có ở cả hai bộ", ...(s.page ? [] : [" · ", el("span", {className: "down", textContent: "chưa dựng được trang"})]), ...(s.old ? [" · ", el("span", {className: "down", textContent: "vừa đo lại, mở để áp sửa đổi"})] : []), ...(s.fixed ? [" · ", el("span", {className: "tag", textContent: "đã sửa"})] : []), ...(s.seen ? [" · ", el("span", {className: "tag", textContent: s.seen})] : []),
+        /* KL-10: phần ngoài cụm vẽ chính (bảng chú thích) đã bị loại khỏi số trên */
+        ...((s.out || []).some(v => v) ? [" · ", el("span", {className: "sub", textContent: `ngoài cụm vẽ chính, không cộng: ${[s.out[0] || s.out[1] ? fmt(s.sides.length < 2 ? s.out[s.sides[0] === "old" ? 0 : 1] : Math.max(s.out[0], s.out[1])) + " m" : "", s.out[2] || s.out[3] ? `${Math.max(s.out[2], s.out[3])} ký hiệu` : ""].filter(Boolean).join(", ")}`})] : [])));
+    e.setAttribute("aria-current", s.key === cur); return e;
+  }));
+  if (!L.length) $("sheets").append(el("p", {className: "sub", textContent: D.sheets.length ? "Không có bản vẽ nào khớp." : "Hồ sơ này chưa đo được tuyến nào: mặt bằng không có tên lớp ống rõ, hoặc là bản scan."}));
+}
+
+function totals() {
+  const t = new Map();
+  for (const s of D.sheets) for (const [f, c, z, a, b] of s.now) {
+    const k = [c === "ong" ? 0 : 1, f, c, z].join("\u0001"); if (!t.has(k)) t.set(k, {f, c, z, v: [0, 0, 0, 0]});
+    const v = t.get(k).v; v[0] += a; v[1] += b; if (s.sides.length > 1) { v[2] += a; v[3] += b; }
+  }
+  return [...t.values()];
+}
+const SHEET = {"": "Chỉ hiện, chưa vào BOQ: ống đứng (số trục), nhóm hình chưa có tên", "AIR TERMINAL": "Miệng gió", "DUCT ACCESSORY": "Phụ kiện ống gió", "PIPE ACCESSORY": "Phụ kiện ống nước", "PLUMBING FIXTURES": "Thiết bị vệ sinh", "SPRINKLERS": "Đầu phun", "MECHANICAL EQUIPMENT": "Thiết bị cơ", "ELECTRICAL EQUIPMENT": "Thiết bị điện"};
+function things() {
+  const t = new Map();
+  for (const s of D.sheets) for (const [z, f, a, b] of s.dnow) { if (!t.has(z)) t.set(z, {f: SHEET[f] ?? f, z, v: [[], [], [], []]}); const v = t.get(z).v; v[0].push(a); v[1].push(b); if (s.sides.length > 1) { v[2].push(a); v[3].push(b); } }
+  return [...t.values()].map(r => ({...r, v: r.v.map(add)}));
+}
+const KIND = {ong: "Ống, mét tim", ong_gio: "Ống gió, mét tim", thang_mang: "Thang máng, mét tim"};
+function table(rows, head = "Hệ, cỡ", show = fmt, go = filter) {
+  /* Ô null là "chưa đo" (bảo ôn thiếu độ dày, ống đứng thiếu cao độ tầng): không hiện 0, không tính tăng giảm. */
+  const sh = x => x == null ? "chưa đo" : show(x);
+  const row = (cls, name, v, go) => { const miss = v[2] == null || v[3] == null, d = miss ? null : Math.abs(v[3] - v[2]) < 0.05 ? 0 : v[3] - v[2], tr = el("tr", {className: cls, onclick: go}, el("td", {textContent: name}), ...v.map(x => el("td", {textContent: sh(x)})), el("td", {textContent: miss ? "" : (d > 0 ? "+" : "") + show(d), className: d >= 0.5 ? "up" : d <= -0.5 ? "down" : ""})); return tr; };
+  const by = Map.groupBy ? Map.groupBy(rows, r => r.f) : rows.reduce((m, r) => m.set(r.f, [...(m.get(r.f) || []), r]), new Map()), out = [];
+  for (const f of [...by.keys()].sort((a, b) => a.localeCompare(b, "vi"))) {
+    const R = by.get(f).sort((a, b) => num(a.z) - num(b.z)); out.push(row("f", f, [0, 1, 2, 3].map(i => R.some(r => r.v[i] == null) ? null : sum(R.map(r => r.v[i]))), () => go(f, "")));
+    for (const r of R) out.push(row("z", r.z, r.v, () => go(f, r.z)));
+  }
+  return el("table", {}, el("thead", {}, el("tr", {}, ...[head, "Cả bộ cũ", "Cả bộ mới", "Tờ có ở cả hai bộ: cũ", "Tờ có ở cả hai bộ: mới", "Tăng giảm"].map(x => el("th", {textContent: x})))), el("tbody", {}, ...out));
+}
+/* KL-07 — phụ kiện, ống mềm, bảo ôn gom từ phần phu_kien của từng tờ (tuyen/<bộ>/<khoá>.json). Số MỘT tầng; tờ áp nhiều tầng ghi ở "floors". */
+const PK_X = {"paired": 1};
+function pkRows() {
+  const t = new Map();
+  for (const s of D.sheets) for (const [f, kind, size, a, b] of s.pk || []) { const k = f + "\u0001" + kind + " · " + size; if (!t.has(k)) t.set(k, {f, z: kind + " · " + size, kind, v: [0, 0, 0, 0]}); const v = t.get(k).v; v[0] += a; v[1] += b; if (s.sides.length > 1) { v[2] += a; v[3] += b; } }
+  return [...t.values()];
+}
+function flexRows() {
+  const t = new Map();
+  for (const s of D.sheets) for (const [f, kind, a, b, ma, mb] of s.mem || []) for (const [z, x, y] of [[kind + ", cái", a, b], [kind + ", m", ma, mb]]) { const k = f + "\u0001" + z; if (!t.has(k)) t.set(k, {f, z, v: [0, 0, 0, 0]}); const v = t.get(k).v; v[0] += x; v[1] += y; if (s.sides.length > 1) { v[2] += x; v[3] += y; } }
+  return [...t.values()];
+}
+function insRows() {
+  const t = new Map(), add = (k, i, x) => { const v = t.get(k).v; if (x == null || v[i] == null) v[i] = x == null && v[i] === 0 ? null : v[i] == null ? null : v[i]; if (x != null && v[i] != null) v[i] += x; };
+  for (const s of D.sheets) for (const [name, f, size, a, b, ba, bb, xa, xb] of s.bo || []) for (const [z, x, y] of [[size + ", m", a, b], [size + ", m² mặt trần", ba, bb], [size + ", m² mặt ngoài", xa, xb]]) {
+    const k = name + " · " + f + "\u0001" + z; if (!t.has(k)) t.set(k, {f: name + " · " + f, z, v: [0, 0, 0, 0]});
+    add(k, 0, x); add(k, 1, y); if (s.sides.length > 1) { add(k, 2, x); add(k, 3, y); }
+  }
+  return [...t.values()];
+}
+function filterFit(f, z) { $("f").value = f; size = thing = ""; $("q").value = ""; $("g").value = ""; list(); const kind = z.split(" · ")[0]; const s = D.sheets.find(s => s.page && (s.pk || []).some(r => r[0] === f && (!z || r[1] === kind))) || D.sheets.find(s => s.page && s.now.some(hit)); if (s) { cur = s.key; $("total").hidden = true; $("view").hidden = false; $("view").src = `tuyen/${encodeURIComponent(s.key)}.html#${encodeURIComponent(JSON.stringify([f, "", "", kind]))}`; $("bTotal").setAttribute("aria-pressed", "false"); location.hash = encodeURIComponent(s.key); list(); } }
+function filterThing(f, z) { if (!z) return; $("f").value = ""; size = ""; thing = z; $("q").value = ""; $("g").value = ""; list(); const s = D.sheets.find(s => s.page && s.sides.length > 1 && s.dnow.some(r => r[0] === z)) || D.sheets.find(s => s.page && s.dnow.some(r => r[0] === z)); if (s) open(s.key); }
+function filter(f, z) { $("f").value = f; size = z; thing = ""; $("q").value = ""; $("g").value = ""; list(); const s = D.sheets.find(s => s.page && s.now.some(hit)); if (s) open(s.key); }
+function draw() {
+  const T = totals(); $("tables").replaceChildren();
+  for (const [c, name] of Object.entries(KIND)) { const R = T.filter(r => r.c === c); if (R.length) $("tables").append(el("h3", {textContent: name}), table(R)); }
+  const C = things(); if (C.length) $("tables").append(el("h3", {textContent: "Đếm, cái"}), table(C, "Mục", String, filterThing));
+  const F = pkRows(); if (F.length) $("tables").append(el("h3", {textContent: "Phụ kiện, cái — suy từ mạng tuyến, số một tầng"}), el("div", {className: "sub", textContent: "Co tại nút hai tuyến đổi hướng, côn tại chỗ đổi cỡ thẳng hàng, tê tại nút ba tuyến (tê thu khi khác cỡ, không cộng thêm côn). Chữ thập có thể là hai tuyến cắt nhau vẽ chạm; nút nhiều nhánh cần soi — hai loại này không vào dòng BOQ. Bấm một dòng để mở bản vẽ ở thẻ Phụ kiện."}), table(F, "Hệ · phụ kiện · cỡ", String, filterFit));
+  const M = flexRows(); if (M.length) $("tables").append(el("h3", {textContent: "Ống mềm"}), table(M, "Hệ · nguồn", fmt, filterFit));
+  const B = insRows(); if (B.length) $("tables").append(el("h3", {textContent: "Bảo ôn — hệ có bảo ôn theo profile"}), el("div", {className: "sub", textContent: "Mét luôn đo được. m² mặt ngoài chỉ khi profile cho độ dày; m² mặt trần cần cỡ đọc được. \"chưa đo\" là chưa đo, không phải 0."}), table(B, "Hệ · cỡ", fmt, filter));
+  const FL = D.sheets.filter(s => Object.values(s.floors || {}).some(n => n > 1)); if (FL.length) $("tables").append(el("p", {className: "sub", textContent: `Tờ áp cho nhiều tầng theo profile: ${FL.map(s => `${s.no || s.key} × ${Math.max(...Object.values(s.floors))}`).join(", ")}. Bảng trên là số một tầng; số đã nhân nằm ở quantity.json › fittings (cột *_x) và Excel.`}));
+  const old = D.sheets.filter(s => s.old).length, E = D.errors || [];
+  $("miss").textContent = [E.length ? `Chưa có số của ${E.length} tờ đo lỗi: ${E.slice(0, 8).map(e => `${e.key} bộ ${e.side === "old" ? "cũ" : "mới"}`).join(", ")}${E.length > 8 ? "…" : ""}. Tổng dưới đây chưa gồm các tờ này.` : "", old ? `${old} bản vẽ vừa đo lại có sửa đổi của bạn chưa áp vào tổng: mở từng bản để áp.` : ""].filter(Boolean).join(" ");
+  const n = D.sheets.filter(s => s.fixed).length; $("edited").textContent = n ? `Đã tính theo sửa đổi của bạn trên ${n} bản vẽ.` : "";
+}
+function open(key) { cur = key; $("total").hidden = true; $("view").hidden = false; $("view").src = `tuyen/${encodeURIComponent(key)}.html${$("f").value || size || thing ? "#" + encodeURIComponent(JSON.stringify([$("f").value, size, thing])) : ""}`; $("bTotal").setAttribute("aria-pressed", "false"); location.hash = encodeURIComponent(key); list(); }
+$("bTotal").onclick = () => { cur = ""; $("total").hidden = false; $("view").hidden = true; $("bTotal").setAttribute("aria-pressed", "true"); history.replaceState(null, "", location.pathname); list(); };
+$("hide").onclick = () => { document.body.classList.add("wide"); $("show").focus(); }; $("show").onclick = () => { document.body.classList.remove("wide"); $("hide").focus(); };
+$("q").oninput = list; $("g").onchange = list; $("f").onchange = () => { size = thing = ""; list(); };
+const again = key => { D.sheets.filter(s => !key || s.key === key).forEach(load); draw(); list(); };
+addEventListener("message", e => { if (e.source === $("view").contentWindow && e.data && e.data.lpspec === "tuyen") again(e.data.key); });
+addEventListener("storage", () => again());
+$("csv").onclick = () => {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`, n = v => v.toFixed(1).replace(".", ",");
+  const nn = v => v == null ? "chưa đo" : n(v);
+  const L = [["Loại", "Hệ", "Cỡ", "Cả bộ cũ", "Cả bộ mới", "Tờ có ở cả hai bộ: cũ", "Tờ có ở cả hai bộ: mới", "Tăng giảm"], ...totals().map(r => [KIND[r.c], r.f, r.z, ...r.v.map(n), n(r.v[3] - r.v[2])]), ...things().map(r => ["Đếm, cái", r.f, r.z, ...r.v, r.v[3] - r.v[2]]),
+    ...pkRows().map(r => ["Phụ kiện, cái (một tầng)", r.f, r.z, ...r.v, r.v[3] - r.v[2]]), ...flexRows().map(r => ["Ống mềm", r.f, r.z, ...r.v.map(n), n(r.v[3] - r.v[2])]),
+    ...insRows().map(r => ["Bảo ôn", r.f, r.z, ...r.v.map(nn), r.v[2] == null || r.v[3] == null ? "" : n(r.v[3] - r.v[2])])];
+  const a = el("a", {href: URL.createObjectURL(new Blob(["\ufeff" + L.map(r => r.map(q).join(";")).join("\r\n")], {type: "text/csv"})), download: `${D.job}-khoi-luong.csv`}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$("job").textContent = `${D.job} · ${D.sheets.length} bản vẽ đo được`; $("dien").hidden = !D.dien;
+const opts = (s, first, xs) => s.append(new Option(first, ""), ...[...new Set(xs)].filter(Boolean).sort((a, b) => a.localeCompare(b, "vi")).map(x => new Option(x, x)));
+opts($("g"), "Mọi bộ môn", D.sheets.map(s => s.group)); opts($("f"), "Mọi hệ", D.sheets.flatMap(s => s.rows.map(r => r[0])));
+draw(); list(); const h = decodeURIComponent(location.hash.slice(1)); const ready = D.sheets.filter(s => s.page); if (ready.some(s => s.key === h)) open(h); else if (ready.length) open(ready[0].key);
+</script>
+</body>
+</html>

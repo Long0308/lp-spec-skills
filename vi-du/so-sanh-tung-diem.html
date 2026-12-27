@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So sánh từng điểm — cũ | mới</title>
+<style>
+:root{--paper:#F7FAFD;--bg:#FFFFFF;--ink:#0A2540;--dim:#5C6795;--acc:#0B4FD9;--line:#D5DFEC;
+--add:#3E8914;--rem:#D00000;--geo:#9D9BF5}
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{padding:18px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;color:var(--dim)}
+.legend span{display:inline-block;margin-right:18px;font-weight:600}
+.wrap{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 96px)}
+aside{border-right:1px solid var(--line);padding:14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside input,aside select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+font:inherit;margin-bottom:8px;background:#FFFFFF;color:var(--ink)}
+.sheet{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:8px;
+background:none;padding:7px 9px;font:inherit;color:var(--ink);cursor:pointer}
+.sheet:hover{background:var(--paper)}
+.sheet.on{border-color:var(--acc);background:var(--paper)}
+.sheet b{font-family:Consolas,monospace}
+.sheet small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n{float:right;color:var(--acc);font-weight:700}
+main{padding:18px 24px}
+.top{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.top h2{margin:0;font-size:20px;font-family:Consolas,monospace}
+.top a{color:var(--acc);font-weight:600;text-decoration:none;border:1px solid var(--acc);
+border-radius:8px;padding:3px 10px}
+.sum{border-collapse:collapse;margin:10px 0 18px;width:100%}
+.sum td,.sum th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.sum th{color:var(--dim);font-weight:600}
+.k-sua{color:var(--acc);font-weight:700}.k-them{color:var(--add);font-weight:700}
+.k-bo{color:var(--rem);font-weight:700}
+figure{margin:0 0 22px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+.note{color:var(--dim)}
+.empty{color:var(--dim);padding:40px 0}
+</style></head><body>
+<header>
+<h1>So sánh từng điểm — bản cũ | bản mới</h1>
+<p>11 tờ có thay đổi trong vùng vẽ · 36 điểm · mỗi điểm một ảnh cắt phóng to hai bên, khung tô lấy đúng toạ độ mà bước so sánh đã ghi</p>
+<p class="legend"><span style="color:var(--acc)">xanh dương = SỬA (mây)</span>
+<span style="color:var(--add)">xanh lá = THÊM (mây)</span>
+<span style="color:var(--rem)">đỏ = BỎ</span>
+<span style="color:#6f6cd6">tím nét đứt = tuyến / thiết bị đổi</span> <span style="color:#134611">xanh đậm = mây thiết kế khoanh</span>
+Nét đứt ở một bên = bên đó KHÔNG có mục này.</p>
+</header>
+<div class="wrap">
+<aside>
+<input id="q" placeholder="Tìm số bản vẽ hoặc chữ đã đổi (vd DN65, P-00101)">
+<select id="g"><option value="">Tất cả hệ</option></select>
+<div id="list"></div>
+</aside>
+<main id="main"><p class="empty">Chọn một tờ ở cột trái.</p></main>
+</div>
+<script>
+const DATA = [{"key":"CS-05-MAT-BANG-CHIEU-SANG-TANG-5","group":"Điện","title":"MẶT BẰNG CHIẾU SÁNG TẦNG 5","old_file":"CS-05 Mặt Bằng Chiếu Sáng Tầng 5 Rev A.pdf","new_file":"CS-05 Mặt Bằng Chiếu Sáng Tầng 5 Rev B.pdf","pdf":"pdf_cards/CS-05-MAT-BANG-CHIEU-SANG-TANG-5.pdf","overview":"cards/CS-05-MAT-BANG-CHIEU-SANG-TANG-5/000-toan-to.png","n_cards":1,"hl":"pdf/CS-05-MAT-BANG-CHIEU-SANG-TANG-5.pdf","cards":[{"no":1,"png":"cards/CS-05-MAT-BANG-CHIEU-SANG-TANG-5/001.png","rows":[{"kind":"sua","old":"B1","new":"C2","n":1}]}]},{"key":"CS-07-MAT-BANG-CHIEU-SANG-TANG-7","group":"Điện","title":"MẶT BẰNG CHIẾU SÁNG TẦNG 7","old_file":"CS-07 Mặt Bằng Chiếu Sáng Tầng 7 Rev A.pdf","new_file":"CS-07 Mặt Bằng Chiếu Sáng Tầng 7 Rev B.pdf","pdf":"pdf_cards/CS-07-MAT-BANG-CHIEU-SANG-TANG-7.pdf","overview":"cards/CS-07-MAT-BANG-CHIEU-SANG-TANG-7/000-toan-to.png","n_cards":4,"hl":"pdf/CS-07-MAT-BANG-CHIEU-SANG-TANG-7.pdf","cards":[{"no":1,"png":"cards/CS-07-MAT-BANG-CHIEU-SANG-TANG-7/001.png","rows":[]},{"no":2,"png":"cards/CS-07-MAT-BANG-CHIEU-SANG-TANG-7/002.png","rows":[{"kind":"them","old":"","new":"BẾP","n":1}]},{"no":3,"png":"cards/CS-07-MAT-BANG-CHIEU-SANG-TANG-7/003.png","rows":[{"kind":"them","old":"","new":"52,30 m²","n":1},{"kind":"them","old":"","new":"A707","n":1},{"kind":"them","old":"","new":"B1","n":1}]},{"no":4,"png":"cards/CS-07-MAT-BANG-CHIEU-SANG-TANG-7/004.png","rows":[{"kind":"them","old":"","new":"BAN CÔNG","n":1}]}]},{"key":"CTN-05-MAT-BANG-CAP-THOAT-NUOC-TANG-5","group":"Cấp thoát nước","title":"MẶT BẰNG CẤP THOÁT NƯỚC TẦNG 5","old_file":"CTN-05 Mặt Bằng Cấp Thoát Nước Tầng 5 Rev A.pdf","new_file":"CTN-05 Mặt Bằng Cấp Thoát Nước Tầng 5 Rev B.pdf","pdf":"pdf_cards/CTN-05-MAT-BANG-CAP-THOAT-NUOC-TANG-5.pdf","overview":"cards/CTN-05-MAT-BANG-CAP-THOAT-NUOC-TANG-5/000-toan-to.png","n_cards":1,"hl":"pdf/CTN-05-MAT-BANG-CAP-THOAT-NUOC-TANG-5.pdf","cards":[{"no":1,"png":"cards/CTN-05-MAT-BANG-CAP-THOAT-NUOC-TANG-5/001.png","rows":[{"kind":"sua","old":"B1","new":"C2","n":1}]}]},{"key":"CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7","group":"Cấp thoát nước","title":"MẶT BẰNG CẤP THOÁT NƯỚC TẦNG 7","old_file":"CTN-07 Mặt Bằng Cấp Thoát Nước Tầng 7 Rev A.pdf","new_file":"CTN-07 Mặt Bằng Cấp Thoát Nước Tầng 7 Rev B.pdf","pdf":"pdf_cards/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7.pdf","overview":"cards/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7/000-toan-to.png","n_cards":4,"hl":"pdf/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7.pdf","cards":[{"no":1,"png":"cards/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7/001.png","rows":[]},{"no":2,"png":"cards/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7/002.png","rows":[{"kind":"them","old":"","new":"BẾP","n":1}]},{"no":3,"png":"cards/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7/003.png","rows":[{"kind":"them","old":"","new":"52,30 m²","n":1},{"kind":"them","old":"","new":"A707","n":1},{"kind":"them","old":"","new":"B1","n":1}]},{"no":4,"png":"cards/CTN-07-MAT-BANG-CAP-THOAT-NUOC-TANG-7/004.png","rows":[{"kind":"them","old":"","new":"BAN CÔNG","n":1}]}]},{"key":"DH-05-MAT-BANG-DIEU-HOA-TANG-5","group":"HVAC","title":"MẶT BẰNG ĐIỀU HÒA TẦNG 5","old_file":"DH-05 Mặt Bằng Điều Hòa Tầng 5 Rev A.pdf","new_file":"DH-05 Mặt Bằng Điều Hòa Tầng 5 Rev B.pdf","pdf":"pdf_cards/DH-05-MAT-BANG-DIEU-HOA-TANG-5.pdf","overview":"cards/DH-05-MAT-BANG-DIEU-HOA-TANG-5/000-toan-to.png","n_cards":1,"hl":"pdf/DH-05-MAT-BANG-DIEU-HOA-TANG-5.pdf","cards":[{"no":1,"png":"cards/DH-05-MAT-BANG-DIEU-HOA-TANG-5/001.png","rows":[{"kind":"sua","old":"B1","new":"C2","n":1}]}]},{"key":"DH-07-MAT-BANG-DIEU-HOA-TANG-7","group":"HVAC","title":"MẶT BẰNG ĐIỀU HÒA TẦNG 7","old_file":"DH-07 Mặt Bằng Điều Hòa Tầng 7 Rev A.pdf","new_file":"DH-07 Mặt Bằng Điều Hòa Tầng 7 Rev B.pdf","pdf":"pdf_cards/DH-07-MAT-BANG-DIEU-HOA-TANG-7.pdf","overview":"cards/DH-07-MAT-BANG-DIEU-HOA-TANG-7/000-toan-to.png","n_cards":4,"hl":"pdf/DH-07-MAT-BANG-DIEU-HOA-TANG-7.pdf","cards":[{"no":1,"png":"cards/DH-07-MAT-BANG-DIEU-HOA-TANG-7/001.png","rows":[]},{"no":2,"png":"cards/DH-07-MAT-BANG-DIEU-HOA-TANG-7/002.png","rows":[{"kind":"them","old":"","new":"BẾP","n":1}]},{"no":3,"png":"cards/DH-07-MAT-BANG-DIEU-HOA-TANG-7/003.png","rows":[{"kind":"them","old":"","new":"52,30 m²","n":1},{"kind":"them","old":"","new":"A707","n":1},{"kind":"them","old":"","new":"B1","n":1}]},{"no":4,"png":"cards/DH-07-MAT-BANG-DIEU-HOA-TANG-7/004.png","rows":[{"kind":"them","old":"","new":"BAN CÔNG","n":1}]}]},{"key":"E-105-MAT-BANG-CHIEU-SANG-TANG-5","group":"Điện","title":"MẶT BẰNG CHIẾU SÁNG TẦNG 5","old_file":"E-105 Mặt Bằng Chiếu Sáng Tầng 5 Rev A.pdf","new_file":"E-105 Mặt Bằng Chiếu Sáng Tầng 5 Rev B.pdf","pdf":"pdf_cards/E-105-MAT-BANG-CHIEU-SANG-TANG-5.pdf","overview":"cards/E-105-MAT-BANG-CHIEU-SANG-TANG-5/000-toan-to.png","n_cards":2,"hl":"pdf/E-105-MAT-BANG-CHIEU-SANG-TANG-5.pdf","cards":[{"no":1,"png":"cards/E-105-MAT-BANG-CHIEU-SANG-TANG-5/001.png","rows":[]},{"no":2,"png":"cards/E-105-MAT-BANG-CHIEU-SANG-TANG-5/002.png","rows":[]}]},{"key":"F-105-MAT-BANG-CHUA-CHAY-TANG-5","group":"Chữa cháy","title":"MẶT BẰNG CHỮA CHÁY TẦNG 5","old_file":"F-105 Mặt Bằng Chữa Cháy Tầng 5 Rev A.pdf","new_file":"F-105 Mặt Bằng Chữa Cháy Tầng 5 Rev B.pdf","pdf":"pdf_cards/F-105-MAT-BANG-CHUA-CHAY-TANG-5.pdf","overview":"cards/F-105-MAT-BANG-CHUA-CHAY-TANG-5/000-toan-to.png","n_cards":2,"hl":"pdf/F-105-MAT-BANG-CHUA-CHAY-TANG-5.pdf","cards":[{"no":1,"png":"cards/F-105-MAT-BANG-CHUA-CHAY-TANG-5/001.png","rows":[]},{"no":2,"png":"cards/F-105-MAT-BANG-CHUA-CHAY-TANG-5/002.png","rows":[{"kind":"them","old":"","new":"DN25","n":1}]}]},{"key":"M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5","group":"HVAC","title":"MẶT BẰNG ĐIỀU HÒA THÔNG GIÓ TẦNG 5","old_file":"M-105 Mặt Bằng Điều Hòa Thông Gió Tầng 5 Rev A.pdf","new_file":"M-105 Mặt Bằng Điều Hòa Thông Gió Tầng 5 Rev B.pdf","pdf":"pdf_cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5.pdf","overview":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/000-toan-to.png","n_cards":8,"hl":"pdf/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5.pdf","cards":[{"no":1,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/001.png","rows":[]},{"no":2,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/002.png","rows":[{"kind":"them","old":"","new":"600X150 SUPPLY AIR DIFFUSER","n":1},{"kind":"them","old":"","new":"FCU-5-07","n":1}]},{"no":3,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/003.png","rows":[{"kind":"them","old":"","new":"300x200 SAD","n":1},{"kind":"them","old":"","new":"CHWR - DN25","n":1},{"kind":"them","old":"","new":"CHWS - DN25","n":1}]},{"no":4,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/004.png","rows":[{"kind":"them","old":"","new":"VCD","n":1}]},{"no":5,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/005.png","rows":[{"kind":"sua","old":"600x300 SAD","new":"800x300 SAD","n":1}]},{"no":6,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/006.png","rows":[{"kind":"sua","old":"600x300 SAD","new":"800x300 SAD","n":1}]},{"no":7,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/007.png","rows":[{"kind":"sua","old":"600x300 SAD","new":"800x300 SAD","n":1}]},{"no":8,"png":"cards/M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5/008.png","rows":[{"kind":"sua","old":"600x300 SAD","new":"800x300 SAD","n":1}]}]},{"key":"P-105-MAT-BANG-THOAT-NUOC-TANG-5","group":"Cấp thoát nước","title":"MẶT BẰNG THOÁT NƯỚC TẦNG 5","old_file":"P-105 Mặt Bằng Thoát Nước Tầng 5 Rev A.pdf","new_file":"P-105 Mặt Bằng Thoát Nước Tầng 5 Rev B.pdf","pdf":"pdf_cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5.pdf","overview":"cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5/000-toan-to.png","n_cards":5,"hl":"pdf/P-105-MAT-BANG-THOAT-NUOC-TANG-5.pdf","cards":[{"no":1,"png":"cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5/001.png","rows":[{"kind":"them","old":"","new":"DN50-WP","n":2},{"kind":"them","old":"","new":"DN80-WP","n":1}]},{"no":2,"png":"cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5/002.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]},{"no":3,"png":"cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5/003.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]},{"no":4,"png":"cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5/004.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]},{"no":5,"png":"cards/P-105-MAT-BANG-THOAT-NUOC-TANG-5/005.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]}]},{"key":"P-106-MAT-BANG-THOAT-NUOC-TANG-6","group":"Cấp thoát nước","title":"MẶT BẰNG THOÁT NƯỚC TẦNG 6","old_file":"P-106 Mặt Bằng Thoát Nước Tầng 6 Rev A.pdf","new_file":"P-106 Mặt Bằng Thoát Nước Tầng 6 Rev B.pdf","pdf":"pdf_cards/P-106-MAT-BANG-THOAT-NUOC-TANG-6.pdf","overview":"cards/P-106-MAT-BANG-THOAT-NUOC-TANG-6/000-toan-to.png","n_cards":4,"hl":"pdf/P-106-MAT-BANG-THOAT-NUOC-TANG-6.pdf","cards":[{"no":1,"png":"cards/P-106-MAT-BANG-THOAT-NUOC-TANG-6/001.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]},{"no":2,"png":"cards/P-106-MAT-BANG-THOAT-NUOC-TANG-6/002.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]},{"no":3,"png":"cards/P-106-MAT-BANG-THOAT-NUOC-TANG-6/003.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]},{"no":4,"png":"cards/P-106-MAT-BANG-THOAT-NUOC-TANG-6/004.png","rows":[{"kind":"sua","old":"DN100-WP","new":"DN125-WP","n":1}]}]}];
+const KIND = {sua:"SỬA", them:"THÊM", bo:"BỎ"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const groups = [...new Set(DATA.map(d => d.group))].sort();
+for (const g of groups) { const o = document.createElement("option"); o.value = o.textContent = g; $("#g").append(o); }
+let current = null;
+function hay(d){ return (d.key+" "+d.title+" "+d.cards.map(c=>c.rows.map(r=>r.old+" "+r.new).join(" ")).join(" ")).toLowerCase(); }
+DATA.forEach(d => d._hay = hay(d));
+function list(){
+  const q = $("#q").value.trim().toLowerCase(), g = $("#g").value;
+  const rows = DATA.filter(d => (!g || d.group===g) && (!q || d._hay.includes(q)));
+  $("#list").innerHTML = rows.map(d => `<button class="sheet${d.key===current?" on":""}" data-k="${esc(d.key)}">
+    <span class="n">${d.n_cards}</span><b>${esc(d.key)}</b><small>${esc(d.title)}</small></button>`).join("")
+    || '<p class="note">Không có tờ nào khớp.</p>';
+}
+function show(key){
+  const d = DATA.find(x => x.key===key); if(!d) return;
+  current = key; list();
+  const q = $("#q").value.trim().toLowerCase();
+  const all = {};
+  for (const c of d.cards) for (const r of c.rows) {
+    const id = r.kind+"|"+r.old+"|"+r.new; (all[id] ||= {...r, n:0, at:[]}); all[id].n += r.n; all[id].at.push(c.no);
+  }
+  const order = {sua:0, them:1, bo:2};
+  const sum = Object.values(all).sort((a,b)=>order[a.kind]-order[b.kind] || b.n-a.n);
+  const cards = d.cards.filter(c => !q || d.key.toLowerCase().includes(q) || d.title.toLowerCase().includes(q)
+      || c.rows.some(r => (r.old+" "+r.new).toLowerCase().includes(q)));
+  $("#main").innerHTML = `<div class="top"><h2>${esc(d.key)}</h2>
+    <a href="${esc(d.pdf)}" target="_blank">Mở PDF từng điểm (${d.n_cards} trang)</a>
+    ${d.hl?`<a href="${esc(d.hl)}" target="_blank">PDF tô sai khác toàn tờ</a>`:""}</div>
+    <p class="note">${esc(d.title)} · cũ ${esc(d.old_file)} → mới ${esc(d.new_file)}</p>
+    <table class="sum"><tr><th>Loại</th><th>Bản cũ</th><th>Bản mới</th><th>Số lần</th><th>Ở điểm</th></tr>
+    ${sum.map(r=>`<tr><td class="k-${r.kind}">${KIND[r.kind]}</td><td>${esc(r.old)||"—"}</td><td>${esc(r.new)||"—"}</td>
+      <td>${r.n}</td><td>${r.at.slice(0,14).join(", ")}${r.at.length>14?" …":""}</td></tr>`).join("")}</table>
+    <figure><img loading="lazy" src="${esc(d.overview)}" alt="Toàn tờ ${esc(d.key)} có đánh số điểm"></figure>
+    ${cards.map(c=>`<figure id="p${c.no}"><img loading="lazy" src="${esc(c.png)}" alt="${esc(d.key)} điểm ${c.no}"></figure>`).join("")}
+    ${cards.length<d.cards.length?`<p class="note">Đang lọc theo ô tìm: hiện ${cards.length}/${d.cards.length} điểm.</p>`:""}`;
+  window.scrollTo(0,0);
+}
+$("#list").addEventListener("click", e => { const b = e.target.closest(".sheet"); if (b) show(b.dataset.k); });
+$("#q").addEventListener("input", () => { list(); if (current) show(current); });
+$("#g").addEventListener("change", list);
+list();
+if (location.hash.length>1) show(decodeURIComponent(location.hash.slice(1))); else if (DATA.length) show(DATA[0].key);
+</script></body></html>
