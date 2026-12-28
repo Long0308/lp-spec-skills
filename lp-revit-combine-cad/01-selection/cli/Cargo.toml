@@ -1,0 +1,15 @@
+[package]
+name = "lp-revit-combine-cad"
+version = "0.1.0"
+edition = "2021"
+description = "LPOpenBIM /lp-revit-combine-cad: CLI + REST + MCP cho lõi Selection chạy trong Revit"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -40,6 +40,8 @@ Ba skill cho người làm hồ sơ bản vẽ xây dựng, dùng trong Claude, 
 
 Ba skill đi chung một kho vì chung đầu vào: `pdf-drawing-extract` là cách đọc PDF bản vẽ, `lp-spec-qltk` đọc và kiểm kê hồ sơ, `lp-spec-baogia` lấy sổ đăng ký bản vẽ để tính phạm vi và giá.
 
+Nhóm thứ hai trong kho: [`lp-revit-combine-cad`](lp-revit-combine-cad/), công cụ để agent điều khiển Autodesk Revit bằng lệnh (REST, MCP, dòng lệnh) khi dựng bản vẽ phối hợp MEP. Hiện có module `01-selection` (chọn, ẩn, hiện, cô lập theo hệ, crop theo tầng) và `05-revit-gauntlet-loop` (vòng nghiệm thu có giám khảo độc lập). Kiến trúc, dòng dữ liệu và số đo nằm ở [README của nhóm](lp-revit-combine-cad/README.md).
+
 Hướng dẫn có hình để in: [docs/HUONG-DAN.pdf](docs/HUONG-DAN.pdf). Câu lệnh mẫu cho Claude: [docs/HUONG-DAN-PROMPT.pdf](docs/HUONG-DAN-PROMPT.pdf).
 
 > **Đọc trước khi dùng.** Khối lượng do `lp-spec-qltk` bốc là sơ bộ, và bản shop dựng tự động chưa qua người duyệt. Kết quả dùng để rà soát, không thay cho hồ sơ đã ký.
