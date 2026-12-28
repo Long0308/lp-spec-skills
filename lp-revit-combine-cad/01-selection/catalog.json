@@ -1,5 +1,5 @@
 {
- "api": "1.6.0",
+ "api": "1.9.3",
  "module": "selection",
  "module_id": "01",
  "ops": [
@@ -11,6 +11,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -26,6 +30,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -45,6 +53,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "floor_tol_mm": {
       "description": "Cách mặt sàn dưới ngưỡng này là 'sát sàn' (mặc định 100).",
@@ -84,6 +96,10 @@
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "limit": {
       "description": "Số id tối đa trả về (mặc định 2000).",
       "type": "integer"
@@ -113,6 +129,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "include_fittings": {
       "description": "Kèm phụ kiện cùng hệ (mặc định true).",
@@ -181,6 +201,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -203,6 +227,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -218,6 +246,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -237,6 +269,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "scope": {
       "description": "all = mọi Level · active_view = tầng của view · point = quanh một điểm",
@@ -270,13 +306,17 @@
    "write": false
   },
   {
-   "description": "Danh sách hệ MEP (System Type / Service Type) kèm mã viết tắt và số phần tử: tổng, đang thuộc view, đang bị ẩn. Gồm cả System Type đã khai trong tài liệu nhưng chưa có phần tử nào.",
+   "description": "Danh sách hệ MEP (System Type / Service Type) kèm mã viết tắt và số phần tử: total, in_view (đang thấy), hidden (ẩn theo phần tử), shared (vật nối nhiều hệ, vd AHU nối CHWS + SA). Vật nối nhiều hệ được đếm ở MỌI hệ nó thuộc về, nên cộng total các dòng sẽ LỚN HƠN số phần tử. Gồm cả System Type đã khai trong tài liệu nhưng chưa có phần tử nào.",
    "id": "01.02",
    "input_schema": {
     "properties": {
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "scope": {
       "description": "view = đếm theo view hiện tại (mặc định) · model = chỉ đếm tổng",
@@ -300,6 +340,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "limit": {
       "description": "Số dòng tối đa trả về (mặc định 500).",
@@ -363,6 +407,10 @@
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "view": {
       "description": "Tên view (không phân biệt hoa thường) hoặc ElementId.",
       "type": "string"
@@ -381,6 +429,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -396,6 +448,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -415,6 +471,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -441,6 +501,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "level": {
       "description": "Tên Level hoặc ElementId của Level.",
@@ -477,6 +541,10 @@
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "front_mm": {
       "description": "Mặt trước.",
       "type": "number"
@@ -510,6 +578,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -537,6 +609,10 @@
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "pad_mm": {
       "description": "Đệm quanh khung (mặc định 500).",
       "type": "number"
@@ -548,10 +624,14 @@
    "write": true
   },
   {
-   "description": "Giữ các hệ của vùng chọn, ẩn mọi thứ khác trong TOÀN view (kể cả ngoài Crop/Section Box). CAD nền được giữ.",
+   "description": "Giữ các hệ của vùng chọn (mọi hệ mà phần tử được chọn nối tới), ẩn mọi thứ khác trong TOÀN view (kể cả ngoài Crop/Section Box). CAD nền được giữ. Gọi lại với vùng chọn khác thì thay lượt trước. Vật của hệ được giữ đang bị ẩn sẽ hiện lại.",
    "id": "01.25",
    "input_schema": {
     "properties": {
+     "box": {
+      "description": "false (mặc định) = không dựng khung · true = dựng Section Box / Crop quanh vùng giữ nếu view chưa có.",
+      "type": "boolean"
+     },
      "element_ids": {
       "description": "Bỏ trống = vùng đang chọn.",
       "items": {
@@ -562,6 +642,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -577,6 +661,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -592,6 +680,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "fill_hex": {
       "description": "Màu tô RRGGBB (mặc định E3ECF6).",
@@ -615,6 +707,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "fill_hex": {
       "description": "Màu tô RRGGBB.",
@@ -643,6 +739,10 @@
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "pad_mm": {
       "description": "Đệm khi phải dựng khung mới (mặc định 500).",
       "type": "number"
@@ -668,6 +768,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "zoom": {
       "description": "Zoom tới vùng chọn (mặc định false).",
@@ -695,6 +799,10 @@
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "limit": {
       "description": "Số id tối đa trả về (mặc định 2000).",
       "type": "integer"
@@ -704,7 +812,7 @@
       "type": "number"
      },
      "then": {
-      "description": "Việc làm với kết quả: select (mặc định) | isolate (tạm + khung quanh vùng) | hide | keep_only (ẩn mọi thứ khác) | none.",
+      "description": "Việc làm với kết quả: select (mặc định) | isolate (tạm + khung quanh vùng) | hide | keep_only (giữ TRỌN các hệ của ống / máng trong kết quả — nếu kết quả không có ống thì mọi hệ của thiết bị — và ẩn mọi thứ khác; trả kept_systems) | none.",
       "enum": [
        "select",
        "isolate",
@@ -739,6 +847,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "include_fittings": {
       "description": "Kèm phụ kiện cùng hệ (mặc định true).",
@@ -798,7 +910,7 @@
       "type": "string"
      },
      "then": {
-      "description": "Việc làm với kết quả: select (mặc định) | isolate (tạm + khung quanh vùng) | hide | keep_only (ẩn mọi thứ khác) | none.",
+      "description": "Việc làm với kết quả: select (mặc định) | isolate (tạm + khung quanh vùng) | hide | keep_only (giữ TRỌN các hệ của ống / máng trong kết quả — nếu kết quả không có ống thì mọi hệ của thiết bị — và ẩn mọi thứ khác; trả kept_systems) | none.",
       "enum": [
        "select",
        "isolate",
@@ -815,23 +927,35 @@
    "write": true
   },
   {
-   "description": "Chọn / ẩn / hiện / cô lập theo TÊN HỆ hoặc MÃ VIẾT TẮT (vd SA, RA) trong view hiện tại, kèm lớp cách nhiệt của hệ đó. mode: select = chọn các phần tử của hệ · hide = ẩn hệ · show = hiện lại hệ · isolate = cô lập tạm · keep_only = chỉ giữ hệ, ẩn mọi thứ khác.",
+   "description": "Chọn / ẩn / hiện / cô lập theo TÊN HỆ hoặc MÃ VIẾT TẮT (vd SA, RA) trong view hiện tại, kèm lớp cách nhiệt của hệ đó. mode: select = chọn các phần tử của hệ · hide = ẩn hệ · show = hiện lại hệ · isolate = cô lập tạm · keep_only = chỉ giữ hệ, ẩn mọi thứ khác. Vật nối nhiều hệ: chọn / hiện / cô lập / giữ khi thuộc ÍT NHẤT một hệ trong danh sách; hide chỉ ẩn khi MỌI hệ của vật đều nằm trong danh sách (số vật để lại trả ở shared_kept) — muốn ẩn cả chúng thì truyền đủ các hệ trong MỘT lệnh hide.",
    "id": "01.27",
    "input_schema": {
     "properties": {
      "box": {
-      "description": "isolate: true (mặc định) = kèm khung quanh vùng · false = chỉ cô lập tạm, nhanh nhất.",
+      "description": "isolate: true (mặc định) = kèm khung quanh vùng · false = chỉ cô lập tạm, nhanh nhất. keep_only (elements): false (mặc định) = không dựng khung · true = dựng Section Box / Crop quanh vùng giữ nếu view chưa có.",
       "type": "boolean"
      },
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
      },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
      "match": {
       "description": "exact = đúng tên (mặc định) · contains = tên có chứa chuỗi",
       "enum": [
        "exact",
        "contains"
+      ],
+      "type": "string"
+     },
+     "method": {
+      "description": "keep_only: elements (mặc định) = ẩn TỪNG phần tử của mọi thứ khác, kể cả kiến trúc (đo 4,5–11 s cho ~17 nghìn phần tử) · filter = ẩn các HỆ MEP KHÁC bằng view filter theo System Type / Service Type (đo ~2–3 s), không ẩn vật chưa gán hệ, kiến trúc, kết cấu, CAD; thiết bị của hệ khác ẩn theo phần tử; tạo filter tên LPO_SEL_KEEP_* trong dự án, gỡ bằng unhide all. Tên hệ sai ⇒ từ chối.",
+      "enum": [
+       "elements",
+       "filter"
       ],
       "type": "string"
      },
@@ -882,6 +1006,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      }
     },
     "type": "object"
@@ -908,6 +1036,10 @@
      "expect_document": {
       "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
       "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
      },
      "systems": {
       "description": "Khoá hệ cần hiện.",

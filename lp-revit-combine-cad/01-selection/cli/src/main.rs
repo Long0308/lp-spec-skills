@@ -1,14 +1,20 @@
-//! lp-revit-combine-cad — một tệp chạy: CLI + REST + MCP (stdio và HTTP) cho lõi Selection trong Revit.
+//! lp-revit-combine-cad — một tệp chạy: CLI + REST + MCP (stdio và HTTP) cho các lõi LPOpenBIM trong Revit.
+//!
+//! Module (số cấp trong skill /lp-revit-combine-cad):
+//!   01 `selection`      — lệnh gốc `lp_selection`      · REST /v1/selection/<op>      · MCP tool selection_<op>
+//!   06 `spec_template`  — lệnh gốc `lp_spec_template`  · REST /v1/spec_template/<op>  · MCP tool spec_template_<op>
 //!
 //! Đường tới Revit, thử theo thứ tự (nhanh nhất trước):
-//!   1. lp-host   : máy chủ MCP của AI-Connector (8085–8088), tool `lp_sel_<op>`
-//!   2. plugin    : command set LPOpenBIMCombineCad của revit-mcp-plugin (8080), lệnh `lp_selection`
-//!   3. send-code : `send_code_to_revit` của plugin 8080 + đoạn nạp lõi. CHỈ thao tác đọc,
-//!                  vì plugin bọc sẵn một Transaction quanh mã gửi vào.
+//!   1. lp-host   : máy chủ MCP của AI-Connector (8085–8088), tool `lp_sel_<op>` — CHỈ selection
+//!   2. plugin    : command set LPOpenBIMCombineCad của revit-mcp-plugin (8080), lệnh gốc của từng module
+//!   3. send-code : `send_code_to_revit` của plugin 8080 + đoạn nạp lõi Selection.dll. CHỈ selection và
+//!                  CHỈ thao tác đọc, vì plugin bọc sẵn một Transaction quanh mã gửi vào.
+//!   Module spec_template chỉ có đường plugin (lõi nằm trong chính LpRevitCombineCad.dll).
 //!
 //! Mọi cổng chỉ nghe/nối 127.0.0.1.
 
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::io::{self, BufRead, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
@@ -35,6 +41,74 @@ impl Via {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+enum Module {
+    Selection,
+    SpecTemplate,
+}
+
+impl Module {
+    const ALL: [Module; 2] = [Module::Selection, Module::SpecTemplate];
+
+    fn name(self) -> &'static str {
+        match self {
+            Module::Selection => "selection",
+            Module::SpecTemplate => "spec_template",
+        }
+    }
+    /// Tên lệnh gốc trong command set LPOpenBIMCombineCad (plugin 8080).
+    fn plugin_method(self) -> &'static str {
+        match self {
+            Module::Selection => "lp_selection",
+            Module::SpecTemplate => "lp_spec_template",
+        }
+    }
+    fn tool_prefix(self) -> &'static str {
+        match self {
+            Module::Selection => "selection_",
+            Module::SpecTemplate => "spec_template_",
+        }
+    }
+    fn title(self) -> &'static str {
+        match self {
+            Module::Selection => "01.Selection",
+            Module::SpecTemplate => "06.Spec-template",
+        }
+    }
+    fn supports(self, via: Via) -> bool {
+        match self {
+            Module::Selection => true,
+            Module::SpecTemplate => via == Via::Plugin,
+        }
+    }
+    fn parse(s: &str) -> Option<Module> {
+        match s.trim().to_lowercase().replace('-', "_").as_str() {
+            "selection" | "sel" | "01" => Some(Module::Selection),
+            "spec_template" | "spec" | "06" => Some(Module::SpecTemplate),
+            _ => None,
+        }
+    }
+    /// `spec_template.status` → (SpecTemplate, "status"); `status` → (Selection, "status").
+    fn split_op(s: &str) -> Result<(Module, String), String> {
+        if let Some((m, op)) = s.split_once('.') {
+            match Module::parse(m) {
+                Some(module) => Ok((module, op.to_string())),
+                None => Err(format!("Không có module '{m}'. Dùng selection.<op> hoặc spec_template.<op>.")),
+            }
+        } else {
+            Ok((Module::Selection, s.to_string()))
+        }
+    }
+    fn from_tool_name(name: &str) -> (Module, &str) {
+        for m in Module::ALL.iter().rev() {
+            if let Some(op) = name.strip_prefix(m.tool_prefix()) {
+                return (*m, op);
+            }
+        }
+        (Module::Selection, name)
+    }
+}
+
 struct RpcErr {
     code: i64,
     msg: String,
@@ -45,8 +119,8 @@ struct Client {
     force: Option<Via>,
     allow_write: bool,
     timeout: Duration,
-    route: Mutex<Option<(Via, u16)>>,
-    catalog: Mutex<Option<Value>>,
+    routes: Mutex<HashMap<Module, (Via, u16)>>,
+    catalogs: Mutex<HashMap<Module, Value>>,
 }
 
 fn fail(code: &str, msg: impl Into<String>) -> Value {
@@ -94,7 +168,7 @@ fn rpc(port: u16, method: &str, params: Value, timeout: Duration) -> Result<Valu
     Ok(parsed.get("result").cloned().unwrap_or(Value::Null))
 }
 
-// ── Đường send-code: đoạn C# nạp lõi rồi gọi SelectionApi.Invoke ───────────────────────────
+// ── Đường send-code: đoạn C# nạp lõi rồi gọi SelectionApi.Invoke (chỉ module selection) ────
 
 fn core_base_dir() -> String {
     if let Ok(p) = std::env::var("LP_COMBINE_CORE_DIR") {
@@ -205,23 +279,26 @@ impl Client {
         std::fs::read_to_string(p).ok()?.trim().parse().ok()
     }
 
-    fn try_route(&self, via: Via, port: u16) -> bool {
+    fn try_route(&self, module: Module, via: Via, port: u16) -> bool {
+        if !module.supports(via) {
+            return false;
+        }
         let quick = Duration::from_secs(20);
         match via {
             Via::LpHost => rpc(port, "tools/call", json!({"name": "lp_sel_catalog", "arguments": {}}), quick)
                 .map(|v| v.get("ops").is_some())
                 .unwrap_or(false),
-            Via::Plugin => rpc(port, "lp_selection", json!({"op": "catalog"}), quick)
+            Via::Plugin => rpc(port, module.plugin_method(), json!({"op": "catalog"}), quick)
                 .map(|v| v.get("ops").is_some())
                 .unwrap_or(false),
             Via::SendCode => via_send_code(port, "catalog", &json!({}), quick).get("ops").is_some(),
         }
     }
 
-    /// Chọn đường một lần rồi nhớ. Hỏng giữa chừng thì `invoke` xoá để dò lại.
-    fn route(&self) -> Result<(Via, u16), String> {
-        if let Some(r) = *self.route.lock().unwrap() {
-            return Ok(r);
+    /// Chọn đường cho một module một lần rồi nhớ. Hỏng giữa chừng thì `invoke` xoá để dò lại.
+    fn route(&self, module: Module) -> Result<(Via, u16), String> {
+        if let Some(r) = self.routes.lock().unwrap().get(&module) {
+            return Ok(*r);
         }
         let mut cands: Vec<(Via, u16)> = Vec::new();
         let plugin_port = self.port.unwrap_or(8080);
@@ -236,24 +313,39 @@ impl Client {
                 cands.push((Via::SendCode, plugin_port));
             }
         }
-        for (via, port) in cands {
-            if self.try_route(via, port) {
-                *self.route.lock().unwrap() = Some((via, port));
+        let supported: Vec<(Via, u16)> = cands.iter().copied().filter(|(v, _)| module.supports(*v)).collect();
+        if supported.is_empty() {
+            return Err(format!(
+                "Module {} chỉ đi được đường plugin (lệnh gốc {} trong command set LPOpenBIMCombineCad, cổng 8080); đường --via đang ép không hỗ trợ.",
+                module.name(), module.plugin_method()));
+        }
+        for (via, port) in supported {
+            if self.try_route(module, via, port) {
+                self.routes.lock().unwrap().insert(module, (via, port));
                 return Ok((via, port));
             }
         }
-        Err("Không tới được lõi Selection trong Revit. Cần một trong ba: (1) bật AI-Connector (8085), \
-             (2) bật Revit MCP Switch và tick command set LPOpenBIMCombineCad (8080), \
-             (3) bật Revit MCP Switch với lệnh send_code_to_revit (8080).".to_string())
+        Err(match module {
+            Module::Selection =>
+                "Không tới được lõi Selection trong Revit. Cần một trong ba: (1) bật AI-Connector (8085), \
+                 (2) bật Revit MCP Switch và tick command set LPOpenBIMCombineCad (8080), \
+                 (3) bật Revit MCP Switch với lệnh send_code_to_revit (8080).".to_string(),
+            Module::SpecTemplate =>
+                "Không tới được lõi Spec-template trong Revit: cần bật Revit MCP Switch và tick command set \
+                 LPOpenBIMCombineCad (lệnh lp_spec_template, cổng 8080).".to_string(),
+        })
     }
 
-    fn raw(&self, via: Via, port: u16, op: &str, args: &Value) -> Value {
+    fn raw(&self, module: Module, via: Via, port: u16, op: &str, args: &Value) -> Value {
+        if !module.supports(via) {
+            return fail("module_unsupported_via", format!("Module {} không đi được đường {}.", module.name(), via.name()));
+        }
         match via {
             Via::LpHost => match rpc(port, "tools/call", json!({"name": format!("lp_sel_{op}"), "arguments": args}), self.timeout) {
                 Ok(v) => v,
                 Err(e) => fail(if e.code == -32001 { "write_disabled" } else { "transport" }, e.msg),
             },
-            Via::Plugin => match rpc(port, "lp_selection", json!({"op": op, "args": args, "allow_write": self.allow_write,
+            Via::Plugin => match rpc(port, module.plugin_method(), json!({"op": op, "args": args, "allow_write": self.allow_write,
                     "timeout_ms": self.timeout.as_millis().saturating_sub(5000).max(1000) as u64}), self.timeout) {
                 Ok(v) => v,
                 Err(e) => fail("transport", format!("[{}] {}", e.code, e.msg)),
@@ -262,34 +354,34 @@ impl Client {
         }
     }
 
-    fn catalog(&self) -> Result<Value, String> {
-        if let Some(c) = self.catalog.lock().unwrap().clone() {
-            return Ok(c);
+    fn catalog(&self, module: Module) -> Result<Value, String> {
+        if let Some(c) = self.catalogs.lock().unwrap().get(&module) {
+            return Ok(c.clone());
         }
-        let (via, port) = self.route()?;
-        let c = self.raw(via, port, "catalog", &json!({}));
+        let (via, port) = self.route(module)?;
+        let c = self.raw(module, via, port, "catalog", &json!({}));
         if c.get("ops").is_none() {
-            return Err(format!("Không đọc được danh sách thao tác: {c}"));
+            return Err(format!("Không đọc được danh sách thao tác của {}: {c}", module.name()));
         }
-        *self.catalog.lock().unwrap() = Some(c.clone());
+        self.catalogs.lock().unwrap().insert(module, c.clone());
         Ok(c)
     }
 
-    fn op_def(&self, op: &str) -> Result<Option<Value>, String> {
-        Ok(self.catalog()?["ops"].as_array()
+    fn op_def(&self, module: Module, op: &str) -> Result<Option<Value>, String> {
+        Ok(self.catalog(module)?["ops"].as_array()
             .and_then(|a| a.iter().find(|o| o["op"] == op).cloned()))
     }
 
-    fn invoke(&self, op: &str, args: &Value) -> Value {
+    fn invoke(&self, module: Module, op: &str, args: &Value) -> Value {
         let empty = json!({});
         let args = if args.is_null() { &empty } else { args };
         if !args.is_object() {
             return fail("bad_argument", "Tham số phải là JSON object.");
         }
         let op = op.trim().to_lowercase();
-        let def = match self.op_def(&op) {
+        let def = match self.op_def(module, &op) {
             Ok(Some(d)) => d,
-            Ok(None) => return fail("unknown_op", format!("Không có thao tác '{op}'. Xem `ops`.")),
+            Ok(None) => return fail("unknown_op", format!("Không có thao tác '{op}' trong module {}. Xem `ops`.", module.name())),
             Err(e) => return fail("no_revit", e),
         };
         let write = def["write"].as_bool().unwrap_or(true);
@@ -297,7 +389,7 @@ impl Client {
             return fail("write_disabled", format!(
                 "'{op}' có sửa vùng chọn / view / mô hình. Chạy lại với --allow-write."));
         }
-        let (via, port) = match self.route() {
+        let (via, port) = match self.route(module) {
             Ok(r) => r,
             Err(e) => return fail("no_revit", e),
         };
@@ -307,12 +399,13 @@ impl Client {
                  Tick command set LPOpenBIMCombineCad trong Revit MCP Settings, hoặc bật AI-Connector."));
         }
         let started = Instant::now();
-        let mut res = self.raw(via, port, &op, args);
+        let mut res = self.raw(module, via, port, &op, args);
         if res["error"]["code"] == "transport" {
-            *self.route.lock().unwrap() = None; // Revit vừa đổi trạng thái: lần sau dò lại
+            self.routes.lock().unwrap().remove(&module); // Revit vừa đổi trạng thái: lần sau dò lại
         }
         if let Some(o) = res.as_object_mut() {
             o.insert("via".into(), json!(via.name()));
+            o.insert("module".into(), json!(module.name()));
             o.insert("round_trip_ms".into(), json!(started.elapsed().as_millis() as u64));
         }
         res
@@ -321,22 +414,40 @@ impl Client {
 
 // ── MCP (JSON-RPC 2.0) — dùng chung cho stdio và HTTP ──────────────────────────────────────
 
-fn mcp_tools(c: &Client) -> Result<Vec<Value>, String> {
-    let cat = c.catalog()?;
+fn mcp_tools_of(c: &Client, module: Module) -> Result<Vec<Value>, String> {
+    let cat = c.catalog(module)?;
     Ok(cat["ops"].as_array().unwrap_or(&vec![]).iter()
         .filter(|o| o["op"] != "catalog")
         .filter(|o| c.allow_write || o["write"] == false)
         .map(|o| {
             let write = o["write"].as_bool().unwrap_or(true);
             json!({
-                "name": format!("selection_{}", o["op"].as_str().unwrap_or("")),
-                "title": format!("01.Selection · {}", o["op"].as_str().unwrap_or("")),
+                "name": format!("{}{}", module.tool_prefix(), o["op"].as_str().unwrap_or("")),
+                "title": format!("{} · {}", module.title(), o["op"].as_str().unwrap_or("")),
                 "description": o["description"],
                 "inputSchema": o["input_schema"],
                 "annotations": {"readOnlyHint": !write, "destructiveHint": false, "idempotentHint": !write, "openWorldHint": false}
             })
         })
         .collect())
+}
+
+/// Tool của mọi module còn sống. Một module hỏng không làm module kia mất tool; cả hai hỏng mới lỗi.
+/// Trả thêm danh sách module không tới được (kèm lý do) để client ghi vào `_meta`.
+fn mcp_tools(c: &Client) -> Result<(Vec<Value>, Vec<Value>), String> {
+    let mut tools = Vec::new();
+    let mut unavailable = Vec::new();
+    let mut errors = Vec::new();
+    for m in Module::ALL {
+        match mcp_tools_of(c, m) {
+            Ok(t) => tools.extend(t),
+            Err(e) => { unavailable.push(json!({"module": m.name(), "error": e.clone()})); errors.push(format!("{}: {e}", m.name())); }
+        }
+    }
+    if unavailable.len() == Module::ALL.len() {
+        return Err(errors.join(" | "));
+    }
+    Ok((tools, unavailable))
 }
 
 fn mcp_handle(c: &Client, req: &Value) -> Option<Value> {
@@ -355,21 +466,23 @@ fn mcp_handle(c: &Client, req: &Value) -> Option<Value> {
                 "protocolVersion": if known.contains(&asked) { asked } else { MCP_PROTOCOL },
                 "capabilities": {"tools": {"listChanged": false}},
                 "serverInfo": {"name": "lp-revit-combine-cad", "title": "LPOpenBIM Revit Combine CAD", "version": VERSION},
-                "instructions": "Công cụ Selection của LPOpenBIM chạy trong Revit đang mở. Đơn vị mm, ElementId là số nguyên. \
-                                 Gọi selection_status trước để biết tài liệu và view đang active."
+                "instructions": "Công cụ LPOpenBIM chạy trong Revit đang mở. Đơn vị mm, ElementId là số nguyên. \
+                                 Module selection_* (chọn / ẩn / hiện / crop); spec_template_* chỉ có khi bộ lệnh được build kèm module 06. \
+                                 Gọi selection_status hoặc spec_template_status trước để biết tài liệu và view đang active."
             }))
         }
         "ping" => ok(json!({})),
         "tools/list" => match mcp_tools(c) {
-            Ok(t) => ok(json!({"tools": t})),
+            Ok((t, unavailable)) if unavailable.is_empty() => ok(json!({"tools": t})),
+            Ok((t, unavailable)) => ok(json!({"tools": t, "_meta": {"unavailable": unavailable}})),
             Err(e) => err(-32002, e),
         },
         "tools/call" => {
             let name = req["params"]["name"].as_str().unwrap_or("");
-            let op = name.strip_prefix("selection_").unwrap_or(name);
+            let (module, op) = Module::from_tool_name(name);
             let args = req["params"].get("arguments").cloned().unwrap_or(json!({}));
             let res = if args.is_object() || args.is_null() {
-                c.invoke(op, if args.is_null() { &Value::Null } else { &args })
+                c.invoke(module, op, if args.is_null() { &Value::Null } else { &args })
             } else {
                 fail("bad_argument", "'arguments' phải là JSON object.")
             };
@@ -516,9 +629,39 @@ fn http_status_of(res: &Value) -> u16 {
         Some("unknown_op") => 404,
         Some("write_disabled") | Some("write_needs_native") | Some("license_denied") => 403,
         Some("bad_json") | Some("bad_argument") => 400,
-        Some("no_revit") | Some("transport") | Some("core_missing") => 502,
+        Some("no_revit") | Some("transport") | Some("core_missing") | Some("module_unsupported_via") => 502,
         Some(_) => 200, // thao tác chạy nhưng không làm được: xem ok=false + message
     }
+}
+
+/// Danh sách thao tác của mọi module: giữ nguyên hình dạng catalog selection ở gốc (client cũ đọc `ops`, `api`),
+/// thêm `modules` (từng module còn sống) và `unavailable` (module không tới được, kèm lỗi).
+/// Selection hỏng mà spec_template sống ⇒ gốc là khung rỗng (`ops: []`, `api: null`) + `unavailable`; cả hai hỏng ⇒ Err.
+fn ops_all(c: &Client) -> Result<Value, String> {
+    let mut modules = Vec::new();
+    let mut unavailable = Vec::new();
+    let mut errors = Vec::new();
+    let mut root: Option<Value> = None;
+    for m in Module::ALL {
+        match c.catalog(m) {
+            Ok(cat) => {
+                if m == Module::Selection {
+                    root = Some(cat.clone());
+                }
+                modules.push(cat);
+            }
+            Err(e) => { unavailable.push(json!({"module": m.name(), "error": e.clone()})); errors.push(format!("{}: {e}", m.name())); }
+        }
+    }
+    if modules.is_empty() {
+        return Err(errors.join(" | "));
+    }
+    let mut root = root.unwrap_or_else(|| json!({"module": Module::Selection.name(), "module_id": "01", "api": Value::Null, "ops": []}));
+    if let Some(o) = root.as_object_mut() {
+        o.insert("modules".into(), Value::Array(modules));
+        o.insert("unavailable".into(), Value::Array(unavailable));
+    }
+    Ok(root)
 }
 
 fn handle_http(c: &Client, mut s: TcpStream) {
@@ -541,25 +684,47 @@ fn handle_http(c: &Client, mut s: TcpStream) {
         }
         serde_json::from_slice(b).map_err(|e| e.to_string())
     };
+    // POST /v1/<module>/<op>
+    let module_op = |p: &str| -> Option<(Module, String)> {
+        let rest = p.strip_prefix("/v1/")?;
+        let (m, op) = rest.split_once('/')?;
+        Module::parse(m).filter(|_| !op.is_empty()).map(|module| (module, op.to_string()))
+    };
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/health") => {
-            let route = c.route();
+            // Dò mỗi module ĐÚNG MỘT LẦN; các khoá gốc (ok · via · revit_port · error) vẫn là của selection như cũ.
+            let mut mods = serde_json::Map::new();
+            let mut sel: Result<(Via, u16), String> = Err("chưa dò".into());
+            for m in Module::ALL {
+                let r = c.route(m);
+                if m == Module::Selection {
+                    sel = r.clone();
+                }
+                mods.insert(m.name().into(), match r {
+                    Ok((via, port)) => json!({"ok": true, "via": via.name(), "revit_port": port}),
+                    Err(e) => json!({"ok": false, "error": e}),
+                });
+            }
             let body = json!({
-                "ok": route.is_ok(), "version": VERSION, "allow_write": c.allow_write,
-                "via": route.as_ref().ok().map(|r| r.0.name()), "revit_port": route.as_ref().ok().map(|r| r.1),
-                "error": route.err()
+                "ok": sel.is_ok(), "version": VERSION, "allow_write": c.allow_write,
+                "via": sel.as_ref().ok().map(|r| r.0.name()), "revit_port": sel.as_ref().ok().map(|r| r.1),
+                "error": sel.err(), "modules": Value::Object(mods)
             });
             write_http(&mut s, 200, Some(&body));
         }
-        ("GET", "/v1/ops") | ("GET", "/v1/selection") => match c.catalog() {
+        ("GET", "/v1/ops") | ("GET", "/v1/selection") => match ops_all(c) {
             Ok(cat) => write_http(&mut s, 200, Some(&cat)),
             Err(e) => write_http(&mut s, 502, Some(&fail("no_revit", e))),
         },
-        ("POST", p) if p.starts_with("/v1/selection/") => {
-            let op = &p["/v1/selection/".len()..];
+        ("GET", "/v1/spec_template") => match c.catalog(Module::SpecTemplate) {
+            Ok(cat) => write_http(&mut s, 200, Some(&cat)),
+            Err(e) => write_http(&mut s, 502, Some(&fail("no_revit", e))),
+        },
+        ("POST", p) if module_op(p).is_some() => {
+            let (module, op) = module_op(p).unwrap();
             match parse_body(&req.body) {
                 Ok(args) if args.is_object() => {
-                    let res = c.invoke(op, &args);
+                    let res = c.invoke(module, &op, &args);
                     write_http(&mut s, http_status_of(&res), Some(&res));
                 }
                 Ok(_) => write_http(&mut s, 400, Some(&fail("bad_json", "Thân yêu cầu phải là JSON object."))),
@@ -578,14 +743,15 @@ fn handle_http(c: &Client, mut s: TcpStream) {
             Err(e) => write_http(&mut s, 400, Some(&json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e}}))),
         },
         (_, "/mcp") => write_http(&mut s, 405, Some(&fail("method_not_allowed", "MCP ở đây chỉ nhận POST (không có luồng SSE)."))),
-        _ => write_http(&mut s, 404, Some(&fail("not_found", "GET /health · GET /v1/ops · POST /v1/selection/<op> · POST /mcp"))),
+        _ => write_http(&mut s, 404, Some(&fail("not_found",
+            "GET /health · GET /v1/ops · GET /v1/spec_template · POST /v1/selection/<op> · POST /v1/spec_template/<op> · POST /mcp"))),
     }
 }
 
 fn run_http(c: Arc<Client>, port: u16) -> io::Result<()> {
     let listener = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port)))?;
     eprintln!("lp-revit-combine-cad {VERSION} nghe http://127.0.0.1:{port}  (ghi: {})", if c.allow_write { "BẬT" } else { "tắt" });
-    eprintln!("  GET /health · GET /v1/ops · POST /v1/selection/<op> · POST /mcp");
+    eprintln!("  GET /health · GET /v1/ops · GET /v1/spec_template · POST /v1/selection/<op> · POST /v1/spec_template/<op> · POST /mcp");
     for conn in listener.incoming().flatten() {
         let c = c.clone();
         std::thread::spawn(move || handle_http(&c, conn));
@@ -595,12 +761,12 @@ fn run_http(c: Arc<Client>, port: u16) -> io::Result<()> {
 
 // ── Đo tốc độ ──────────────────────────────────────────────────────────────────────────────
 
-fn bench(c: &Client, n: usize, op: &str, args: &Value) -> Value {
+fn bench(c: &Client, module: Module, n: usize, op: &str, args: &Value) -> Value {
     // Đo lặp n lần trên từng đường ⇒ chỉ cho thao tác ĐỌC (lặp thao tác ghi là sửa mô hình n lần).
-    match c.op_def(op) {
+    match c.op_def(module, op) {
         Ok(Some(d)) if d["write"] == false => {}
         Ok(Some(_)) => return fail("write_disabled", format!("bench chỉ đo thao tác đọc; '{op}' là thao tác ghi.")),
-        Ok(None) => return fail("unknown_op", format!("Không có thao tác '{op}'.")),
+        Ok(None) => return fail("unknown_op", format!("Không có thao tác '{op}' trong module {}.", module.name())),
         Err(e) => return fail("no_revit", e),
     }
     let plugin_port = c.port.unwrap_or(8080);
@@ -609,8 +775,8 @@ fn bench(c: &Client, n: usize, op: &str, args: &Value) -> Value {
     if let Some(p) = Client::lp_host_port() {
         cands.insert(0, (Via::LpHost, p));
     }
-    for (via, port) in cands {
-        if !c.try_route(via, port) {
+    for (via, port) in cands.into_iter().filter(|(v, _)| module.supports(*v)) {
+        if !c.try_route(module, via, port) {
             rows.push(json!({"via": via.name(), "port": port, "available": false}));
             continue;
         }
@@ -618,7 +784,7 @@ fn bench(c: &Client, n: usize, op: &str, args: &Value) -> Value {
         let mut failed = 0usize;
         for _ in 0..n {
             let t = Instant::now();
-            let r = c.raw(via, port, op, args);
+            let r = c.raw(module, via, port, op, args);
             wall.push(t.elapsed().as_secs_f64() * 1000.0);
             inside.push(r["ms"].as_f64().unwrap_or(f64::NAN));
             if r["ok"] == false {
@@ -638,28 +804,38 @@ fn bench(c: &Client, n: usize, op: &str, args: &Value) -> Value {
             "round_trip_ms": stat(&mut wall), "in_revit_ms": stat(&mut inside), "transport_overhead_ms": overhead
         }));
     }
-    json!({"op": op, "args": args, "results": rows})
+    json!({"module": module.name(), "op": op, "args": args, "results": rows})
 }
 
 // ── CLI ────────────────────────────────────────────────────────────────────────────────────
 
 fn usage() -> ! {
     eprintln!(
-"lp-revit-combine-cad {VERSION} — 01.Selection qua REST / MCP / CLI
+"lp-revit-combine-cad {VERSION} — 01.Selection · 06.Spec-template qua REST / MCP / CLI
 
-  ops                               liệt kê thao tác (đọc trước, ghi sau)
-  call <op> [json]                  chạy một thao tác, in JSON
-  bench [op] [json] [--n 5]         đo tốc độ thật theo từng đường tới Revit
+  ops                               liệt kê thao tác của mọi module (đọc trước, ghi sau)
+  call <op> [json]                  chạy một thao tác của selection, in JSON
+  call spec_template.<op> [json]    chạy một thao tác của spec_template (selection.<op> cũng được)
+  bench [op] [json] [--n 5]         đo tốc độ thật theo từng đường tới Revit (op có thể là module.op)
   serve [--http 8795]               REST + MCP qua HTTP (127.0.0.1)
   mcp                               MCP qua stdio
-  doctor                            đường nào đang tới được Revit
+  doctor                            đường nào đang tới được Revit, module nào trả lời
 
 Tuỳ chọn chung:
   --allow-write        cho phép thao tác sửa vùng chọn / view / mô hình (mặc định: chỉ đọc)
   --port <n>           cổng Revit (mặc định dò 8085 rồi 8080)
-  --via lp-host|plugin|send-code    ép một đường
+  --via lp-host|plugin|send-code    ép một đường (spec_template chỉ đi plugin)
   --timeout <giây>     hạn chờ Revit (mặc định 120)");
     std::process::exit(2);
+}
+
+fn print_ops(cat: &Value) {
+    for o in cat["ops"].as_array().unwrap_or(&vec![]) {
+        println!("{:<6} {:<5} {:<28} {}",
+            o["id"].as_str().unwrap_or(""),
+            if o["write"] == true { "GHI" } else { "đọc" },
+            o["op"].as_str().unwrap_or(""), o["description"].as_str().unwrap_or(""));
+    }
 }
 
 fn main() {
@@ -684,8 +860,8 @@ fn main() {
     let client = Arc::new(Client {
         port, force, allow_write,
         timeout: Duration::from_secs(timeout),
-        route: Mutex::new(None),
-        catalog: Mutex::new(None),
+        routes: Mutex::new(HashMap::new()),
+        catalogs: Mutex::new(HashMap::new()),
     });
     let parse_json = |s: Option<&String>| -> Value {
         match s {
@@ -697,38 +873,52 @@ fn main() {
         }
     };
     let print = |v: &Value| println!("{}", serde_json::to_string_pretty(v).unwrap_or_default());
+    let split = |s: &str| -> (Module, String) {
+        Module::split_op(s).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(2) })
+    };
 
     match args.first().map(String::as_str) {
-        Some("ops") => match client.catalog() {
-            Ok(cat) => {
-                for o in cat["ops"].as_array().unwrap_or(&vec![]) {
-                    println!("{:<5} {:<28} {}",
-                        if o["write"] == true { "GHI" } else { "đọc" },
-                        o["op"].as_str().unwrap_or(""), o["description"].as_str().unwrap_or(""));
+        Some("ops") => {
+            // In mọi module còn sống; module hỏng ghi chú ở stderr; chỉ exit 1 khi KHÔNG module nào tới được.
+            let mut alive = 0;
+            for m in Module::ALL {
+                match client.catalog(m) {
+                    Ok(cat) => {
+                        if alive > 0 { println!(); }
+                        alive += 1;
+                        let hint = if m == Module::Selection { "" } else { " · gọi bằng `call spec_template.<op>`" };
+                        println!("— {} (module {}){hint} —", m.title(), cat["module_id"].as_str().unwrap_or(""));
+                        print_ops(&cat);
+                    }
+                    Err(e) => eprintln!("({}: không tới được — {e})", m.name()),
                 }
             }
-            Err(e) => { eprintln!("{e}"); std::process::exit(1) }
-        },
+            if alive == 0 { std::process::exit(1) }
+        }
         Some("call") => {
-            let Some(op) = args.get(1) else { usage() };
-            let res = client.invoke(op, &parse_json(args.get(2)));
+            let Some(raw_op) = args.get(1) else { usage() };
+            let (module, op) = split(raw_op);
+            let res = client.invoke(module, &op, &parse_json(args.get(2)));
             print(&res);
             if res["ok"] == false { std::process::exit(1) }
         }
         Some("bench") => {
-            let op = args.get(1).cloned().unwrap_or_else(|| "status".into());
-            print(&bench(&client, n, &op, &parse_json(args.get(2))));
+            let raw_op = args.get(1).cloned().unwrap_or_else(|| "status".into());
+            let (module, op) = split(&raw_op);
+            print(&bench(&client, module, n, &op, &parse_json(args.get(2))));
         }
         Some("doctor") => {
             let plugin_port = port.unwrap_or(8080);
             let mut rows = Vec::new();
             if let Some(p) = Client::lp_host_port() {
-                rows.push(json!({"via": "lp-host", "port": p, "ok": client.try_route(Via::LpHost, p)}));
+                rows.push(json!({"via": "lp-host", "port": p, "ok": client.try_route(Module::Selection, Via::LpHost, p)}));
             } else {
                 rows.push(json!({"via": "lp-host", "ok": false, "note": "AI-Connector chưa bật (không có mcp-host-port.txt)"}));
             }
-            rows.push(json!({"via": "plugin", "port": plugin_port, "ok": client.try_route(Via::Plugin, plugin_port)}));
-            rows.push(json!({"via": "send-code", "port": plugin_port, "ok": client.try_route(Via::SendCode, plugin_port), "core_dir": core_base_dir()}));
+            rows.push(json!({"via": "plugin", "port": plugin_port, "ok": client.try_route(Module::Selection, Via::Plugin, plugin_port)}));
+            rows.push(json!({"via": "send-code", "port": plugin_port, "ok": client.try_route(Module::Selection, Via::SendCode, plugin_port), "core_dir": core_base_dir()}));
+            rows.push(json!({"via": "plugin", "module": "spec_template", "port": plugin_port,
+                             "ok": client.try_route(Module::SpecTemplate, Via::Plugin, plugin_port), "method": Module::SpecTemplate.plugin_method()}));
             print(&json!({"version": VERSION, "routes": rows}));
         }
         Some("serve") => {

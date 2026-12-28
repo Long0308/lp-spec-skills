@@ -3,6 +3,8 @@
 #   powershell -NoProfile -File build.ps1 -Year 2022 -SkipCore  # dùng Selection.dll đã build sẵn
 #   powershell -NoProfile -File build.ps1 -Year 2022 -Install   # chép gói vào thư mục Commands của revit-mcp-plugin
 # KHÔNG chép gì vào C:\ProgramData\...\LPOpenBIM.bundle (bản cài): lõi build bằng /t:CoreBuild.
+# Command set LpRevitCombineCad.dll gồm: lệnh lp_selection (cầu reflection tới Selection.dll)
+# và lệnh lp_spec_template + lõi module 06 (modules\spec-template\*.cs, chỉ cần Revit API + Newtonsoft).
 param(
     [string]$Year = '2022',
     [switch]$SkipCore,
@@ -46,11 +48,24 @@ if (Test-Path $shim) {
     catch { Rename-Item $shim ("LpRevitCombineCad.dll.old-" + [DateTime]::Now.ToString('HHmmss')) }
 }
 Get-ChildItem $out -Filter '*.old-*' -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-Item $_.FullName -Force -ErrorAction Stop } catch { } }
-& $csc /nologo /target:library /platform:x64 /langversion:latest /optimize+ `
+# ElementId đa phiên bản: từ Revit 2024 dùng long (ElementId.Value) — bật cờ cho mã lõi module 06.
+$defines = @()
+if ([int]$Year -ge 2024) { $defines += '/define:REVIT2024_OR_GREATER' }
+$sources = @(
+    (Join-Path $tk 'commandset\LpSelectionCommand.cs'),
+    (Join-Path $tk 'commandset\LpSpecTemplateCommand.cs'),
+    (Join-Path $tk 'modules\spec-template\SpecRules.cs'),
+    (Join-Path $tk 'modules\spec-template\SpecTemplateApi.cs')
+)
+# Module chưa có mã nguồn trong cây này thì bỏ qua (bản công khai chỉ kèm module 01).
+$thieu = @($sources | Where-Object { -not (Test-Path $_) })
+foreach ($p in $thieu) { Write-Host "Bỏ qua (không có tệp): $p" }
+$sources = @($sources | Where-Object { Test-Path $_ })
+& $csc /nologo /target:library /platform:x64 /langversion:latest /optimize+ @defines `
     "/out:$out\LpRevitCombineCad.dll" `
     "/r:$revit\RevitAPI.dll" "/r:$revit\RevitAPIUI.dll" `
     "/r:$plugin\RevitMCPSDK.dll" "/r:$plugin\Newtonsoft.Json.dll" /r:System.dll /r:System.Core.dll `
-    (Join-Path $tk 'commandset\LpSelectionCommand.cs')
+    @sources
 if ($LASTEXITCODE -ne 0) { throw "Biên dịch command set hỏng (exit $LASTEXITCODE)" }
 try { Copy-Item $coreDll $coreOut -Force }
 catch { Write-Warning "Không ghi đè được $coreOut\Selection.dll (Revit đang giữ) — tăng ApiVersion rồi build lại." }

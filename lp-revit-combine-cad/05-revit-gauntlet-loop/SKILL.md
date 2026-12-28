@@ -5,6 +5,11 @@ bundle: v6.2
 bundle_date: 2026-08-13
 ---
 
+<!-- lp-combine-id:start -->
+> **Module 05 của bộ `/lp-revit-combine-cad`**: vòng nghiệm thu dùng cho mọi module khác (01 Selection, 02 ACMV, 03 thoát nước, 04 PCCC, 06 spec-template…). Sổ module, thứ tự dựng và quan hệ giữa các module: skill `lp-revit-combine-cad`, mục "Sổ module".
+> - Đi kèm: `revit-fix-journal-milp-loop` khi người dùng sửa tay tuyến mà 02, 03, 04 đã dựng (chưa cấp số riêng).
+<!-- lp-combine-id:end -->
+
 # Revit Gauntlet Loop
 
 > Bản công khai: các skill, agent và script được nhắc tên dưới đây (`revit-planner`, `revit-impl-*`, `revit-gauntlet-critic`, `revit-offline-selftest`, `wpf-render-check`, `kiem_*.py`…) không kèm trong kho này.

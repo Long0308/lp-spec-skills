@@ -1,6 +1,6 @@
 {
   "name": "LPOpenBIMCombineCad",
-  "description": "LPOpenBIM /lp-revit-combine-cad - Selection: chon tuong tu, chon ca tuyen, isolate/hide, crop theo tang, duoi tran, thong thuy",
+  "description": "LPOpenBIM /lp-revit-combine-cad - 01.Selection: chon tuong tu, chon ca tuyen, isolate/hide, crop theo tang, duoi tran, thong thuy",
   "developer": {
     "name": "LPOpenBIM",
     "email": "",
@@ -14,5 +14,5 @@
       "assemblyPath": "LpRevitCombineCad.dll"
     }
   ],
-  "supportedRevitVersions": ["2022", "2023", "2025"]
+  "supportedRevitVersions": ["2022", "2023", "2024"]
 }

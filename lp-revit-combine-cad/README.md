@@ -4,14 +4,19 @@ Nhóm công cụ để agent (Claude, Codex, Cursor, Jev, computer use) điều 
 
 | ID | Module | Làm gì | Kiểu | Trạng thái trong kho này |
 |---|---|---|---|---|
-| **01** | [`selection`](01-selection/) | Chọn, ẩn, hiện, cô lập theo hệ (tên hoặc mã viết tắt); crop theo tầng hoặc dải tầng; xoay khung theo ống; kiểm dưới trần; thông thủy | Lõi trong Revit + lệnh gốc + CLI / REST / MCP | Đã có. Lõi 1.6.0; UAT đủ gần nhất 111/111 ở lõi 1.4.0 |
-| 02 | `revit-agent-acmv` | Vẽ hệ thống thông gió và điều hòa không khí | Skill cho agent | Chưa phát hành: đang lược dữ liệu dự án |
-| 03 | `revit-agent-drainage` | Vẽ hệ thống thoát nước và cấp nước | Skill cho agent | Chưa phát hành: đang lược dữ liệu dự án |
-| 04 | `revit-agent-fp` | Vẽ hệ thống chữa cháy | Skill cho agent | Chưa phát hành: đang lược dữ liệu dự án |
+| **01** | [`selection`](01-selection/) | Chọn, ẩn, hiện, cô lập, chỉ giữ theo hệ (tên hoặc mã viết tắt); crop theo tầng hoặc dải tầng; xoay khung theo ống; kiểm dưới trần; thông thủy | Lõi trong Revit + lệnh gốc + CLI / REST / MCP | Đã có: lõi 1.9.3, 30 thao tác, UAT 139/139 |
+| 02 | `revit-agent-acmv` | Dựng điều hòa và thông gió từ bản vẽ thiết kế: FCU, hộp và miệng gió, ống gió, ống nước lạnh, ống nước ngưng | Skill cho agent: lập tuyến ngoài Revit rồi gửi mã vào Revit | Có luật vẽ và kết quả dựng thử trên một căn hộ mẫu (ống nước lạnh chính lệch tim CAD 0,00 mm). Chưa phát hành: đang lược dữ liệu dự án |
+| 03 | `revit-agent-drainage` | Dựng thoát nước và thông hơi: cỡ ống và độ dốc từ bản vẽ, lơi 45°, Y 45°, bẫy, thông tắc, trục đứng | Skill cho agent, cùng khung với 02 | Đã dựng trọn một căn hộ mẫu: 71 ống và 60 phụ kiện, dốc nhỏ nhất 0,97%, mọi đầu hở là đầu chờ. Chưa phát hành: đang lược dữ liệu dự án |
+| 04 | `revit-agent-fp` | Dựng hệ sprinkler: nhãn và cỡ ống, đối chiếu đầu phun, cổ cò lấy từ đỉnh ống chính | Skill cho agent, cùng khung với 02 | Có luật vẽ; bước đọc bản vẽ khớp 14/14 nhãn cỡ ống và 7 đầu phun, bước dựng trong Revit chưa có biên nhận. Chưa phát hành: đang lược dữ liệu dự án |
 | **05** | [`revit-gauntlet-loop`](05-revit-gauntlet-loop/) | Vòng nghiệm thu: người làm và giám khảo tách biệt, soi sản phẩm thật, mỗi vòng sửa một lỗi lớn nhất | Skill cho agent | Đã có |
-| 06 | `revit-agent-spec-template` (trước là `revit-browser-tree-audit`) | Spec template Revit: cây Project Browser, quy cách đặt tên, bảng màu hệ, legend và filter; audit và dựng lại cây Views | Đang dựng lõi theo khuôn module 01 | Chưa phát hành |
+| 06 | `revit-agent-spec-template` (trước là `revit-browser-tree-audit`) | Spec template Revit: cây Project Browser, quy cách đặt tên, bảng màu hệ, legend và filter; audit, xem trước và dựng lại cây Views | Lõi 0.2.0 (11 thao tác) + lệnh gốc `lp_spec_template` | Chưa phát hành. Thao tác đọc đã chạy trong Revit; thao tác ghi chưa chạy |
+| 07 | `revit-mcp-copy-duplicate-sheet` | Bê bộ chi tiết giữa hai sheet, hai tệp hoặc hai phiên bản Revit; đặt khung nhìn đúng vị trí; giữ bộ tờ của căn hộ mẫu mà 02, 03, 04 đọc trước khi dựng | Skill cho agent | Đã chạy thật. Chưa phát hành |
+| 08 | `revit-mcp-legend-standardize` | Chuẩn hoá bảng chú giải MEP: năm cột, màu và nét theo hệ. Là phần ghi của chuẩn màu; phần kiểm nằm ở 06 | Skill cho agent | Đã chạy thật. Chưa phát hành |
+| 09 | `cad-revit-bridge` | Cầu nối AutoCAD / ZWCAD với Revit trên cùng máy: đẩy tên layer và block sang Revit, tạo ống theo layer | HTTP trên máy + plugin CAD | Đang dùng trong add-in. Chưa phát hành |
 
-Bốn module chưa phát hành được viết trong lúc làm dự án thật, còn mang số hiệu bản vẽ, khối lượng và tên dự án. Chúng chỉ vào kho sau khi được lược và soát lại.
+Các module chưa phát hành được viết trong lúc làm dự án thật, còn mang số hiệu bản vẽ, khối lượng và tên dự án. Chúng chỉ vào kho sau khi được lược và soát lại.
+
+Thứ tự một lượt dựng căn hộ: 06 kiểm template và màu hệ → 07 lấy bộ tờ và khung căn → 01 chỉ giữ hệ cần nhìn, crop đúng tầng → 03 thoát nước → 02 điều hòa và thông gió → 04 chữa cháy → 05 chấm → 08 bảng chú giải, 07 xuất tờ. Module 02, 03, 04 dùng chung một khung: đọc bản vẽ, chốt tuyến ngoài Revit, ghi vào Revit, đọc lại.
 
 ## Kiến trúc: ai gọi vào đâu
 
@@ -36,7 +41,7 @@ flowchart TB
   end
 
   CLI -->|11,5 ms mỗi lượt| P8080
-  A1 -. đọc SKILL.md .-> SK[Skill 02 · 03 · 04 · 06]
+  A1 -. đọc SKILL.md .-> SK[Skill 02 · 03 · 04 · 07 · 08]
   SK -. mã C# qua send_code .-> SC
   SK -. chọn hệ hiện / ẩn trước khi vẽ .-> CLI
   G[05 · Gauntlet loop<br/>giám khảo độc lập] -. soi sản phẩm thật của mọi module .-> API
@@ -79,16 +84,16 @@ flowchart LR
   G -. một lỗi lớn nhất mỗi vòng .-> D
 ```
 
-Hiện chỉ module 01 có lõi gọi được bằng lệnh. Module 02–04 và 06 là skill: agent đọc hướng dẫn rồi gửi mã vào Revit, nên mỗi lượt gọi chịu chi phí biên dịch của đường `send_code`.
+Module 01 và 06 có lõi gọi được bằng lệnh. Module 02–04 là skill: agent đọc hướng dẫn rồi gửi mã vào Revit, nên mỗi lượt gọi chịu chi phí biên dịch của đường `send_code`. Mã nguồn module 06 chưa nằm trong kho này: `build.ps1` tự bỏ qua tệp nguồn không có và `command.json` chỉ khai lệnh `lp_selection`. Client ở `01-selection` đã biết gọi `spec_template.*`, lệnh đó chỉ chạy khi bộ lệnh được build kèm module 06. Bộ lệnh build cho Revit 2022–2024; lõi Selection build sạch cho 2022–2026.
 
 ## Công nghệ
 
 | Lớp | Công nghệ | Ghi chú |
 |---|---|---|
-| Lõi | C#, .NET Framework 4.8, Revit API | chạy trên luồng Revit; đã chạy Revit 2022 |
-| Lệnh gốc | C#, RevitMCPSDK `IRevitCommand`, `ExternalEvent` | một lệnh `lp_selection` |
+| Lõi | C#, .NET Framework 4.8 và .NET 8, Revit API | chạy trên luồng Revit; UAT trên Revit 2022, build sạch cho 2022–2026 |
+| Lệnh gốc | C#, RevitMCPSDK `IRevitCommand`, `ExternalEvent` | một lệnh cho mỗi module: `lp_selection`, `lp_spec_template` |
 | Dây nối | JSON-RPC 2.0 qua TCP 127.0.0.1:8080 | một yêu cầu mỗi kết nối |
-| Client | Rust, phụ thuộc duy nhất `serde_json` | tệp chạy 358 KB |
+| Client | Rust, phụ thuộc duy nhất `serde_json` | tệp chạy 383 KB, đa module |
 | MCP | 2025-06-18, stdio và HTTP `POST /mcp` | mỗi thao tác là tool `selection_<op>` |
 | REST | `GET /health` · `GET /v1/ops` · `POST /v1/selection/<op>` | bắt `Content-Type: application/json`, bác `Origin` lạ |
 | UAT | Python, chỉ thư viện chuẩn | đọc lại độc lập bằng mã gửi thẳng vào Revit |
@@ -101,22 +106,24 @@ Revit 2022, mô hình MEP 86.557 phần tử, view 3D 20.432 phần tử.
 |---|---|
 | Lệnh gốc, mỗi lượt gọi | trung vị 11,5 ms |
 | Gửi mã `send_code`, mỗi lượt gọi | trung vị 650 ms |
-| Ẩn / hiện một hệ (35 hệ) | trung vị 243 / 247 ms |
+| Ẩn / hiện một hệ (35 hệ) | trung vị 243 / 247 ms ở lõi 1.4.0; 881 / 704 ms ở lõi 1.9.3 (dò hệ theo mọi connector, kéo theo đường tâm và phần tử con), chưa tối ưu lại |
 | Crop theo một tầng (57 tầng, mép khớp trong 1 mm) | trung vị 133 ms |
 | Chọn tương tự | 107–285 ms |
 | Chỉ còn thấy một hệ, cô lập tạm không dựng khung | 363 ms |
-| Chỉ còn thấy một hệ, ẩn từng phần tử (lưu theo view) | 4,5–11 s |
+| Chỉ còn thấy một hệ, view filter theo hệ (lưu theo view, vẫn thấy kiến trúc) | 2–5 s |
+| Chỉ còn thấy một hệ, ẩn từng phần tử (lưu theo view) | 7–12 s |
 
 Vì sao cách cuối chậm: lệnh ẩn 16.577 phần tử chỉ 200 ms, nhưng Revit dựng lại hình mất 8,4 s. So bốn cách ẩn nằm ở [01-selection/SKILL.md](01-selection/SKILL.md).
 
-UAT ghi trên mô hình thật ở lõi 1.4.0: 111/111 ca. Gồm ẩn rồi hiện từng hệ (35/35), cô lập, cô lập thay thế, ẩn khi có Section Box, crop từng tầng (57/57), chỉ giữ một hệ, và so từng id để chắc view trở về nguyên trạng.
+UAT ghi trên mô hình thật ở lõi 1.9.3: **139/139 ca**, view trở về đúng nguyên trạng (so từng id). Gồm chọn hệ qua MCP bằng mã viết tắt, ẩn rồi hiện từng hệ (35/35), cô lập và cô lập thay thế, crop từng tầng (57/57) và các dải tầng, xoay Section Box và Crop Region theo ống, "chỉ giữ" bằng ẩn từng phần tử và bằng view filter (kể cả thay thế A → B, view nhân bản, thiết bị nối nhiều hệ). Phép chấm đọc lại bằng mã riêng gửi thẳng vào Revit, đếm theo tham số và connector của từng phần tử.
 
-Thêm sau lượt đó, mới thử cỡ nhỏ: crop tầng hầm trên cùng, dải hai tầng hầm, dải ba tầng tháp (mép khớp cao độ Level); xoay Section Box theo ống (lệch 0,00003, giữ tâm và kích thước). Xoay Crop Region trên mặt bằng đã sửa theo công thức đo đúng nhưng chưa chạy lại qua tool. Chọn theo hệ bằng mã viết tắt (lõi 1.6.0) chưa UAT.
+Cổng đã đỏ thật nhiều lần trước khi xanh: UAT đi từ 10/19 lên 139/139 qua mười mấy bản lõi, và bốn lượt duyệt độc lập (ba lần bác, một lần chấp thuận có điều kiện ở lõi 1.9.1). Bản 1.9.3 chưa được duyệt lại. Những hành vi của Revit đo được dọc đường (đường tâm là phần tử riêng, luật view filter phải khẳng định, thứ tự gỡ filter…) nằm ở mục "Bẫy đã đo" của [01-selection/SKILL.md](01-selection/SKILL.md).
 
 ## Giới hạn
 
 - Module 01 cần add-in LPOpenBIM có lõi `SelectionApi` và giấy phép hợp lệ của tool Selection. Kho này không kèm add-in.
 - Mới chạy trên Revit 2022, view 3D, một mô hình. Mặt bằng, mặt cắt và Revit 2023–2026 chưa UAT.
 - Các thao tác khối file link, kiểm dưới trần, thông thủy, `crop_xy` mới có mã, chưa UAT ghi.
-- Lệnh chạy trên tài liệu đang mở trong Revit. Truyền `expect_document` để bị từ chối khi người dùng đã chuyển sang tài liệu khác.
+- Lệnh chạy trên tài liệu và view đang mở trong Revit. Truyền `expect_document` và `expect_view_id` để bị từ chối khi người dùng đã chuyển sang tài liệu hoặc view khác.
+- Thiết bị nối nhiều hệ thuộc mọi hệ nó nối: `hide` chỉ ẩn khi mọi hệ của vật đều nằm trong danh sách, nên ẩn hai hệ bằng hai lệnh riêng thì thiết bị nối cả hai vẫn hiện.
 - Số đo là của một mô hình. Mô hình khác đo lại bằng lệnh `bench` và script UAT.

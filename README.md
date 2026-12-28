@@ -30,7 +30,9 @@
 
 ---
 
-Ba skill cho người làm hồ sơ bản vẽ xây dựng, dùng trong Claude, Codex, Cursor hoặc chạy thẳng bằng dòng lệnh. Mọi bước xử lý nằm trên máy của bạn, bản vẽ không gửi đi đâu.
+Hai nhóm skill, dùng trong Claude, Codex, Cursor hoặc chạy thẳng bằng dòng lệnh. **Nhóm 1** là ba skill cho người làm hồ sơ bản vẽ xây dựng; **Nhóm 2** là [`lp-revit-combine-cad`](#nhóm-2--lp-revit-combine-cad-agent-điều-khiển-revit-bằng-lệnh), để agent điều khiển Revit bằng lệnh. Với Nhóm 1, mọi bước xử lý nằm trên máy của bạn và bản vẽ không gửi đi đâu. Với Nhóm 2, lõi chạy trong Revit trên máy bạn; agent bạn dùng (Claude, Codex, Cursor…) sẽ nhận tên hệ, tên view và kết quả lệnh để làm việc.
+
+### Nhóm 1 · hồ sơ bản vẽ
 
 | Skill | Làm gì |
 |---|---|
@@ -40,7 +42,23 @@ Ba skill cho người làm hồ sơ bản vẽ xây dựng, dùng trong Claude, 
 
 Ba skill đi chung một kho vì chung đầu vào: `pdf-drawing-extract` là cách đọc PDF bản vẽ, `lp-spec-qltk` đọc và kiểm kê hồ sơ, `lp-spec-baogia` lấy sổ đăng ký bản vẽ để tính phạm vi và giá.
 
-Nhóm thứ hai trong kho: [`lp-revit-combine-cad`](lp-revit-combine-cad/), công cụ để agent điều khiển Autodesk Revit bằng lệnh (REST, MCP, dòng lệnh) khi dựng bản vẽ phối hợp MEP. Hiện có module `01-selection` (chọn, ẩn, hiện, cô lập theo hệ, crop theo tầng) và `05-revit-gauntlet-loop` (vòng nghiệm thu có giám khảo độc lập). Kiến trúc, dòng dữ liệu và số đo nằm ở [README của nhóm](lp-revit-combine-cad/README.md).
+### Nhóm 2 · `lp-revit-combine-cad`: agent điều khiển Revit bằng lệnh
+
+Nhóm công cụ để agent (Claude, Codex, Cursor, Jev, computer use) điều khiển Autodesk Revit qua REST, MCP hoặc dòng lệnh khi dựng bản vẽ phối hợp MEP, thay cho bấm chuột. Mỗi công cụ là một module có số.
+
+| ID | Skill / module | Làm gì | Trạng thái |
+|---|---|---|---|
+| 01 | [`selection`](lp-revit-combine-cad/01-selection/) | Chọn, ẩn, hiện, cô lập, chỉ giữ theo hệ MEP (tên hoặc mã viết tắt như SA, RA); crop theo tầng hoặc dải tầng; xoay Section Box và Crop Region theo ống. 30 thao tác | **Đã có.** Lõi 1.9.3, UAT 139/139 ca trên một mô hình thật (Revit 2022), build sạch cho Revit 2022–2026 |
+| 02 | `revit-agent-acmv` | Dựng điều hòa và thông gió từ bản vẽ thiết kế: FCU, hộp và miệng gió, ống gió cấp / hồi / tươi / hút, ống nước lạnh, ống nước ngưng | Skill cho agent: có luật vẽ và kết quả dựng thử trên một căn hộ mẫu (ống nước lạnh chính bám tim bản vẽ CAD, lệch 0,00 mm). Nội dung chưa đưa lên kho này |
+| 03 | `revit-agent-drainage` | Dựng thoát nước và thông hơi: nhận cỡ ống và độ dốc từ bản vẽ, đổi hướng bằng lơi 45°, nhập nhánh bằng Y 45°, bẫy, thông tắc, trục đứng | Skill cho agent: đã dựng trọn một căn hộ mẫu, 71 ống và 60 phụ kiện, dốc nhỏ nhất 0,97%, mọi đầu hở đều là đầu chờ. Nội dung chưa đưa lên kho này |
+| 04 | `revit-agent-fp` | Dựng hệ sprinkler: đọc nhãn và cỡ ống, đối chiếu đầu phun, cổ cò lấy từ đỉnh ống chính | Skill cho agent: có luật vẽ; bước đọc bản vẽ khớp 14/14 nhãn cỡ ống và 7 đầu phun trên căn hộ mẫu, bước dựng trong Revit chưa có biên nhận. Nội dung chưa đưa lên kho này |
+| 05 | [`revit-gauntlet-loop`](lp-revit-combine-cad/05-revit-gauntlet-loop/) | Vòng nghiệm thu: người làm và giám khảo tách biệt, soi sản phẩm thật, mỗi vòng sửa một lỗi lớn nhất | **Đã có** |
+| 06 | `revit-agent-spec-template` | Audit template Revit: cây Project Browser, quy cách đặt tên, hệ ⇄ mã ⇄ màu; xem trước và dựng lại cây Views. 11 thao tác | Có lõi gọi bằng lệnh, thao tác đọc đã chạy trong Revit; chưa phát hành ở kho này |
+| 07 | `revit-mcp-copy-duplicate-sheet` | Bê bộ chi tiết giữa hai sheet, hai tệp hoặc hai phiên bản Revit; đặt khung nhìn đúng vị trí | Skill cho agent, đã chạy thật; chưa đưa lên kho này |
+| 08 | `revit-mcp-legend-standardize` | Chuẩn hoá bảng chú giải MEP: năm cột, màu và nét theo hệ, tạo bảng từ hệ có thật trong mô hình | Skill cho agent, đã chạy thật; chưa đưa lên kho này |
+| 09 | `cad-revit-bridge` | Cầu nối AutoCAD / ZWCAD với Revit trên cùng máy: đẩy tên layer và block sang Revit, tạo ống theo layer | Đang dùng trong add-in; chưa đưa lên kho này |
+
+Các module chưa phát hành được viết trong lúc làm dự án thật nên còn mang dữ liệu dự án; chúng vào kho sau khi được lược và soát lại. Một lượt dựng căn hộ đi theo thứ tự 06 → 07 → 01 → 03 → 02 → 04, module 05 chấm kết quả. Kiến trúc, dòng dữ liệu và số đo: [README của nhóm](lp-revit-combine-cad/README.md). Cách đưa một tool Revit khác vào nhóm: [công thức bảy bước](lp-revit-combine-cad/01-selection/references/cong-thuc-chuyen-tool-thanh-module.md).
 
 Hướng dẫn có hình để in: [docs/HUONG-DAN.pdf](docs/HUONG-DAN.pdf). Câu lệnh mẫu cho Claude: [docs/HUONG-DAN-PROMPT.pdf](docs/HUONG-DAN-PROMPT.pdf).
 
