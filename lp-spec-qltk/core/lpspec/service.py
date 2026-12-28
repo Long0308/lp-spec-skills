@@ -50,6 +50,11 @@ def _step_systems(job_dir, **kw):
     return {"file": "systems.json", "n_rows": r["n_rows"], "n_flows": len(r["flows"]), "n_major": len(r["major"])}
 
 
+def _step_riser_stacks(job_dir, **kw):
+    from . import riser_stack
+    return riser_stack.run(job_dir, only=kw.get("only"))
+
+
 def _no_pipes(job_dir) -> None:
     pairs = json.loads((job_dir / "pairs.json").read_text(encoding="utf-8"))["pairs"]
     if any(p["group"] == "Kiến trúc" for p in pairs) and all(p["group"] in ("Kiến trúc", "Khác") for p in pairs):
@@ -175,6 +180,7 @@ STEPS: dict = {
     "khoi-luong-cad": (_step_cad_takeoff, ["job.json"], "khoi_luong_cad.json", "Khối lượng từ .dwg / .dxf: mét nét theo lớp, số khối, bộ cũ | mới; trang khoi-luong-cad.html. Chạy sau `cad`."),
     "thiet-bi":   (_step_equipment, ["pairs.json"], "equipment.json", "Thiết bị theo mã: thông số, đoạn ống, luồng gió, nguồn cấp; so cũ | mới; lệch cơ - điện."),
     "he-thong":   (_step_systems, ["pairs.json"], "systems.json", "Bóc nhãn theo hệ: cỡ ống, ống gió, thang máng, busduct, tủ điện trên sơ đồ nguyên lý, thiết bị lớn."),
+    "truc-dung":  (_step_riser_stacks, ["pairs.json"], "truc-dung.json", "Trục đứng trên sơ đồ nguyên lý (nước, thoát nước, gió, chữa cháy, thang máng): mỗi trục có tên nếu bản vẽ ghi, mã hệ, cỡ theo từng khoảng tầng kèm bbox nhãn nguồn; khoảng không có nhãn ghi 'không đọc được', không nội suy. Nhiều hệ chung hộc thì tách theo mã hệ. only = khoá tờ."),
     "khoi-luong": (_step_quantity, ["pairs.json"], "quantity.json", "Khối lượng sơ bộ: opentakeoff đo mạng tuyến trên PDF mặt bằng, tỉ lệ suy từ kích thước, hệ theo nhãn và bảng BOQ; kèm boq_so_bo.json."),
     "tuyen":      (_step_takeoff, ["pairs.json"], "tuyen/", "Tô tuyến đã đo lên bản vẽ: trang HTML tích chọn từng ống, hệ, cỡ, mạng (tổng mét chạy theo, xuất CSV và dòng BOQ) và PDF có chú thích chọn được."),
     "dien":       (_step_electrical, ["pairs.json"], "dien/", "Bốc điện: đọc bảng ký hiệu, gọi tên thiết bị, ghép mạch (nối tiếp, vòng, nhánh), về tủ, tuyến thi công, lên xuống; trang dien/index.html để thiết lập và duyệt, kèm PDF và bản shop DXF, DWG theo mẫu CAD của nhà thầu (layout, khung tên, tỉ lệ)."),
@@ -324,6 +330,26 @@ def system_flows(job: str, flow: str = "") -> dict:
         names = {f["flow"] for f in fl}
         out["major"] = [m for m in sy["major"] if m["flow"] in names]
     return out
+
+
+def riser_stacks(job: str, key: str = "", side: str = "", system: str = "") -> dict:
+    """Trục đứng trên sơ đồ nguyên lý (bước truc-dung): mỗi trục là một tuyến đứng có tên (nếu bản vẽ ghi), mã hệ, và cỡ theo từng khoảng tầng.
+
+    key = khoá tờ; side = "old" | "new"; system = mã hệ ghi trên nhãn (ví dụ SAD, CW); bỏ trống thì không lọc theo mục đó.
+    Khoảng tầng không có nhãn cỡ ghi "không đọc được" kèm lý do, không bao giờ mượn cỡ của khoảng kề bên; nhiều cỡ trong cùng khoảng thì nêu hết
+    ở other_sizes. Danh sách rỗng thì `reason` nói vì sao. Chưa dựng thì chạy run_step(job, "truc-dung")."""
+    d = job_dir(job)
+    full = _read(d, "truc-dung.json")
+    if side and side not in ("old", "new"):
+        raise ServiceError("bad_request", "side phải là 'old' hoặc 'new'")
+    keys = sorted({s["key"] for s in full["sheets"]})
+    if key and key not in keys:
+        raise ServiceError("not_found", f"bước truc-dung không đọc tờ '{key}'; các tờ đã đọc: {keys[:5]}")
+    want = system.strip().upper()
+    stacks = [s for s in full["stacks"] if (not key or s["key"] == key) and (not side or s["side"] == side) and (not want or s["system"].upper() == want)]
+    sheets = [s for s in full["sheets"] if (not key or s["key"] == key) and (not side or s["side"] == side)]
+    reason = full["reason"] or ("" if stacks else "không trục nào khớp bộ lọc key, side, system")
+    return {"reason": reason, "n_sheets": len(sheets), "n_stacks": len(stacks), "sheets": sheets, "stacks": stacks}
 
 
 def electrical_answers(job: str) -> dict:

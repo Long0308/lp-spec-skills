@@ -36,6 +36,7 @@ Cửa vào CHUẨN HOÁ /v1 (bọc `lpspec.service`, cùng lõi với MCP và d�
   POST /v1/jobs/{job}/chay {old, new, workers, dpi, project}   khởi chạy một lượt so sánh hai thư mục ở tiến trình riêng, trả về ngay
   GET  /v1/jobs/{job}/chay                        lượt so sánh đang ở đâu: running | done | failed | ended | unknown, mã thoát, đoạn cuối nhật ký
   GET  /v1/jobs/{job}/phu-kien?key=&side=         phụ kiện suy từ mạng tuyến (co, tê, côn, chữ thập), ống mềm, bảo ôn, ống đứng: bảng tổng, hoặc từng cái của một tờ
+  GET  /v1/jobs/{job}/truc-dung?key=&side=&system=  trục đứng trên sơ đồ nguyên lý: tên trục, mã hệ, cỡ theo từng khoảng tầng (dựng bằng bước truc-dung)
   GET  /v1/jobs/{job}/goi-xem?pdf=&cad=&max_mb=   gói xem nhẹ sẽ gồm gì: số tệp, dung lượng, tệp không kèm (chưa chép gì)
   POST /v1/jobs/{job}/goi-xem?pdf=&cad=&max_mb=&pages=  dựng gói xem nhẹ (trang HTML + ảnh, PDF tuỳ chọn: khong | nhe | day-du) và tệp zip
   GET  /v1/jobs/{job}/goi-xem/tai                 tải tệp zip của gói xem đã dựng
@@ -609,6 +610,11 @@ def v1_compare_status(job: str, tail: int = Query(4000, ge=0, le=200000)):
 @v1.get("/jobs/{job}/phu-kien")
 def v1_fittings(job: str, key: str = "", side: str = "new"):
     return _v1_call(service.fittings, job, key, side)
+
+
+@v1.get("/jobs/{job}/truc-dung")
+def v1_riser_stacks(job: str, key: str = "", side: str = "", system: str = ""):
+    return _v1_call(service.riser_stacks, job, key, side, system)
 
 
 @v1.get("/jobs/{job}/goi-xem")

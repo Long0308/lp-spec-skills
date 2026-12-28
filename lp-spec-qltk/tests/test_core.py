@@ -5482,6 +5482,277 @@ def test_gauntlet_counts_wall_crossings_from_the_file_and_the_planted_faults_cha
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+_RISER_FONT = Path("C:/Windows/Fonts/arial.ttf")
+_RISER_LEVELS = [(f"LEVEL {k}", 600 - 100 * (k - 1)) for k in range(1, 7)]       # L1 ở y 600 … L6 ở y 100; khoảng tầng thứ k (từ 0) có tâm ở y = 550 - 100 k
+
+
+def _riser_page(levels, axes, labels):
+    """Trang sơ đồ trục đứng giả. levels = [(chữ tầng, y tâm)]; axes = [(x, y trên, y dưới)] vẽ thành các đoạn 12 pt cách nhau 6 pt (nét đứt bị PDF chẻ thành
+    hàng chục đoạn rời); labels = [(x trái, y tâm, chữ)]. Trả (tài liệu, trang): giữ tài liệu sống tới khi đọc xong."""
+    import pymupdf
+    assert _RISER_FONT.is_file(), f"thiếu phông {_RISER_FONT} để dựng PDF thử có tiếng Việt"
+    doc = pymupdf.open()
+    pg = doc.new_page(width=700, height=720)
+    pg.insert_font(fontname="lpuni", fontfile=str(_RISER_FONT))
+    for x, y, text in [(40, y, t) for t, y in levels] + list(labels):
+        pg.insert_text((x, y + 3), text, fontname="lpuni", fontsize=8)
+    for x, top, bottom in axes:
+        y = top
+        while y < bottom:
+            pg.draw_line((x, y), (x, min(y + 12, bottom)), width=0.5)
+            y += 18
+    return doc, pg
+
+
+def test_riser_two_dashed_axes_become_two_stacks_with_the_right_size_per_floor_span():
+    """Hai trục đứng, mỗi trục vẽ thành hàng chục đoạn ngắn đứt quãng, 6 tầng, cỡ khác nhau theo từng khoảng tầng: ra đúng 2 trục, đúng cỡ từng khoảng, đúng bbox của
+    nhãn nguồn. Nhãn của ống nhánh nằm xa mọi trục không được lọt vào trục nào."""
+    from lpspec import riser_stack as rs
+    a_sizes, b_sizes = ["DN80", "DN80", "DN65", "DN50", "DN50"], ["DN40", "DN32", "DN32", "DN25", "DN25"]
+    labels = [(208, 550 - 100 * k, s) for k, s in enumerate(a_sizes)] + [(458, 550 - 100 * k, s) for k, s in enumerate(b_sizes)]
+    labels += [(358, 350, "DN20"), (330, 250, "DN15"), (600, 450, "DN100")]
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 80, 620), (450, 80, 620)], labels)
+    assert len(pg.get_drawings()) > 40                                               # nét đứt thật: mỗi trục hàng chục đoạn
+    r = rs.read_page(pg)
+    assert r["n_ladders"] == 1 and r["n_axes"] == 2 and len(r["stacks"]) == 2 and r["notes"] == [], r
+    a, b = r["stacks"]
+    assert (a["axis"]["x"], b["axis"]["x"]) == (200.0, 450.0) and a["levels"] == b["levels"] == ["L1", "L2", "L3", "L4", "L5", "L6"]
+    assert [s["size"] for s in a["spans"]] == a_sizes and [s["size"] for s in b["spans"]] == b_sizes
+    assert [(s["from_level"], s["to_level"]) for s in a["spans"]] == [("L1", "L2"), ("L2", "L3"), ("L3", "L4"), ("L4", "L5"), ("L5", "L6")]
+    for st, x in ((a, 208), (b, 458)):
+        for k, sp in enumerate(st["spans"]):
+            x0, y0, x1, y1 = sp["bbox"]
+            assert sp["zone"] == "between" and abs(x0 - x) < 1 and y0 < 550 - 100 * k < y1 and sp["source_text"] == sp["size"] and sp["kind"] == "dn" and not sp["disputed"], sp
+    assert [(s["from_level"], s["to_level"], s["size"], s["n_spans"]) for s in a["bands"]] == [("L1", "L3", "DN80", 2), ("L3", "L4", "DN65", 1), ("L4", "L6", "DN50", 2)]
+    assert a["contiguous"] and a["n_readable"] == 5 and a["n_unreadable"] == 0 and (a["from_level"], a["to_level"]) == ("L1", "L6") and not a["name_on_drawing"]
+
+
+def test_riser_span_without_a_label_is_unreadable_and_never_borrows_the_neighbour_size():
+    """Khoảng tầng giữa không có nhãn: ghi "không đọc được" kèm lý do, bbox rỗng, KHÔNG mang cỡ tầng kề. Ca này đặt ở chỗ hai cách làm tách nhau: tầng dưới DN100, tầng trên DN50,
+    nên nội suy từ dưới ra DN100, từ trên ra DN50, theo trung bình ra số khác; chỉ cách ghi trống mới đúng. Dải cỡ liên tục bị cắt đứt tại khoảng trống."""
+    from lpspec import riser_stack as rs
+    sizes = ["DN100", "DN100", None, "DN50", "DN50"]
+    labels = [(208, 550 - 100 * k, s) for k, s in enumerate(sizes) if s] + [(340, 350, "DN32")]      # nhãn ống nhánh xa trục ngay trong khoảng bị trống
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 80, 620)], labels)
+    (st,) = rs.read_page(pg)["stacks"]
+    assert [s["size"] for s in st["spans"]] == ["DN100", "DN100", rs.UNREADABLE, "DN50", "DN50"]
+    gap = st["spans"][2]
+    assert (gap["from_level"], gap["to_level"]) == ("L3", "L4") and gap["bbox"] == [] and gap["source_text"] == "" and gap["unit"] == "" and gap["kind"] == ""
+    assert gap["empty_reason"] == rs.REASON_NO_LABEL and gap["other_sizes"] == [] and not gap["disputed"], gap
+    assert st["n_readable"] == 4 and st["n_unreadable"] == 1 and st["contiguous"]
+    assert [(b["from_level"], b["to_level"], b["size"]) for b in st["bands"]] == [("L1", "L3", "DN100"), ("L3", "L4", rs.UNREADABLE), ("L4", "L6", "DN50")]
+
+
+def test_riser_two_systems_sharing_a_shaft_are_split_by_system_code_without_mixing_sizes():
+    """Hai nét đứng sát nhau (hộc kỹ thuật có hai ống đi chung), mã hệ khác nhau: tách thành hai trục, mỗi trục chỉ mang cỡ của hệ mình. Khoảng tầng mà hệ này không có
+    nhãn còn nhãn của hệ kia thì ô trống, lý do là hộc dùng chung. Luồng hệ lấy theo từ điển của skill (profiles/tokens.json), không từ điển thứ hai."""
+    import pymupdf
+    from lpspec import riser_stack as rs
+    font = pymupdf.Font(fontfile=str(_RISER_FONT))
+    sad = ["800x400", "800x400", "600x300", "600x300", "400x300"]
+    rad = ["500x300", "500x300", None, "400x250", "400x250"]
+    labels = [(292 - font.text_length(f"SAD {s}", fontsize=8), 550 - 100 * k, f"SAD {s}") for k, s in enumerate(sad)]
+    labels += [(322, 550 - 100 * k, f"RAD {s}") for k, s in enumerate(rad) if s]
+    doc, pg = _riser_page(_RISER_LEVELS, [(300, 80, 620), (314, 80, 620)], labels)
+    r = rs.read_page(pg, group="HVAC")
+    assert r["n_axes"] == 1 and len(r["stacks"]) == 2, r                              # hai vách hộc gộp một trục, rồi tách theo mã hệ
+    by = {s["system"]: s for s in r["stacks"]}
+    assert set(by) == {"SAD", "RAD"} and by["SAD"]["axis"] == by["RAD"]["axis"]
+    assert [s["size"] for s in by["SAD"]["spans"]] == sad
+    assert [s["size"] for s in by["RAD"]["spans"]] == ["500x300", "500x300", rs.UNREADABLE, "400x250", "400x250"]
+    assert by["RAD"]["spans"][2]["empty_reason"] == rs.REASON_OTHER_SYSTEM and by["RAD"]["spans"][2]["bbox"] == []
+    assert not {s["size"] for s in by["SAD"]["spans"]} & {"500x300", "400x250"} and all(s["kind"] == "rect" for st in by.values() for s in st["spans"] if s["bbox"])
+    assert by["SAD"]["flow"] == "HVAC · ống gió" and by["SAD"]["flow_how"] == "theo_bo_mon"
+    flows = {"pipe_system": {"CHWS": "HVAC · nước lạnh"}, "duct_by_group": {"HVAC": "HVAC · ống gió"}}
+    assert rs.resolve_flow("CHWS", "dn", "HVAC", {}, flows) == ("HVAC · nước lạnh", "ho_so")                        # mã nằm trong pipe_system của hồ sơ
+    assert rs.resolve_flow("SAD", "rect", "HVAC", {"HVAC": {"SAD": {"flow": "Luồng của bảng ký hiệu"}}}, flows) == ("Luồng của bảng ký hiệu", "ban_ve")   # bảng ký hiệu của chính bản vẽ thắng
+
+
+def test_riser_level_labels_in_every_style_are_recognised_and_ordered_by_height():
+    """FLOOR 3, TẦNG 4 (LẦU 3), L5, 14F, TRỆT, HẦM 1, MÁI đều nhận được, và xếp đúng thứ tự cao độ cả khi chỉ có số và chữ (không có toạ độ) lẫn trên một trang."""
+    from lpspec import riser_stack as rs
+    want = {"FLOOR 3": "L3", "FLOOR 14": "L14", "TẦNG 4 (LẦU 3)": "L4", "TẦNG 14 (LẦU 13)": "L14", "L5": "L5", "L14": "L14", "14F": "L14", "tầng 7": "L7", "TRỆT": "TRỆT",
+            "HẦM 1": "B1", "HẦM 2": "B2", "TẦNG HẦM 2": "B2", "BASEMENT 2": "B2", "MÁI": "MÁI", "ROOF": "MÁI", "LEVEL 6~11": "L6~11"}
+    for text, name in want.items():
+        assert rs.level_name(text) == name, (text, rs.level_name(text))
+    for text in ("D25", "C14", "E4", "DN50", "TRỤC: A1", "LEVEL 5 FLOOR PLAN", "TẦNG", ""):                          # tên trục lưới, cỡ ống, tiêu đề: không phải tầng
+        assert rs.level_name(text) == "", text
+    assert sorted(["L4", "B2", "MÁI", "TRỆT", "L14", "B1", "L3", "L5"], key=rs.level_rank, reverse=True) == ["MÁI", "L14", "L5", "L4", "L3", "TRỆT", "B1", "B2"]
+    marks = ["HẦM 1", "TRỆT", "FLOOR 3", "TẦNG 4 (LẦU 3)", "L5", "MÁI"]
+    sizes = ["DN100", "DN100", "DN80", "DN80", "DN65"]
+    labels = [(208, 550 - 100 * k, s) for k, s in enumerate(sizes)]
+    doc, pg = _riser_page([(t, 600 - 100 * i) for i, t in enumerate(marks)], [(200, 80, 620)], labels)
+    r = rs.read_page(pg)
+    assert r["n_ladders"] == 1 and len(r["stacks"]) == 1, r
+    st = r["stacks"][0]
+    assert st["levels"] == ["B1", "TRỆT", "L3", "L4", "L5", "MÁI"]
+    assert [(s["from_level"], s["to_level"], s["size"]) for s in st["spans"]] == [("B1", "TRỆT", "DN100"), ("TRỆT", "L3", "DN100"), ("L3", "L4", "DN80"), ("L4", "L5", "DN80"), ("L5", "MÁI", "DN65")]
+
+
+def test_riser_axis_name_is_attached_to_the_nearest_axis_only():
+    """Tên trục ghi cạnh nét ("TRỤC: A1"): gắn đúng vào trục gần nó, không gắn vào trục kia. Hai tên cùng sát một trục thì máy không chọn hộ: nêu cả hai, tên do máy đặt."""
+    from lpspec import riser_stack as rs
+    sizes = ["DN80", "DN80", "DN65", "DN50", "DN50"]
+    labels = [(x + 8, 550 - 100 * k, s) for x in (200, 400, 600) for k, s in enumerate(sizes)]
+    labels += [(206, 330, "TRỤC: A1"), (406, 330, "TRỤC: B2"), (606, 230, "TRỤC: C3"), (606, 470, "R-07")]            # lệch 20 pt so với nhãn cỡ: không đè, không bị dán chung dòng
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 80, 620), (400, 80, 620), (600, 80, 620)], labels)
+    r = rs.read_page(pg)
+    st = {s["axis"]["x"]: s for s in r["stacks"]}
+    assert set(st) == {200.0, 400.0, 600.0}, r
+    assert st[200.0]["name"] == "A1" and st[200.0]["names_on_drawing"] == ["TRỤC: A1"] and st[200.0]["name_on_drawing"] and not st[200.0]["name_disputed"]
+    assert st[400.0]["name"] == "B2" and st[400.0]["names_on_drawing"] == ["TRỤC: B2"] and len(st[400.0]["name_bbox"]) == 4
+    assert not st[600.0]["name_on_drawing"] and st[600.0]["name_disputed"] and sorted(st[600.0]["names_on_drawing"]) == ["R-07", "TRỤC: C3"] and st[600.0]["name"].startswith("TRUC-x600")
+    assert rs.axis_name("TRỤC: A1") == "A1" and rs.axis_name("R-07") == "R-07" and rs.is_axis_name("RISER P-201") and not rs.is_axis_name("DN50")
+
+
+def test_riser_page_without_vertical_strokes_returns_empty_with_a_reason_and_does_not_raise():
+    """Không có nét đứng nào: rỗng kèm lý do, không ném lỗi. Nét đứng chỉ cắt qua một mốc tầng (khung, đầu mũi tên) cũng không thành trục. Trang trống và tệp PDF đọc qua read_pdf cũng vậy."""
+    import pymupdf
+    from lpspec import riser_stack as rs
+    labels = [(208, 550 - 100 * k, s) for k, s in enumerate(["DN80", "DN80", "DN65", "DN50", "DN50"])]
+    doc, pg = _riser_page(_RISER_LEVELS, [], labels)
+    r = rs.read_page(pg)
+    assert r["stacks"] == [] and r["n_ladders"] == 1 and r["n_axes"] == 0 and r["notes"] == ["trang không có nét đứng nào"], r
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 380, 420)], labels)                                                  # chỉ cắt mốc L3 (y 400)
+    r = rs.read_page(pg)
+    assert r["stacks"] == [] and r["n_axes"] == 0 and "không có nét đứng nào cắt qua 2 mốc tầng" in r["notes"][0], r
+    blank = pymupdf.open()
+    blank.new_page(width=300, height=300)
+    r = rs.read_page(blank[0])
+    assert r["stacks"] == [] and r["n_ladders"] == 0 and "không thấy thang tầng" in r["notes"][0], r
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "khong-net.pdf"
+        doc, pg = _riser_page(_RISER_LEVELS, [], labels)
+        doc.save(path)
+        out = rs.read_pdf(path)
+        assert out["stacks"] == [] and out["n_pages"] == 1 and out["notes"] == ["trang không có nét đứng nào"], out
+
+
+def test_riser_conflicting_sizes_in_one_span_are_listed_and_never_merged_into_a_band():
+    """Hai cỡ khác nhau của cùng một hệ trong cùng khoảng tầng: cỡ gần trục là cỡ chính, cỡ kia nêu ở other_sizes kèm bbox, khoảng đó có cờ tranh chấp và không bị gộp vào dải
+    cỡ giống nhau bên cạnh. Hai nhãn giống hệt nhau trong một khoảng không phải tranh chấp."""
+    from lpspec import riser_stack as rs
+    labels = [(208, 550, "CW-DN50"), (208, 450, "CW-DN50"), (238, 460, "CW-DN80"), (208, 350, "CW-DN50"), (208, 250, "CW-DN50"), (154, 250, "CW-DN50"), (208, 150, "CW-DN50")]       # nhãn giống hệt ở bên trái trục, cùng khoảng
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 80, 620)], labels)
+    r = rs.read_page(pg, group="Cấp thoát nước")
+    (st,) = r["stacks"]
+    assert st["system"] == "CW" and st["flow"] == "Cấp thoát nước · chưa xếp hệ" and st["flow_how"] == "theo_bo_mon"
+    disputed = st["spans"][1]
+    assert disputed["size"] == "DN50" and disputed["disputed"] and [o["size"] for o in disputed["other_sizes"]] == ["DN80"] and disputed["other_sizes"][0]["source_text"] == "CW-DN80", disputed
+    assert len(disputed["other_sizes"][0]["bbox"]) == 4 and st["n_disputed"] == 1
+    assert not st["spans"][3]["disputed"] and st["spans"][3]["other_sizes"] == []                           # hai nhãn CW-DN50 giống nhau
+    assert [(b["from_level"], b["to_level"], b["size"], b["disputed"]) for b in st["bands"]] == [("L1", "L2", "DN50", False), ("L2", "L3", "DN50", True), ("L3", "L6", "DN50", False)]
+
+
+def test_riser_reads_labels_from_annotations_and_counts_a_visible_annotation_once():
+    """Nhãn chỉ có ở chú thích (kiểu chữ SHX của AutoCAD) vẫn được đọc; chú thích có hình hiện lên cũng lọt vào lớp chữ nên không được đếm hai lần."""
+    import pymupdf
+    from lpspec import riser_stack as rs
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 80, 620)], [])
+    for k, s in enumerate(["DN80", "DN80", None, "DN50", "DN50"]):
+        if s:
+            pg.add_text_annot((208, 550 - 100 * k - 8), s)                                                    # chỉ nằm ở chú thích, không có trong lớp chữ
+    pg.add_freetext_annot(pymupdf.Rect(208, 340, 268, 360), "DN65", fontsize=8)                               # hiện lên giấy, nên cũng có trong lớp chữ
+    assert [lb.text for lb in rs.page_labels(pg)].count("DN65") == 1
+    (st,) = rs.read_page(pg)["stacks"]
+    assert [s["size"] for s in st["spans"]] == ["DN80", "DN80", "DN65", "DN50", "DN50"], st["spans"]
+
+
+def test_riser_size_labels_are_read_with_their_system_code_before_or_after_the_size():
+    """Cỡ DN, đường kính ngoài, hình chữ nhật (ống gió) và thang máng; mã hệ đứng trước (`CW-DN40`, `SAD 600x300`) hoặc sau (`DN50-HW`, `600x400 RAD`); `DN` là đơn vị, không phải mã hệ."""
+    from lpspec import riser_stack as rs
+    want = {"CW-DN40": ("DN40", "dn", "CW"), "CW-DN 40": ("DN40", "dn", "CW"), "DN50-HW": ("DN50", "dn", "HW"), "DN65": ("DN65", "dn", ""), "DN 65": ("DN65", "dn", ""),
+            "SAD 600x300": ("600x300", "rect", "SAD"), "600X400 RAD": ("600x400", "rect", "RAD"), "Ø90": ("Ø90", "od", ""), "W700xH100": ("W700xH100", "tray", ""),
+            "DN100,i=1%": ("DN100", "dn", "")}
+    for text, (size, kind, code) in want.items():
+        got = rs.read_size(text)
+        assert got is not None and (got.text, got.kind, got.code) == (size, kind, code), (text, got)
+    for text in ("TRỤC: A1", "LEVEL 5", "12", "Ø9.5/15.9", "ADN50", "TẦNG 14 (LẦU 13)"):
+        assert rs.read_size(text) is None, text
+
+
+def test_truc_dung_step_runs_through_service_cli_rest_and_mcp_and_writes_the_schema():
+    """Bước truc-dung chạy trên các tờ xếp loại sơ đồ nguyên lý (cả bản cũ và bản mới), ghi <job>/truc-dung.json đúng lược đồ; đọc lại qua service, REST, MCP; gọi bằng dòng lệnh.
+    Tờ không phải sơ đồ không bị mở; tờ in hỏng hay tệp mất chỉ ghi lỗi của tờ đó, các tờ khác vẫn chạy; hồ sơ không có tờ sơ đồ nào thì rỗng kèm lý do, không ném lỗi."""
+    import asyncio
+    import contextlib
+    import io
+    from fastapi.testclient import TestClient
+    from lpspec import api, cli, mcp_server, service
+    with _tmp_out() as root:
+        src = root / "nguon"
+        for side in ("old", "new"):
+            (src / side).mkdir(parents=True)
+        old_labels = [(208, 550 - 100 * k, f"CW-{s}") for k, s in enumerate(["DN80", "DN80", "DN65", "DN50", "DN50"])]
+        new_labels = old_labels[:3] + [(208, 250, "CW-DN65"), (208, 150, "CW-DN50")] + [(458, 550 - 100 * k, f"SAD {s}") for k, s in enumerate(["800x400", "800x400", "600x300", "600x300", "400x300"])]
+        _riser_page(_RISER_LEVELS, [(200, 80, 620)], old_labels)[0].save(src / "old" / "so-do.pdf")
+        _riser_page(_RISER_LEVELS, [(200, 80, 620), (450, 80, 620)], new_labels)[0].save(src / "new" / "so-do.pdf")
+        sheet = lambda key, kind, **sides: {"key": key, "group": "Cấp thoát nước", "kind": kind, "status": "co_thay_doi", **sides}
+        row = lambda rel, **kw: {"rel": rel, "file": rel, "sha256": "0" * 64, **kw}
+        job = root / "riser1"
+        job.mkdir()
+        (job / "job.json").write_text(json.dumps({"old": str(src / "old"), "new": str(src / "new")}), encoding="utf-8")
+        pairs = [sheet("P-301-GEN", "so_do_nguyen_ly", old=row("so-do.pdf"), new=row("so-do.pdf")),
+                 sheet("P-101-GEN", "mat_bang", old=row("khong-duoc-mo.pdf"), new=row("khong-duoc-mo.pdf")),
+                 sheet("P-302-GEN", "so_do_nguyen_ly", old=row("so-do.pdf", plot_error="ban_ve_co_nho"), new=row("khong-co-tep.pdf"))]
+        (job / "pairs.json").write_text(json.dumps({"pairs": pairs}), encoding="utf-8")
+        assert _code(service.riser_stacks, "riser1") == "not_ready" and "truc-dung" in service.STEPS
+        res = service.run_step("riser1", "truc-dung")["result"]
+        assert res["file"] == "truc-dung.json" and (res["n_sheets"], res["n_stacks"], res["n_errors"], res["reason"]) == (4, 3, 2, "")
+        data = json.loads((job / "truc-dung.json").read_text(encoding="utf-8"))
+        assert {"version", "reason", "n_sheets", "n_stacks", "n_spans_unreadable", "n_spans_disputed", "n_errors", "sheets", "stacks"} <= set(data) and data["version"] == 1
+        assert {s["key"] for s in data["sheets"]} == {"P-301-GEN", "P-302-GEN"}                                   # tờ mặt bằng không bị mở
+        errs = {(s["key"], s["side"]): s["error"] for s in data["sheets"] if s["error"]}
+        assert set(errs) == {("P-302-GEN", "old"), ("P-302-GEN", "new")} and "tờ in hỏng" in errs[("P-302-GEN", "old")] and errs[("P-302-GEN", "new")], errs
+        assert {"key", "side", "group", "name", "name_on_drawing", "names_on_drawing", "name_disputed", "name_bbox", "system", "flow", "flow_how", "kind", "axis", "levels", "from_level", "to_level",
+                "contiguous", "n_spans", "n_readable", "n_unreadable", "n_disputed", "spans", "bands", "page"} <= set(data["stacks"][0])
+        assert {"order", "zone", "from_level", "to_level", "size", "kind", "unit", "empty_reason", "bbox", "source_text", "other_sizes", "disputed"} <= set(data["stacks"][0]["spans"][0])
+        assert sorted((s["side"], s["system"]) for s in data["stacks"]) == [("new", "CW"), ("new", "SAD"), ("old", "CW")]
+        got = service.riser_stacks("riser1", side="new", system="cw")
+        assert got["n_stacks"] == 1 and got["stacks"][0]["system"] == "CW" and [s["size"] for s in got["stacks"][0]["spans"]] == ["DN80", "DN80", "DN65", "DN65", "DN50"]
+        assert service.riser_stacks("riser1")["n_stacks"] == 3 and service.riser_stacks("riser1", key="P-301-GEN", side="old")["n_stacks"] == 1
+        miss = service.riser_stacks("riser1", system="ZZ")
+        assert miss["n_stacks"] == 0 and miss["stacks"] == [] and "không trục nào khớp" in miss["reason"]
+        assert _code(service.riser_stacks, "riser1", key="khong-co") == "not_found" and _code(service.riser_stacks, "riser1", side="giua") == "bad_request"
+        (job / "truc-dung.json").unlink()                                                                         # dòng lệnh: cùng bước, cùng tệp
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert cli.main(["--job", "riser1", "truc-dung"]) == 0
+            assert cli.main(["--job", "riser1", "truc-dung", "--only", "P-301-GEN"]) == 0
+            assert cli.main(["--job", "khong-co-job", "truc-dung"]) == 2
+        text = out.getvalue()
+        assert '"n_stacks": 3' in text and "(not_found)" in text and json.loads((job / "truc-dung.json").read_text(encoding="utf-8"))["n_sheets"] == 2        # --only: chỉ tờ P-301-GEN
+        service.run_step("riser1", "truc-dung")
+        web = TestClient(api.app)
+        r = web.get("/v1/jobs/riser1/truc-dung", params={"side": "new"})
+        assert r.status_code == 200 and r.json()["data"]["n_stacks"] == 2 and web.get("/v1/jobs/riser1/truc-dung", params={"side": "giua"}).status_code == 400
+        assert "qltk_riser_stacks" in {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
+        m = mcp_server.qltk_riser_stacks("riser1", system="SAD")
+        assert m["ok"] is True and m["data"]["n_stacks"] == 1 and mcp_server.qltk_riser_stacks("riser1", key="khong-co")["error"]["code"] == "not_found"
+        none = root / "riser2"                                                                                    # hồ sơ không có tờ sơ đồ nào
+        none.mkdir()
+        (none / "job.json").write_text(json.dumps({"old": str(src / "old"), "new": str(src / "new")}), encoding="utf-8")
+        (none / "pairs.json").write_text(json.dumps({"pairs": [pairs[1]]}), encoding="utf-8")
+        res = service.run_step("riser2", "truc-dung")["result"]
+        assert res["n_stacks"] == 0 and "sơ đồ nguyên lý" in res["reason"] and (none / "truc-dung.json").is_file()
+        empty = service.riser_stacks("riser2")
+        assert empty["stacks"] == [] and empty["sheets"] == [] and "sơ đồ nguyên lý" in empty["reason"]
+
+
+def test_riser_labels_beyond_the_first_and_last_floor_mark_become_foot_and_head_spans():
+    """Đầu và chân riser là hai chỗ đắt nhất: nhãn nằm dưới mốc tầng thấp nhất hoặc trên mốc cao nhất vẫn ra dòng riêng (zone below_bottom, above_top), không lẫn vào khoảng tầng
+    nào và không vào dải cỡ liên tục."""
+    from lpspec import riser_stack as rs
+    labels = [(208, 640, "DN100")] + [(208, 550 - 100 * k, s) for k, s in enumerate(["DN80", "DN80", "DN65", "DN50", "DN50"])] + [(208, 60, "DN32")]
+    doc, pg = _riser_page(_RISER_LEVELS, [(200, 40, 660)], labels)
+    (st,) = rs.read_page(pg)["stacks"]
+    assert [(s["zone"], s["from_level"], s["to_level"], s["size"]) for s in st["spans"]] == [
+        ("below_bottom", "", "L1", "DN100"), ("between", "L1", "L2", "DN80"), ("between", "L2", "L3", "DN80"), ("between", "L3", "L4", "DN65"),
+        ("between", "L4", "L5", "DN50"), ("between", "L5", "L6", "DN50"), ("above_top", "L6", "", "DN32")]
+    assert [s["order"] for s in st["spans"]] == list(range(7)) and st["contiguous"] and (st["from_level"], st["to_level"]) == ("L1", "L6")
+    assert [(b["from_level"], b["to_level"], b["size"]) for b in st["bands"]] == [("L1", "L3", "DN80"), ("L3", "L4", "DN65"), ("L4", "L6", "DN50")]
+
+
 if __name__ == "__main__":
     tests = {k: v for k, v in globals().items() if k.startswith("test_") and callable(v)}
     chosen = sys.argv[1:] or sorted(tests)

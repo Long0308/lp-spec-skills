@@ -9,6 +9,7 @@
   phan-tich từ điển dự án, loại phòng, hệ thống, sơ đồ, độ đủ   -> <job>/analysis.json
   thiet-bi  thiết bị theo mã: thông số, đoạn ống, luồng gió, nguồn cấp   -> <job>/equipment.json
   he-thong  nhãn theo hệ: cỡ ống, ống gió, thang máng, busduct, tủ điện sơ đồ nguyên lý, thiết bị lớn -> <job>/systems.json
+  truc-dung trục đứng trên sơ đồ nguyên lý: tên trục, mã hệ, cỡ theo từng khoảng tầng (--only KHOÁ…) -> <job>/truc-dung.json
   khoi-luong khối lượng sơ bộ: opentakeoff đo tuyến trên mặt bằng (--only KHOÁ…) -> <job>/quantity.json, boq_so_bo.json
   tuyen      tô tuyến đã đo lên bản vẽ (--only KHOÁ…) -> <job>/tuyen/<khoá>.html tích chọn từng ống, <khoá>.pdf có chú thích
   dien-cad  dựng lại bản shop điện dạng CAD theo thiết lập của hồ sơ (<job>/cad-shop.json: khổ, tỉ lệ, khung tên), không bốc điện lại -> dien/cad.json
@@ -32,7 +33,7 @@
             cad, khoi-luong-cad, can-ho, thiet-bi, he-thong, khoi-luong, tuyen, dien, shop-chua-chay, shop-acmv, kien-truc, hai-ben, the, may, du-lieu, excel, bao-cao
             (--no-products bỏ hai-ben, the, may; bước hỏng thì in rõ, chạy tiếp, mã thoát 2 ở cuối)
 
-Các lệnh thiet-bi · he-thong · khoi-luong · dien · kien-truc · may · du-lieu · can-ho · excel · tom-tat đi qua lpspec.service — cùng lõi với REST /v1 và MCP.
+Các lệnh thiet-bi · he-thong · truc-dung · khoi-luong · dien · kien-truc · may · du-lieu · can-ho · excel · tom-tat đi qua lpspec.service — cùng lõi với REST /v1 và MCP.
 """
 from __future__ import annotations
 
@@ -137,6 +138,7 @@ def main(argv=None) -> int:
     for name in ("cad", "khoi-luong-cad", "thiet-bi", "he-thong", "du-lieu", "can-ho", "excel", "tom-tat"):
         sub.add_parser(name)
     p = sub.add_parser("khoi-luong"); p.add_argument("--only", nargs="*", default=[])
+    p = sub.add_parser("truc-dung", help="trục đứng trên sơ đồ nguyên lý: tên trục, mã hệ, cỡ theo từng khoảng tầng"); p.add_argument("--only", nargs="*", default=[])
     for name in ("tuyen", "dien", "dien-cad", "shop-chua-chay", "shop-acmv", "kien-truc", "hai-ben", "the", "may", "san-pham"):
         p = sub.add_parser(name); p.add_argument("--workers", type=int, default=6)
         p.add_argument("--only", nargs="*", default=[]); p.add_argument("--force", action="store_true")
@@ -161,6 +163,17 @@ def main(argv=None) -> int:
         except service.ServiceError as exc:
             print("LỖI", exc.message)
             return 2
+        print(json.dumps(info, ensure_ascii=False, indent=1))
+        return 0
+    if a.cmd == "truc-dung":
+        from . import service
+        try:
+            info = service.run_step(a.job, "truc-dung", only=a.only or None)
+        except service.ServiceError as exc:
+            print(f"LỖI ({exc.code}): {exc.message}")
+            return 2
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps(info, ensure_ascii=False, indent=1))
         return 0
     from . import pipeline                      # nạp muộn: các bước sau cần OpenCV

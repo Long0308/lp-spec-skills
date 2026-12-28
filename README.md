@@ -235,7 +235,7 @@ Số dưới đây đo trên chính bản trong kho này, ngày 28/12/2026.
 
 | Hạng mục | Kết quả |
 |---|---|
-| Bộ thử lõi `lp-spec-qltk` | 223/223 ca đạt |
+| Bộ thử lõi `lp-spec-qltk` | 234/234 ca đạt |
 | Bộ thử `lp-spec-baogia` | 438 ca đạt, 5 bỏ qua; 202 ca không chạy được vì cần số liệu dự án thật không có trong kho |
 | Bộ thử `pdf-drawing-extract` | 17/17 ca đạt (phần đối chiếu tên hệ); lệnh `pdf_to_cad.py` chưa chạy lại trên bản trong kho |
 | Quét khoá và tên riêng trước khi đưa lên | không thấy khoá nào |
@@ -249,6 +249,7 @@ Chưa đo: cài từ kho này trên một máy sạch, chạy trên Linux và ma
 - Bảng đơn giá, điều khoản tham chiếu và nội dung sổ tay BIM của đơn vị không có trong kho. Bạn tự nhập đơn giá của mình vào `du_an/<mã>.py`.
 - Mẫu tên lớp, tiền tố mã thiết bị và mẫu khung tên trong `lp-spec-qltk/profiles/` đo trên một dự án. Hồ sơ mới cần dò lại.
 - Khối lượng chỉ gồm tuyến nằm ngang trên mặt bằng, chưa có ống đứng, chưa nhân số tầng.
+- Bước `truc-dung` (đọc sơ đồ trục đứng theo từng khoảng tầng) còn thử nghiệm: mới kiểm trên PDF tự dựng, chưa đối chiếu với bản vẽ thật, và chưa nằm trong lệnh `chay`.
 - Bản shop điện: nhãn về tủ và đọc sơ đồ nguyên lý chưa làm; mặt cắt tường cần người dùng cho chiều cao tầng.
 - Kết cấu chưa thử. Bản scan không đo tự động được.
 - Lõi Rust không có sẵn dạng nhị phân trong kho. Không dựng nó thì lõi chạy bằng Python, chậm hơn.

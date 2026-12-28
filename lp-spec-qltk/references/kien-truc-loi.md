@@ -214,6 +214,23 @@ Một mô-đun hàm, không phụ thuộc bộ môn; `electrical_view._dxf` là 
 
 Cổng `cong/gauntlet_cad_shop.py`, 24/12/2026, 102 tờ: C1 layout và trang in · C2 khung nhìn · C3 phần vẽ lọt khung · C4 khung tên · C5 số đối tượng theo lớp so với dữ liệu bóc · C6 chữ · C7 tệp DWG qua bộ đọc thứ hai đều 102/102 (hồ sơ mẫu khổ A3: 2/2); C8 bắt 7/7 lỗi cấy. C4 đo thêm chữ tràn ô khung tên. Tờ không có gì để vẽ thì không xuất bản shop.
 
+## 5d. Trục đứng trên sơ đồ nguyên lý (`riser_stack`, bước `truc-dung`)
+
+Đọc sơ đồ trục đứng (nước, thoát nước, gió, chữa cháy, thang máng) thành danh sách TRỤC: mỗi trục là một tuyến đứng có tên nếu bản vẽ ghi, mã hệ và cỡ theo từng khoảng giữa hai mốc tầng. Chạy trên các tờ có `pairs[].kind = so_do_nguyen_ly` (cùng điều kiện với `analyze`), cả bản cũ và bản mới; không có tờ nào thì vẫn ghi `truc-dung.json` rỗng kèm `reason`, không ném lỗi. Chưa nằm trong `service.ORDER`: gọi riêng bằng `lpspec --job <job> truc-dung`, `POST /v1/jobs/{job}/steps/truc-dung` hoặc `qltk_run_step`. `analyze.riser_table` và `riser_transfers` (bảng chéo TẦNG × TRỤC, chuyển trục) giữ nguyên; bộ đọc này đứng cạnh, không thay chúng.
+
+| Bước | Hàm | Việc |
+|---|---|---|
+| 1 | `glue_words`, `page_labels` | Dán các từ rời cùng dòng, sát nhau (không quá 0,36 chiều cao chữ) thành nhãn; chú thích SHX nạp thêm, nhãn có cả ở lớp chữ lẫn chú thích chỉ tính một |
+| 2 | `level_name`, `build_ladders` | Nhãn tầng (`FLOOR 14`, `TẦNG 14 (LẦU 13)`, `L14`, `14F`, `TRỆT`, `HẦM 2`, `MÁI`) về một tên; gom cột theo x, cắt thành thang khi đi xuống mà bậc tầng tăng lại |
+| 3 | `merge_strokes`, `merge_close_axes` | Nối nét đứng đứt đoạn (khe không quá 3,6 chiều cao chữ) thành trục; vách hộc sát nhau gộp một trục; trục phải cắt từ 2 mốc của một thang |
+| 4 | `read_size`, `attach_names` | Nhãn cỡ (`DN`, `Ø`, `600x300`, `W700xH100`) và mã hệ về trục gần nhất trong 5 chiều cao chữ; nhãn tên trục (`TRỤC: A1`) cùng ngưỡng; nhiều tên sát một trục thì nêu hết, không chọn hộ |
+| 5 | `build_spans` | Một dòng mỗi khoảng tầng mà trục phủ từ 50 %; nhiều cỡ trong cùng khoảng thì cỡ gần trục là chính, các cỡ khác ở `other_sizes`; **không có nhãn thì "không đọc được" kèm lý do (hộc dùng chung, hoặc bản vẽ không ghi), không nội suy** |
+| 6 | `merge_bands`, `resolve_flow` | Dải cỡ liên tục (bị cắt tại ô trống và ô tranh chấp); luồng hệ qua `systems.resolve_code` và `system_flows` của hồ sơ, cộng `systems.json › pipe_dictionary` nếu job đã chạy `he-thong` |
+
+Lược đồ `truc-dung.json`: `{version, reason, n_sheets, n_stacks, n_spans_unreadable, n_spans_disputed, n_errors, sheets[], stacks[]}`. Mỗi `stacks[]`: `key, side, group, name, name_on_drawing, names_on_drawing, name_disputed, name_bbox, system, flow, flow_how, kind, axis{x, y_top, y_bottom}, levels[], from_level, to_level, contiguous, n_spans, n_readable, n_unreadable, n_disputed, spans[], bands[], page`. Mỗi `spans[]`: `order, zone (between | above_top | below_bottom), from_level, to_level, size, kind, unit, empty_reason, bbox, source_text, other_sizes[], disputed`. Tờ in hỏng hoặc tệp mất ghi ở `sheets[].error`, các tờ khác vẫn chạy.
+
+**Giới hạn:** chưa thử trên bản vẽ riser thật của skill, 11 ca thử `test_riser_*` và `test_truc_dung_*` trong `tests/test_core.py` đều dùng PDF tự dựng; các ngưỡng chuyển thể từ bộ đọc gốc, đo trên một bản vẽ khác. Nhãn không ghi mã hệ (`DN50` trần) thành trục riêng với `system = ""`, không gộp vào trục có mã. Cao độ mốc tầng lấy theo dòng chữ tầng, không theo vạch tầng. Chưa có mét ống đứng. Tốc độ trên tờ nặng: **chưa đo**.
+
 ## 6. Lớp dịch vụ — hợp đồng cho hệ thống khác
 
 `lpspec.service`: tham số kiểu đơn giản, trả dict ghi được ra JSON, lỗi là `ServiceError(code, message)` với `code` ∈ `not_found` · `bad_request` · `not_ready` · `skipped` (bước không áp dụng cho hồ sơ này) · `failed`.
@@ -227,7 +244,8 @@ Cổng `cong/gauntlet_cad_shop.py`, 24/12/2026, 102 tờ: C1 layout và trang in
 | `sheet(job, key)` | một tờ: cặp, điểm, điểm kiến trúc, thiết bị đổi, dòng cỡ đổi, đường dẫn file |
 | `equipment_of(job, tag)` | một mã thiết bị: sổ, mọi lần xuất hiện, thay đổi, các điểm gần nó |
 | `system_flows(job, flow)` | luồng hệ, tủ trên sơ đồ nguyên lý, thiết bị lớn |
-| `steps()`, `run_step(job, step, only, force, workers)` | các bước dựng: `cad` · `thiet-bi` · `he-thong` · `can-ho` · `khoi-luong` · `tuyen` · `dien` · `kien-truc` · `hai-ben` · `the` · `may` · `loai-can` · `bang-layout` · `du-lieu` · `excel` · `bao-cao` |
+| `steps()`, `run_step(job, step, only, force, workers)` | các bước dựng: `cad` · `thiet-bi` · `he-thong` · `truc-dung` · `can-ho` · `khoi-luong` · `tuyen` · `dien` · `kien-truc` · `hai-ben` · `the` · `may` · `loai-can` · `bang-layout` · `du-lieu` · `excel` · `bao-cao` |
+| `riser_stacks(job, key, side, system)` | trục đứng của bước `truc-dung`: lọc theo tờ, bản cũ hoặc mới, mã hệ; rỗng thì `reason` nói vì sao |
 | `electrical(job, …)`, `electrical_answers(job)`, `save_electrical_answers(job, a)` | bốc điện: số liệu kèm tờ và dòng ký hiệu, câu trả lời của người |
 | `file_path(job, rel)` | đường dẫn file trong job, chặn thoát thư mục |
 

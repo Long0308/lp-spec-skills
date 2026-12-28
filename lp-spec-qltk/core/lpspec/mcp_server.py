@@ -142,6 +142,15 @@ def qltk_fittings(job: str, key: str = "", side: str = "new") -> dict:
 
 
 @mcp.tool()
+def qltk_riser_stacks(job: str, key: str = "", side: str = "", system: str = "") -> dict:
+    """Trục đứng trên sơ đồ nguyên lý (nước, thoát nước, gió, chữa cháy, thang máng): mỗi trục là một tuyến đứng thật, có tên nếu bản vẽ ghi,
+    mã hệ, và cỡ theo TỪNG KHOẢNG TẦNG kèm bbox của nhãn cỡ nguồn. key = khoá tờ, side = old | new, system = mã hệ (SAD, CW…); bỏ trống là không lọc.
+    Khoảng tầng không có nhãn ghi "không đọc được" kèm lý do: KHÔNG tự điền cỡ của tầng kề bên khi trả lời người dùng. Nhiều cỡ trong cùng khoảng
+    nằm ở other_sizes (tranh chấp): nêu hết, đừng chọn hộ. Chưa dựng thì gọi qltk_run_step với step "truc-dung"; danh sách rỗng thì đọc `reason`."""
+    return _call(service.riser_stacks, job, key, side, system)
+
+
+@mcp.tool()
 def qltk_view_pack(job: str, pdf: str = "khong", cad: bool = False, max_mb: float = 25.0, dry_run: bool = False) -> dict:
     """Gói xem nhẹ của một hồ sơ để gửi người khác mở xem: chỉ trang HTML và tệp trang cần, bỏ tệp trung gian.
     pdf: "khong" chỉ xem trang (nhẹ nhất) | "nhe" kèm bản PDF nhẹ | "day-du" kèm PDF đầy đủ. dry_run=True: chỉ báo số tệp, dung lượng, tệp không kèm.
