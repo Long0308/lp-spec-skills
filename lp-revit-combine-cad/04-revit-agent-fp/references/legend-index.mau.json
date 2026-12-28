@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "project": "VI-DU",
+  "source": "Revit legend PNG",
+  "types": {
+    "U": {
+      "label": "Đầu phun hướng lên",
+      "group": "Lên",
+      "category": "Sprinkler",
+      "k": 8,
+      "temperature_c": 68
+    },
+    "D": {
+      "label": "Đầu phun hướng lên dưới ống gió",
+      "group": "Lên • family dưới ống gió",
+      "category": "Sprinkler",
+      "k": 8,
+      "temperature_c": 68
+    },
+    "H": {
+      "label": "Đầu phun hướng ngang",
+      "group": "Ngang nhà xe",
+      "category": "Sprinkler",
+      "k": 8,
+      "temperature_c": 68
+    },
+    "P": {
+      "label": "Đầu phun hướng xuống",
+      "group": "Xuống K8",
+      "category": "Sprinkler",
+      "k": 8,
+      "temperature_c": 68
+    },
+    "T": {
+      "label": "Đầu phun hướng xuống",
+      "group": "Xuống 93°C",
+      "category": "Sprinkler",
+      "k": 5.6,
+      "temperature_c": 93
+    },
+    "S": {
+      "label": "Đầu phun hướng xuống",
+      "group": "Xuống âm trần",
+      "category": "Sprinkler",
+      "k": 5.6,
+      "temperature_c": 68
+    },
+    "E": {
+      "label": "Bình chữa cháy cầm tay",
+      "group": null,
+      "category": "FireExtinguisher",
+      "k": null,
+      "temperature_c": null
+    },
+    "C": {
+      "label": "Tủ chữa cháy vách tường",
+      "group": null,
+      "category": "FireHoseCabinet",
+      "k": null,
+      "temperature_c": null
+    }
+  },
+  "sheets": [
+    {
+      "sheet": "FP-000",
+      "level": "Tầng mẫu",
+      "png": "legend-FP-000.png",
+      "rows": [
+        {
+          "kind": "D",
+          "qty": 1,
+          "symbolBox": [10, 10, 50, 30]
+        },
+        {
+          "kind": "U",
+          "qty": 2,
+          "symbolBox": [10, 45, 50, 30]
+        },
+        {
+          "kind": "E",
+          "qty": 3,
+          "symbolBox": [10, 80, 50, 30]
+        }
+      ],
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

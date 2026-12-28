@@ -9,7 +9,7 @@ Một lõi trong Revit, nhiều đường gọi. Mỗi tool LPOpenBIM vào bộ 
 
 ## Sổ module
 
-Skill này là module **01 · Selection**. Bảng đủ các module của nhóm, việc từng module làm và trạng thái: [README của nhóm](../README.md). Kho công khai hiện chỉ kèm module 01 và 05; các skill khác được nhắc tên trong tài liệu này chưa phát hành.
+Skill này là module **01 · Selection**. Bảng đủ các module của nhóm, việc từng module làm và trạng thái: [README của nhóm](../README.md). Skill nào được nhắc tên trong tài liệu này mà chưa có thư mục trong kho thì chưa phát hành.
 
 Thêm module: cấp số kế tiếp, viết lõi `Catalog()` + `IsWrite(op)` + `Invoke(UIApplication, op, argsJson)` theo đúng khuôn `SelectionApi`, rồi thêm một dòng vào bảng module trong README của nhóm. Không đổi số đã cấp.
 
