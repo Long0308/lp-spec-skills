@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo giá BIM — lp-spec-baogia</title>
+  <link rel="stylesheet" href="app/app.css">
+  <style>
+    /* Trang vỏ: chỉ đặt nền trắng tường minh cho body; mọi kiểu của báo giá nằm trong app/app.css. */
+    body { margin: 0; background: var(--lpbg-bg, #FFFFFF); color: var(--lpbg-ink, #0A2540); }
+  </style>
+</head>
+<body>
+  <lp-bao-gia du-an="da1"></lp-bao-gia>
+  <noscript>Trang báo giá cần JavaScript để tính và hiển thị số liệu.</noscript>
+
+  <script>
+    // Chọn dự án bằng ?du-an=<mã>; không có thì giữ du-an="da1" của thẻ.
+    (function () {
+      var m = /[?&]du-an=([^&#]*)/.exec(location.search);
+      var el = document.querySelector('lp-bao-gia');
+      if (m && el) { el.setAttribute('du-an', decodeURIComponent(m[1])); }
+    })();
+  </script>
+  <script src="vendor/gsap-3.14.2.min.js"></script>
+  <script src="data/da1.js"></script>
+  <script src="core/bao-gia-core.js"></script>
+  <script src="core/bao-gia-store.js"></script>
+  <script src="app/app.js"></script>
+</body>
+</html>

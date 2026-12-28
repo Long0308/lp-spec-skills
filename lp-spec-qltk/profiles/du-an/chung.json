@@ -1,0 +1,25 @@
+{
+ "name": "chung",
+ "title": "Dự án bất kỳ",
+ "_ghi_chu": "Dùng khi tên tệp không khớp hồ sơ nào trong thư mục này. Chỉ ghi phần khác tokens.json; hai tệp được trộn theo từng khoá. Muốn chỉnh cho dự án của mình: chép thành <ten>.json, sửa, thêm 'detect' (mẫu nhận tên tệp) rồi chạy với --du-an <ten>.",
+ "numbering": {"mode": "auto"},
+ "titleblock": "generic",
+ "match_by_content": true,
+ "room_type": {"zones": []},
+ "electrical": {
+  "key_regex": ".",
+  "lanes": [{"name": "điện nhẹ", "group": "ELV", "key_regex": "."}],
+  "legend_title": "KÝ HIỆU|KY HIEU|LEGEND|SYMBOL",
+  "legend_heads": ["SYMBOLS?|KÝ HIỆU|KY HIEU", "DESCRIPTIONS?|MÔ TẢ|MO TA|DIỄN GIẢI|DIEN GIAI|TÊN THIẾT BỊ", "S/N|STT|TT|NO\\.?"],
+  "panel_home": "$^",
+  "layers": {
+   "device": "^(?!.*(WIRE|WIRING|CIRC|CONDUIT|TXT|TEXT|ANNO)).*(EQP|LITE|LIGHT|FIXT|LAMP|SOCKET|SWITCH|DEVICE|(^|[-_ ])DEN([-_ ]|$)|O[-_ ]?CAM|CONG[-_ ]?TAC)",
+   "wire": "WIRE|WIRING|CIRC|CONDUIT|(^|[-_ ])DAY([-_ ]|$)",
+   "text": "TXT|TEXT|ANNO|CHU",
+   "tray": "TRAY|TRUNK|LADDER|BUSWAY|BUSDUCT|MANG[-_ ]?CAP|THANG[-_ ]?CAP"
+  }
+ },
+ "quantity": {
+  "candidate": "DUCT|PIPE|DRAIN|WATR|WTR|STRM|VENT|WASTE|SPK|SPRINK|TRAY|TRUNK|LADDER|BUSWAY|BUSDUCT|H-N-(PW|CW|HW|RW)|CHW|CONDENSER|(^|[-_ ])ONG([-_ ]|$)|THOAT|CAPNUOC|CAP[-_ ]NUOC|MANG[-_ ]?CAP|THANG[-_ ]?CAP"
+ }
+}

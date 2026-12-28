@@ -1,0 +1,54 @@
+{
+ "source": "NTC-TEMPLATE_CAD.dxf",
+ "layers": 121,
+ "text_styles": [
+  "NTC_1.5mm_A4",
+  "NTC_2.0mm_A3-A2-A1",
+  "NTC_2.5mm_A0",
+  "NTC_3.0mm_Tiêu đề",
+  "NTC_4.0mm_Tiêu đề",
+  "NTC_5.0mm_Tiêu đề",
+  "NTC_2.5mm_Tiêu đề",
+  "NTC_2.0mm_Tiêu đề"
+ ],
+ "dim_styles": [
+  "NTC_DIM_DOT_A4",
+  "NTC_DIM_DOT_A3-A2-A1",
+  "NTC_DIM_DOT_A0",
+  "NTC_DIM_DIAGONAL_A0",
+  "NTC_DIM_DIAGONAL_A3-A2-A1",
+  "NTC_DIM_DIAGONAL_A4"
+ ],
+ "blocks": [
+  "M_NTC_Section_A4",
+  "M_NTC_Section_A3-A2-A1",
+  "M_NTC_Section_A0",
+  "M_NTC_MAIN TITLE",
+  "M_NTC_MAIN TITLE_A3-A2-A1",
+  "M_NTC_MAIN TITLE_A0",
+  "M_NTC_LEVEL",
+  "M_NTC_LEVEL_FFL",
+  "M_NTC_LEVEL_FFL-SFL",
+  "M_NTC_GRID HEAD_A4",
+  "M_NTC_GRID HEAD_A3-A2-A1",
+  "M_NTC_GRID HEAD_A0",
+  "NTC_TAG_A4_1.5mm",
+  "NTC_TAG_A3-A2-A1_2.0mm",
+  "NTC_TAG_A0_2.5mm",
+  "NTC_TAG_SLOPE_A4_1.5mm",
+  "NTC_TAG_SLOPE_A3-A2-A1_2.0mm",
+  "NTC_TAG_SLOPE_A0_2.5mm"
+ ],
+ "linetypes": [
+  "Center",
+  "CENTER2",
+  "Grid Line",
+  "DASHED",
+  "DASHED2",
+  "HIDDEN",
+  "HIDDEN2",
+  "DASHDOT"
+ ],
+ "audit_errors": 0,
+ "bytes": 200738
+}

@@ -1,0 +1,52 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>So sánh bản vẽ cũ | mới</title>
+<style>
+:root{--ink:#0A2540;--dim:#5C6795;--acc:#0B4FD9;--line:#d9e3f2;--paper:#F7FAFD;--bad:#D00000;--ok:#3E8914}
+*{box-sizing:border-box}
+body{background:#FFFFFF;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0 auto;max-width:920px;padding:32px 20px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 8px}
+p{margin:0 0 16px}.dim{color:var(--dim)}
+label{display:block;font-weight:600;margin:16px 0 4px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c8e2;border-radius:6px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{font:inherit;font-weight:600;margin-top:20px;padding:10px 22px;border:0;border-radius:6px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{background:#b9c8e2;cursor:default}
+pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace;max-height:320px;overflow:auto}
+table{border-collapse:collapse;width:100%}td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}td:first-child{font-weight:600;overflow-wrap:anywhere}
+a{color:var(--acc);margin-right:14px}.bad{color:var(--bad)}.ok{color:var(--ok)}
+@media(max-width:640px){.two{grid-template-columns:1fr;gap:0}}
+</style>
+<h1>So sánh bản vẽ cũ | mới</h1>
+<p class=dim>Chỉ hai thư mục trên máy này. PDF và CAD (.dwg, .dxf) để chung hay chia thư mục con đều được.</p>
+<form id=f>
+ <label for=old>Thư mục bản vẽ cũ</label><input id=old required placeholder="D:\Du an\Phat hanh cu" autocomplete=off>
+ <label for=new>Thư mục bản vẽ mới</label><input id=new required placeholder="D:\Du an\Phat hanh moi" autocomplete=off>
+ <div class=two>
+  <div><label for=job>Tên lần so sánh</label><input id=job required pattern="[A-Za-z0-9._\-]{1,80}" title="Chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang" placeholder="du-an-a-lan-2"></div>
+  <div><label for=prof>Hồ sơ dự án</label><select id=prof><option value="">Tự nhận theo tên tệp</option></select></div>
+ </div>
+ <button id=go>So sánh</button>
+</form>
+<section id=run hidden><h2 id=state role=status></h2><pre id=log></pre></section>
+<h2>Các lần đã so</h2><table id=jobs></table>
+<script>
+const $=i=>document.getElementById(i), get=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof j.detail=="string"?j.detail:(j.error&&j.error.message)||r.status);return j};
+const OUT=[["bao-cao.html","Báo cáo"],["kiem-soat-kien-truc.html","Kiểm soát kiến trúc"],["kiem-soat-thiet-ke.pdf","PDF cũ | mới kiến trúc"],["kiem-soat-kien-truc.xlsx","Excel kiến trúc"],["so-sanh-cad.html","So sánh CAD"],["so-sanh-tung-diem.html","Từng điểm đổi"],["thay-doi.xlsx","Excel"],["khoi-luong.html","Khối lượng trên bản vẽ"],["khoi-luong-cad.html","Khối lượng từ CAD"],["dien/index.html","Bốc điện"],["dataset/lpspec.sqlite","Cơ sở dữ liệu"]];
+function link(job,f,t){const a=document.createElement("a");a.href=`/v1/jobs/${encodeURIComponent(job)}/files/${f}`;a.textContent=t;a.target="_blank";return a}
+async function jobs(){const t=$("jobs"),l=await get("/projects/jobs");t.replaceChildren();
+ if(!l.length){t.insertRow().insertCell().textContent="Chưa có lần nào.";return}
+ for(const j of l){const r=t.insertRow();r.insertCell().textContent=j.job;const c=r.insertCell();
+  for(const [f,n] of OUT)if(j.files.includes(f))c.append(link(j.job,f,n));if(!c.childNodes.length){c.textContent="chưa có kết quả";c.className="dim"}}}
+async function watch(job){$("run").hidden=false;$("go").disabled=true;
+ for(;;){const s=await get(`/jobs/${encodeURIComponent(job)}/status`).catch(e=>({state:"lost",log_tail:e.message}));
+  $("log").textContent=s.log_tail||"";$("log").scrollTop=1e9;
+  $("state").className=s.state=="done"?"ok":s.state=="running"?"":"bad";
+  $("state").textContent=s.state=="running"?`Đang so sánh ${job}…`:s.state=="done"?`Đã xong ${job}`:`${job}: có bước chưa chạy được, xem dòng LỖI bên dưới`;
+  if(s.state!="running")break;await new Promise(r=>setTimeout(r,2000))}
+ $("go").disabled=false;jobs()}
+$("f").onsubmit=async e=>{e.preventDefault();const strip=s=>s.trim().replace(/^"|"$/g,"");const job=$("job").value.trim();
+ try{await get(`/jobs/${encodeURIComponent(job)}/run`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old:strip($("old").value),new:strip($("new").value),project:$("prof").value})});watch(job)}
+ catch(x){$("run").hidden=false;$("log").textContent="";$("state").className="bad";$("state").textContent=x.message}};
+get("/projects").then(l=>l.forEach(p=>$("prof").add(new Option(p.title,p.name))));jobs();
+</script></html>

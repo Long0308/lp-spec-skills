@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn: so sánh bản vẽ cũ và mới</title>
+<style>
+:root{--ink:#0A2540;--mute:#5C6795;--acc:#0B4FD9;--paper:#F7FAFD;--line:#5B9BF5}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}h2{font-size:21px;line-height:1.3;margin:40px 0 10px}h3{font-size:17px;margin:24px 0 6px}
+p{margin:0 0 12px}.lead{color:var(--mute);margin:0 0 24px}
+ol.steps{list-style:none;padding:0;margin:0 0 16px;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;margin:0 0 10px;background:var(--paper);border-radius:8px}
+ol.steps li:before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#FFFFFF;text-align:center;line-height:28px;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:0 0 16px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+code{background:var(--paper);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.93em}
+pre{background:var(--paper);border-radius:8px;padding:14px 16px;margin:0 0 14px;font:15px/1.7 Consolas,monospace;white-space:pre-wrap}
+figure{margin:0 0 22px}figure img{display:block;width:100%;border:1px solid var(--line);border-radius:4px}figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.k{display:inline-block;width:14px;height:14px;border:2px solid;border-radius:3px;vertical-align:-2px;margin-right:6px}
+a{color:var(--acc)}.in{display:none}td:first-child{min-width:150px}
+@page{size:A4;margin:16mm 14mm}
+@media print{figure.gon img{width:86%;margin:0 auto}body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:0}h1{font-size:21pt}h2{font-size:15pt;margin-top:22pt}h3{font-size:12.5pt}h2,h3{break-after:avoid}figure,tr,ol.steps li,pre{break-inside:avoid}.web{display:none}.in{display:inline}.trang{break-before:page}}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);color:var(--mute);font-weight:600;letter-spacing:.06em}.brand .mine{display:flex;align-items:center;gap:12px}.brand .mine img{width:56px;height:56px}.brand .ntc{height:38px;width:auto}
+</style></head><body><main>
+<div class="brand"><span class="mine"><img src="huong-dan/logo.png" alt="Logo LPOpenBIM" width="56" height="56"><span>LPOpenBIM</span></span></div>
+<h1>So sánh bản vẽ cũ và mới: hướng dẫn dùng</h1>
+<p class="lead">Chương trình chạy trên máy này, không cần Internet. Bản PDF, DWG và DXF đều so được.<span class="web"> Bản để in: <a href="HUONG-DAN.pdf">HUONG-DAN.pdf</a>. Câu lệnh mẫu cho Claude: <a href="HUONG-DAN-PROMPT.html">HUONG-DAN-PROMPT.html</a>.</span></p>
+
+<h2>Bảy bước, từ cài tới gửi kết quả</h2>
+<table><tr><th>Bước</th><th>Làm gì</th><th>Xem mục</th></tr>
+<tr><td>1. Cài</td><td>Bấm đúp tệp <code>.msi</code>. Màn hình nền có năm biểu tượng</td><td>Cài đặt</td></tr>
+<tr><td>2. Chuẩn bị</td><td>Để bản vẽ vào hai thư mục: bộ cũ và bộ mới. PDF, DWG, DXF đều được</td><td>Cách 1</td></tr>
+<tr><td>3. So sánh</td><td>Bấm biểu tượng <b>So sánh bản vẽ cũ mới</b> rồi chọn hai thư mục; hoặc gõ <code>/lp-spec-qltk</code> trong IDE có AI; hoặc hỏi Claude Desktop sau khi đăng ký máy chủ MCP</td><td>Cách 1, 2, 3</td></tr>
+<tr><td>4. Đọc thay đổi</td><td>Mở <code>bao-cao.html</code>, rồi tờ có mây đánh số và bản đặt cũ, mới cạnh nhau</td><td>Đọc kết quả</td></tr>
+<tr><td>5. Khối lượng</td><td>Mở <code>khoi-luong.html</code>: kiểm từng tuyến ống, xem phụ kiện, xuất CSV và dòng BOQ</td><td>Từ bản vẽ tới khối lượng</td></tr>
+<tr><td>6. Bản shop</td><td>Điện: mở <code>dien\index.html</code>, nhập cao độ còn thiếu, lấy bộ shop DWG theo mẫu của nhà thầu. Chữa cháy, điều hoà thông gió: mở thư mục <code>shop\</code></td><td>Bốc điện; Bản shop dạng CAD; Bộ shop chữa cháy và điều hoà thông gió</td></tr>
+<tr><td>7. Gửi đi</td><td>Tạo gói xem nhẹ để gửi người khác; người nhận chỉ cần giải nén và mở tệp <code>.html</code></td><td>Đọc kết quả, mục 6</td></tr></table>
+
+<h2>Cài đặt</h2>
+<ol class="steps">
+<li>Bấm đúp tệp <code>CAI-DAT-so-sanh-ban-ve-….msi</code>. Không cần quyền quản trị.</li>
+<li>Windows hiện "Windows protected your PC" thì bấm <b>More info</b>, rồi <b>Run anyway</b>. Lý do: tệp chưa có chữ ký số.</li>
+<li>Cài xong, trang hướng dẫn này tự mở và màn hình nền có năm biểu tượng.</li>
+</ol>
+<table><tr><th>Biểu tượng</th><th>Dùng khi</th></tr>
+<tr><td><b>So sánh bản vẽ cũ mới</b></td><td>So hai thư mục, không cần AI</td></tr>
+<tr><td><b>So sánh bản vẽ - trang web</b></td><td>Muốn thao tác trên trình duyệt. Đóng cửa sổ đen là tắt trang</td></tr>
+<tr><td><b>So sánh bản vẽ - gắn skill vào IDE</b></td><td>Muốn gõ <code>/lp-spec-qltk</code> trong Claude Code, Codex, Cursor, Gemini… Bấm một lần</td></tr>
+<tr><td><b>So sánh bản vẽ - đăng ký máy chủ MCP</b></td><td>Muốn Claude Desktop, Claude Code, Codex, Cursor, VS Code… gọi thẳng công cụ của chương trình. Bấm một lần</td></tr>
+<tr><td><b>So sánh bản vẽ - hướng dẫn</b></td><td>Mở lại trang này</td></tr></table>
+
+<h2>Cách 1: bấm biểu tượng</h2>
+<ol class="steps">
+<li>Chuẩn bị <b>hai thư mục</b>: bản vẽ cũ và bản vẽ mới. Các tệp để chung hay chia thư mục con đều được.</li>
+<li>Bấm đúp <b>So sánh bản vẽ cũ mới</b>. Chọn thư mục <b>cũ</b> trước, thư mục <b>mới</b> sau.</li>
+<li>Cửa sổ đen hiện số tệp hai bên rồi hiện tiến độ, đừng đóng. Xong thì báo cáo tự mở.</li>
+</ol>
+
+<p>Muốn thử trước thì chọn hồ sơ mẫu: <code>%LOCALAPPDATA%\Programs\lp-spec-qltk\lp-spec-qltk\ho-so-mau</code>, thư mục <code>Cu</code> rồi <code>Moi</code>.</p>
+<h3>Hoặc làm trên trang web</h3>
+<ol class="steps">
+<li>Bấm đúp <b>So sánh bản vẽ - trang web</b>. Trình duyệt tự mở, chỉ máy này vào được.</li>
+<li>Dán đường dẫn <b>Thư mục bản vẽ cũ</b>, <b>Thư mục bản vẽ mới</b>, đặt tên lần so sánh bằng chữ không dấu, bấm <b>So sánh</b>.</li>
+<li>Xong thì mở kết quả ở mục <b>Các lần đã so</b>.</li>
+</ol>
+
+<h2>Cách 2: gọi skill trong IDE có AI</h2>
+<ol class="steps">
+<li>Bấm đúp <b>So sánh bản vẽ - gắn skill vào IDE</b>. Cửa sổ đen liệt kê IDE nào đã gắn. IDE cài thêm sau này thì bấm lại.</li>
+<li>Mở lại IDE, gõ <code>/lp-spec-qltk</code> hoặc nói "so sánh hai bộ bản vẽ".</li>
+<li>AI hỏi hai đường dẫn. Điền vào rồi gửi:</li>
+</ol>
+<pre>Đường dẫn thư mục bản vẽ cũ : D:\DuAn\Phat-hanh-cu
+Đường dẫn thư mục bản vẽ mới : D:\DuAn\Phat-hanh-moi</pre>
+<p>AI đếm tệp hai bên. Thấy chỗ đáng ngờ, ví dụ đảo cũ với mới hoặc thiếu loại tệp, thì AI hỏi lại một câu; không thì chạy luôn. Xong, AI báo số tờ đổi và chỗ mở báo cáo, rồi anh chị hỏi tiếp được theo tờ, theo hệ, theo thiết bị.</p>
+<p>Chưa có hồ sơ để thử thì gõ: "dùng hồ sơ mẫu trong thư mục ho-so-mau của skill, Cu là bản cũ, Moi là bản mới". Câu lệnh mẫu cho từng việc, kèm kết quả thật, nằm trong <code>HUONG-DAN-PROMPT.pdf</code>, cùng thư mục với trang hướng dẫn này: <code>%LOCALAPPDATA%\Programs\lp-spec-qltk\lp-spec-qltk</code>.</p>
+<p>Phần so sánh chạy trên máy này. Nội dung AI đọc để trả lời thì đi qua dịch vụ AI của IDE. Hồ sơ không được phép đưa ra ngoài thì dùng Cách 1.</p>
+
+<h2>Cách 3: máy chủ MCP và REST cho chương trình khác</h2>
+<p>Cả ba cách dùng chung một lõi. Cách này dành cho chương trình AI không có lệnh gõ <code>/</code>, ví dụ Claude Desktop, và cho phần mềm khác cần lấy số liệu.</p>
+<table><tr><th>Cửa vào</th><th>Bật bằng</th><th>Dùng để</th></tr>
+<tr><td>Máy chủ MCP</td><td>Bấm đúp <b>So sánh bản vẽ - đăng ký máy chủ MCP</b>, rồi đóng và mở lại chương trình AI</td><td>AI gọi các công cụ <code>qltk_…</code>: liệt kê lần so, tra một tờ, một thiết bị, một hệ, dựng lại một bước, tạo gói xem</td></tr>
+<tr><td>REST <code>/v1</code></td><td>Bấm đúp <b>So sánh bản vẽ - trang web</b>; địa chỉ hiện trong cửa sổ đen</td><td>Phần mềm khác đọc số liệu qua HTTP; danh sách đường dẫn ở <code>/docs</code> của trang đó</td></tr></table>
+<p>Cửa sổ đen kê từng chương trình: <b>ĐÃ ĐĂNG KÝ</b>, <b>ĐÃ CÓ</b>, <b>ĐỂ NGUYÊN</b> (đã có mục cùng tên của người khác) hoặc <b>BỎ QUA</b> (tệp cấu hình có chú thích nên chương trình không tự ghi). Gặp <b>BỎ QUA</b> thì chạy <code>GAN-MCP.cmd -In</code> để lấy đoạn cấu hình rồi dán tay. Tệp cấu hình được sao lưu cạnh nó trước khi ghi. Gỡ riêng phần này: <code>GAN-MCP.cmd -Go</code>.</p>
+
+<h2>Đọc kết quả</h2>
+<p>Kết quả nằm ở <code>C:\Users\&lt;tên&gt;\So-sanh-ban-ve</code>, mỗi lần so một thư mục. Hình dưới lấy từ hồ sơ mẫu.</p>
+<h3>1. Mở <code>bao-cao.html</code> trước</h3>
+<figure><img src="huong-dan/bao-cao.png" alt="Các ô số đầu báo cáo: số tờ hai bộ, cặp ghép được, tờ mới, tờ bị bỏ, chữ đổi"><figcaption>Số tờ hai bộ, tờ mới, tờ bị bỏ, chữ sửa, thêm và bỏ. Bên dưới là cảnh báo và sổ bản vẽ.</figcaption></figure>
+<h3>2. Xem chỗ đổi trên bản vẽ: <code>pdf_cloud\</code></h3>
+<figure><img src="huong-dan/may.png" alt="Tờ CTN-07 bản mới: một mây tím quanh căn A707 mới thêm, ba mây xanh lá ở chữ BẾP, A707 và BAN CÔNG; mỗi mây có một số tròn đỏ ở góc"><figcaption>Tờ CTN-07, căn A707 mới thêm. Mỗi mây có một số tròn đỏ, trang sau của tệp là bảng kê theo số. Mây bấm vào sửa được trong phần mềm đọc PDF.</figcaption></figure>
+<p><span class="k" style="border-color:#0B4FD9"></span>sửa &nbsp; <span class="k" style="border-color:#3E8914"></span>thêm &nbsp; <span class="k" style="border-color:#D00000"></span>bỏ &nbsp; <span class="k" style="border-color:#9D9BF5"></span>đổi tuyến hoặc thiết bị &nbsp; <span class="k" style="border-color:#134611"></span>mây do thiết kế khoanh</p>
+<h3>3. Đặt cũ và mới cạnh nhau: <code>pdf_split\</code></h3>
+<figure><img src="huong-dan/hai-ben.png" alt="Bản cũ bên trái, bản mới bên phải, căn A707 được thêm"><figcaption>Bản cũ bên trái, bản mới bên phải. Tờ mẫu này thêm căn A707.</figcaption></figure>
+<h3>4. Loại căn theo tầng: <code>pdf_can\</code></h3>
+<figure><img src="huong-dan/loai-can.png" alt="Mặt bằng tầng 5 tô loại căn B1, C2, PH ở bản cũ và mới"><figcaption>Chỉ có khi mặt bằng ghi số phòng, mã căn và diện tích.</figcaption></figure>
+<h3>5. Các tệp khác</h3>
+<table><tr><th>Tệp</th><th>Dùng để</th></tr>
+<tr><td><code>pdf_cards\</code></td><td>Từng điểm đổi: ảnh cũ, ảnh mới, đổi gì</td></tr>
+<tr><td><code>kiem-soat-kien-truc.html</code>, <code>.xlsx</code>, <code>kiem-soat-thiet-ke.pdf</code></td><td>Hồ sơ kiến trúc: thay đổi theo năm nội dung, số bộ cửa, điều cần hỏi thiết kế; bản vẽ cũ và mới đặt cạnh nhau có mây. Mây chỉ khoanh thay đổi thiết kế; chỗ chỉ là nét vẽ lại, dải kích thước vẽ lại hoặc chữ dời chỗ không khoanh, xem ở thẻ <b>Nét vẽ lại, chữ dời chỗ</b> của trang và bảng <code>CHO_NHO</code> trong Excel. Điểm chỉ có nét đổi (không kèm chữ) ghi việc theo kích thước thật và vị trí, ví dụ "Bỏ nét đôi cách nhau ≈ 110 mm, dài ≈ 4,7 m thật · trục C13.5–C14"; chương trình không gọi tên vật khi hình không đủ căn cứ. Điểm nằm trong mây điều chỉnh do chính thiết kế khoanh thì ghi lần điều chỉnh và câu của bảng điều chỉnh trên tờ đó. Cùng một thay đổi lặp ở nhiều tờ thì cột <b>Việc</b> ghi các tờ còn lại. Hồ sơ kiến trúc thì mở trang này trước</td></tr>
+<tr><td><code>so-sanh-cad.html</code>, <code>cad\</code></td><td>Chỗ đổi trên DWG, DXF</td></tr>
+<tr><td><code>khoi-luong.html</code></td><td>Ống tô trên mặt bằng, kiểm từng tuyến, tổng số mét. Xem mục "Từ bản vẽ tới khối lượng"</td></tr>
+<tr><td><code>tuyen\</code></td><td>Trang và PDF đã tô ống của từng bản vẽ</td></tr>
+<tr><td><code>khoi-luong-cad.html</code></td><td>Mét nét theo lớp và số khối trong từng tệp DWG, DXF</td></tr>
+<tr><td><code>dien\</code></td><td>Bốc điện và tuyến dây thi công. Mở <code>dien\index.html</code></td></tr>
+<tr><td><code>shop\fp\</code>, <code>shop\acmv\</code></td><td>Bộ shop chữa cháy và điều hoà thông gió dạng DWG, DXF</td></tr>
+<tr><td><code>thay-doi.xlsx</code></td><td>Sổ Excel tổng hợp</td></tr></table>
+<h3>6. Gửi kết quả cho người khác xem</h3>
+<p>Thư mục kết quả giữ cả tệp trung gian nên nặng. Muốn gửi thì tạo <b>gói xem</b>: nhờ AI "tạo gói xem cho lần so này", hoặc gõ <code>scripts\lpspec.ps1 --job &lt;tên lần so&gt; goi-xem</code>. Gói nằm ở <code>So-sanh-ban-ve\_goi-xem\</code>, kèm một tệp <code>.zip</code>; người nhận giải nén rồi mở tệp <code>.html</code>, không cần cài gì.</p>
+<table><tr><th>Kiểu gói</th><th>Có gì</th></tr>
+<tr><td><code>--pdf khong</code> (mặc định)</td><td>Trang HTML, ảnh và Excel. Nhẹ nhất. Liên kết tới PDF dẫn sang trang kê các tệp không kèm</td></tr>
+<tr><td><code>--pdf nhe</code></td><td>Thêm PDF bản nhẹ khi có; PDF trên 25 MB không có bản nhẹ thì không kèm</td></tr>
+<tr><td><code>--pdf day-du</code></td><td>Thêm mọi PDF mà trang trỏ tới</td></tr></table>
+
+<h2 class="trang">Từ bản vẽ tới khối lượng</h2>
+<p>Lượt so sánh đo luôn tuyến ống trên các mặt bằng của hai bộ. Đường đi từ bản vẽ tới con số:</p>
+<table><tr><th>Bước</th><th>Chương trình làm gì</th><th>Anh chị kiểm gì</th></tr>
+<tr><td>1. Đọc bản vẽ</td><td>Lấy số bản vẽ, tên, tầng, tỉ lệ ở khung tên; lấy nét và chữ theo từng lớp</td><td>Sổ bản vẽ trong <code>bao-cao.html</code></td></tr>
+<tr><td>2. Tìm tỉ lệ thật</td><td>So số kích thước ghi trên bản vẽ với độ dài nét, không tin ngay khung tên</td><td>Chữ đỏ "theo khung tên, chưa kiểm" là tờ cần xem lại</td></tr>
+<tr><td>3. Đo tuyến</td><td>Gom nét trên các lớp ống thành tuyến, nối nét đứt, bỏ nét chồng</td><td>Ống nào chưa được tô thì vẽ thêm</td></tr>
+<tr><td>4. Xếp hệ và cỡ</td><td>Mã và cỡ lấy từ nhãn nằm sát ống, ví dụ <code>DN100-WP</code></td><td>Dòng "chưa gắn cỡ", "chưa xếp hệ"</td></tr>
+<tr><td>5. Cộng số mét</td><td>Theo hệ, theo cỡ, bộ cũ và bộ mới</td><td>Bảng tổng và cột tăng giảm</td></tr></table>
+<h3>1. Mở mặt bằng đã tô ống</h3>
+<p>Trong <code>bao-cao.html</code> bấm <b>Mở khối lượng trên bản vẽ</b>, hoặc mở thẳng <code>khoi-luong.html</code>. Chọn bản vẽ ở cột trái.</p>
+<figure><img src="huong-dan/kl-to.png" alt="Mặt bằng thoát nước đã tô ống theo hệ, bên trái là bảng số mét theo hệ và cỡ"><figcaption>Mỗi hệ một màu. Bấm một ống để xem cỡ và số mét, bấm đúp để chọn cả mạng nối nhau. Đổi qua lại bộ cũ và bộ mới bằng hai nút trên cùng.</figcaption></figure>
+<h3>2. Kiểm từng tuyến</h3>
+<p>Bấm <b>Kiểm từng tuyến</b>. Trang tự phóng tới từng tuyến, làm mờ phần còn lại. Đúng thì bấm <b>Enter</b>, sai thì bấm <b>Sai, bỏ ra</b>. Sai cỡ hoặc sai hệ thì chọn lại rồi bấm <b>Gán</b>.</p>
+<figure><img src="huong-dan/kl-kiem.png" alt="Đang kiểm một tuyến ống: tuyến được tô đậm, thanh tiến độ và danh sách tuyến bên trái"><figcaption>Thanh xanh lá là phần số mét đã kiểm. Tuyến dài đi trước. Đóng trang rồi mở lại vẫn còn dấu đã kiểm.</figcaption></figure>
+<h3>3. Bổ sung chỗ thiếu</h3>
+<table><tr><th>Cần làm</th><th>Cách làm</th></tr>
+<tr><td>Thêm ống còn thiếu</td><td>Chọn hệ, gõ cỡ, bấm <b>Vẽ thêm tuyến</b>, bấm từng điểm trên bản vẽ, Enter để xong. Số mét cộng vào tổng</td></tr>
+<tr><td>Kiểm số đầu phun, thiết bị</td><td>Thẻ <b>Đếm thiết bị</b>: bấm một mục để xem riêng, bấm một điểm để bỏ ra, <b>Thêm cái còn thiếu</b> rồi chấm lên bản vẽ. Thiết bị đếm theo mã ghi trên bản vẽ, mã có ở nhiều tờ chỉ tính một lần</td></tr>
+<tr><td>Đo thứ khác</td><td>Thẻ <b>Đo tay</b>: chiều dài, diện tích, đếm, phần trừ. Số này để riêng, không cộng vào tổng ống</td></tr>
+<tr><td>Tỉ lệ sai</td><td>Trong <b>Đo tay</b> bấm <b>Hiệu chỉnh tỉ lệ</b>, chấm hai điểm đã biết khoảng cách. Chỉ áp cho phần đo tay</td></tr></table>
+<h3>4. Lấy tổng</h3>
+<figure><img src="huong-dan/kl-tong.png" alt="Bảng tổng theo hệ và cỡ: bộ cũ, bộ mới, tăng giảm"><figcaption>Bấm <b>Tổng cả hồ sơ</b>: bảng mét ống, bên dưới là bảng phụ kiện. Bấm một dòng để mở mặt bằng có ống đó. <b>Xuất CSV tổng</b> mở được bằng Excel; trong từng bản vẽ có thêm <b>Xuất dòng BOQ</b>.</figcaption></figure>
+<p>Số này là <b>khối lượng sơ bộ</b>: ống nằm ngang, mỗi tờ điển hình tính cho một tầng. Ống gió và thang máng tính mét tim, ghép từ hai mép vẽ; cỡ ghi "rộng 550" là bề rộng đo trên hình vì bản vẽ không ghi cỡ khớp. Van, miệng gió chỉ đếm cái có ghi nhãn; van trên ống nước không ghi mã chưa đếm được.</p>
+<p>Ở tờ cấp thoát nước, thẻ <b>Đếm thiết bị</b> có thêm các mục dạng "Thiết bị vệ sinh · chưa có tên · nhóm H1 (≈700 mm)": đó là các hình giống nhau lặp lại trên lớp thiết bị, thường là bồn cầu, lavabo, tiểu, nhưng cũng có thể là bàn ghế hay chậu cây. Chương trình không tự đặt tên: bấm vào mục để xem từng cái trên bản vẽ, đối chiếu bảng ký hiệu rồi gọi tên. Mục chưa có tên chỉ hiện trên trang, chưa vào dòng BOQ. Nét và ký hiệu mẫu trong bảng chú thích của bản thiết kế vẽ mờ trên trang và không cộng vào số.</p>
+<h3>Phụ kiện, ống mềm, bảo ôn</h3>
+<p>Dưới bảng mét ống có bảng <b>Phụ kiện</b>; trong từng bản vẽ có thẻ <b>Phụ kiện</b>, mỗi cái là một ô vuông trên bản vẽ, bấm vào thì chọn các ống gặp nhau ở đó.</p>
+<table><tr><th>Dòng</th><th>Chương trình suy ra thế nào</th><th>Anh chị kiểm gì</th></tr>
+<tr><td>Co 45, co 90, co góc khác</td><td>Hai ống gặp nhau ở đầu và đổi hướng. Lệch dưới 8° coi là thẳng</td><td>Co ở chỗ ống đi lên đứng không đếm được</td></tr>
+<tr><td>Tê, tê thu</td><td>Một đầu ống chạm thân ống khác; hai cỡ khác nhau là tê thu</td><td>Ống vẽ đứt ở chỗ rẽ thì không thành tê</td></tr>
+<tr><td>Côn</td><td>Hai ống thẳng hàng nối nhau, cỡ đã đọc khác nhau</td><td>Ống chưa gắn cỡ thì không ra côn</td></tr>
+<tr><td>Chữ thập, nút nhiều nhánh</td><td>Bốn ống trở lên gặp tại một điểm. Ghi "cần soi", không đưa vào dòng BOQ</td><td>Có thể là hai ống cắt nhau trên bản vẽ, không nối thật</td></tr>
+<tr><td>Ống mềm</td><td>Ống trên lớp có tên ống mềm</td><td>Bản vẽ không vẽ ống mềm thì bằng 0</td></tr>
+<tr><td>Bảo ôn</td><td>Mét ống của hệ có bảo ôn: nước lạnh, nước ngưng, gas, ống gió cấp</td><td>Diện tích chỉ có khi đã khai độ dày bảo ôn theo spec; chưa khai thì ghi "chưa đo"</td></tr>
+<tr><td>Ống đứng, nhân số tầng</td><td>Cần cao độ tầng và số tầng dùng chung một tờ, khai trong hồ sơ dự án</td><td>Chưa khai thì ống đứng ghi "chưa đo", số tầng là 1</td></tr></table>
+<p>Phụ kiện là số <b>suy từ hình vẽ</b>, chưa đối chiếu được với một nguồn độc lập. Dùng để soát và lập dự toán sơ bộ; trước khi đặt hàng phải soi thẻ Phụ kiện từng tờ. Bản vẽ scan hoặc không có tên lớp ống thì không đo tự động được. Sửa đổi lưu trong trình duyệt của máy đang dùng, nên nhớ xuất tệp trước khi đổi máy.</p>
+
+<h3>5. Khối lượng từ tệp CAD</h3>
+<p>Hai thư mục có DWG hoặc DXF thì mở <code>khoi-luong-cad.html</code>: số mét của từng lớp và số lượng từng khối, bộ cũ và bộ mới. Tờ có cả PDF và CAD thì so hai số với nhau; lệch nhiều là chỗ cần xem. Số CAD tính hết không gian Model của tệp, và ống gió, thang máng vẽ hai mép được tính cả hai mép.</p>
+
+<h2 class="trang">Bốc điện và vẽ tuyến dây thi công</h2>
+<p>Cần tờ bảng ký hiệu có cột ký hiệu và cột mô tả, cùng các mặt bằng điện dạng PDF có lớp. Thiếu bảng ký hiệu thì bước này bị bỏ qua.</p>
+<figure><img src="huong-dan/dien-to.png" alt="Mặt bằng chiếu sáng: thiết bị được khoanh theo loại, tuyến dây thi công màu xanh, danh sách số lượng bên trái"><figcaption>Mở một tờ từ <code>dien\index.html</code>. Bên trái là số lượng từng loại. Bật, tắt dây gốc, tuyến thi công, đề xuất nối thêm ở thanh trên.</figcaption></figure>
+<ol class="steps">
+<li>Mở <code>dien\index.html</code>, thẻ <b>Cần anh trả lời</b>. Nhập cao độ đi dây và cao độ lắp mà bản vẽ không ghi. Chương trình không tự điền số.</li>
+<li>Mở trang này từ biểu tượng <b>So sánh bản vẽ - trang web</b> thì bấm <b>Lưu và tính lại</b>, không cần AI. Mở thẳng tệp thì nút ghi <b>Tải tệp trả lời</b>: chép <code>tra-loi.json</code> vào thư mục <code>dien\</code> rồi nhờ AI chạy lại bước <code>dien</code>.</li>
+<li>Xem từng tờ. Ở thẻ <b>Tổng</b> bấm <b>DWG bộ mới</b> để lấy bản shop mở bằng AutoCAD. Mục kế tiếp nói rõ bản shop có gì.</li>
+</ol>
+<p>Tuyến thi công là <b>đề xuất do máy vẽ</b>, vuông góc theo hướng nhà. Máy chưa tránh dầm, ống và thiết bị khác, nên kỹ sư phải duyệt trước khi dùng.</p>
+
+<h2 class="trang">Bản shop dạng CAD theo mẫu của nhà thầu</h2>
+<p>Mỗi tờ điện có thiết bị ra một tệp <code>dien\&lt;tờ&gt;-new.dwg</code> (kèm <code>.dxf</code>), dựng theo bộ mẫu CAD của nhà thầu đi kèm chương trình. Tờ mà chương trình không đọc được thiết bị nào thì không có bản shop.</p>
+<h3>Ví dụ: bộ shop điện của tờ E-105 trong hồ sơ mẫu</h3>
+<p>Chạy so sánh trên hồ sơ mẫu (<code>ho-so-mau\Cu</code> và <code>ho-so-mau\Moi</code>), rồi mở <code>dien\E-105-MAT-BANG-CHIEU-SANG-TANG-5-new.dwg</code> trong thư mục kết quả. Muốn dựng lại riêng bản shop: nhờ AI "xuất bộ shop điện dạng DWG theo mẫu của nhà thầu", hoặc gõ <code>scripts\lpspec.ps1 --job &lt;tên lần so&gt; dien-cad</code>.</p>
+<p>Bộ shop của tờ này có 17 tờ khổ A3: bìa, 01 danh mục, 02 ký hiệu, 03 bảng mạch, 04 bố trí thiết bị; hệ chiếu sáng có 05 phân line, 06 ống + kéo dây và 07 đến 10 là bốn phần ở 1:50; hệ cấp nguồn 11 đến 16 tương tự. Bộ cũ và bộ mới có tổng 128 kích thước, không tờ nào phải đổi khổ. Ba tờ CS-05, CS-06, CS-07 không có bộ shop vì chương trình không đọc được thiết bị nào trên đó.</p>
+<figure><img src="huong-dan/shop-cad.png" alt="Một tờ PHẦN 1 của bộ shop điện khổ A3 tỉ lệ 1:50 in từ AutoCAD: ống vẽ nét đậm, chuỗi kích thước dọc tuyến ống, nhãn dây (M7+N+E) trên từng đoạn, bảng chú thích ở góc trái trên, mặt bằng vị trí và khung tên bên phải"><figcaption>Tờ "Ống + kéo dây chiếu sáng, phần 1" của hồ sơ mẫu, in từ AutoCAD ở 1:50. Ống nét đậm, chuỗi kích thước dọc tuyến, nhãn dây trên từng đoạn, bảng chú thích góc trái trên, mặt bằng vị trí ở khung tên.</figcaption></figure>
+<table><tr><th>Phần</th><th>Có gì</th></tr>
+<tr><td>Model</td><td>Vẽ 1:1, đơn vị mm. Thiết bị và tuyến thi công nằm trên lớp <code>NTC-E-…</code>, màu và nét theo lớp. Ba lớp <code>LP-E-…</code> chứa dây gốc của thiết kế, đoạn đề xuất nối thêm và hình chưa có tên, để người vẽ soát rồi xoá.</td></tr>
+<tr><td>Bộ tờ (layout)</td><td>Một tệp là một bộ shop nhiều tờ: bìa, 01 danh mục bản vẽ, 02 ký hiệu, 03 bảng mạch, 04 bố trí thiết bị, rồi mỗi hệ một tờ phân line và một tờ ống + kéo dây. Mặt bằng lớn thì có thêm các tờ PHẦN 1, PHẦN 2… ở tỉ lệ lớn hơn. Mỗi tờ in 1:1 bằng <code>DWG To PDF.pc3</code>, khung nhìn đã khoá đúng tỉ lệ.</td></tr>
+<tr><td>Nền kiến trúc, lưới trục</td><td>Tường, cột, cửa của bản thiết kế nằm trên lớp nền màu 8, in mờ. Lưới trục có chuỗi kích thước nhịp và kích thước tổng.</td></tr>
+<tr><td>Tờ ống + kéo dây</td><td>Ống vẽ nét đậm. Mỗi đoạn ống có nhãn dây đi trong ống, ví dụ <code>(L1+N+E) 2x(L4+N+E)</code>. Dọc mỗi tuyến ống có một chuỗi kích thước liên tục qua từng điểm rẽ, hai đầu neo vào trục hoặc mặt tường gần nhất khi có; kèm một kích thước định vị tuyến.</td></tr>
+<tr><td>Khung tên</td><td>Một khối có thuộc tính: bấm đúp vào khung tên để sửa dự án, chủ đầu tư, số hiệu, lần hiệu chỉnh, ngày.</td></tr>
+<tr><td>Chữ và kích thước</td><td>Kiểu chữ <code>NTC_…</code> phông Arial Narrow, kiểu kích thước <code>NTC_DIM_…</code> có sẵn trong tệp.</td></tr></table>
+<h3>Khổ giấy và tỉ lệ</h3>
+<p>Chương trình giữ khổ và tỉ lệ của bản thiết kế. Phần vẽ không lọt thì tăng khổ tới A0, vẫn không lọt mới hạ tỉ lệ. Tờ nào bị đổi được ghi lý do trong <code>dien\cad.json</code>.</p>
+<h3>Đổi khổ, tỉ lệ, khung tên</h3>
+<p>Tạo tệp <code>cad-shop.json</code> trong thư mục kết quả, cạnh <code>bao-cao.html</code>. Mục <code>default</code> áp cho mọi tờ, mục <code>sheets</code> áp cho từng tờ:</p>
+<pre>{"default": {"title_block": {"project": "Tên dự án", "client": "Chủ đầu tư", "contractor": "Nhà thầu", "prepared": "Người vẽ"}},
+ "sheets": {"E-105@new": {"paper": "A1", "scale": 50, "no": "SD-E-105", "rev": "01", "date": "24/12/2026"}}}</pre>
+<p>Tên tờ trong mục <code>sheets</code> lấy đúng như cột <code>key</code> của <code>dien\cad.json</code>; thêm <code>@new</code> hoặc <code>@old</code> để chỉ áp cho một bộ. Lưu tệp rồi nhờ AI chạy bước <code>dien-cad</code>. Bước này chỉ dựng lại bản shop, không bốc điện lại. Khung tên riêng của dự án cũng khai được; cách khai nằm trong <code>references\mau-cad-nha-thau.md</code>.</p>
+<h3>Máy cần gì</h3>
+<table><tr><th>Trên máy</th><th>Kết quả</th></tr>
+<tr><td>Có AutoCAD</td><td>Ra cả <code>.dwg</code> và <code>.dxf</code>; in thử được ra PDF.</td></tr>
+<tr><td>Không có AutoCAD</td><td>Chỉ ra <code>.dxf</code>, mở được bằng mọi phần mềm CAD.</td></tr>
+<tr><td>Bảng nét in</td><td>Chép <code>profiles\cad\NTC_Black_A3-A2-A1.ctb</code> vào thư mục Plot Styles của AutoCAD (gõ lệnh <code>STYLESMANAGER</code> để mở thư mục đó). Thiếu tệp này thì AutoCAD báo thiếu bảng nét in khi in.</td></tr></table>
+<p>Kích thước và nhãn dây do máy đặt theo luật rút từ bản shop của nhà thầu; người vẽ soát lại trước khi phát hành. Bản shop chưa có cỡ ống theo số dây, tờ mặt cắt, tờ trục đứng và cao độ lắp khi anh chị chưa nhập cao độ.</p>
+
+<h2 class="trang">Bộ shop chữa cháy và điều hoà thông gió</h2>
+<p>Cùng cơ chế với bộ shop điện, dựng từ tuyến ống đã đo ở bước khối lượng. Lượt so sánh tự dựng cho mọi tờ chữa cháy và điều hoà thông gió có tuyến đã đo; tờ không có thì ghi <b>BỎ QUA</b> kèm lý do. Hai ví dụ có hình ở cuối mục này lấy từ tờ điều hoà M-105 và tờ chữa cháy F-105 của hồ sơ mẫu.</p>
+<table><tr><th>Bộ môn</th><th>Tệp ra</th><th>Trên bản shop có gì</th></tr>
+<tr><td>Chữa cháy</td><td><code>shop\fp\&lt;tờ&gt;.dwg</code>, <code>.dxf</code>; bảng kê <code>shop\fp.json</code></td><td>Ống nét đậm theo cỡ, đầu phun, nhãn cỡ trên từng đoạn, chuỗi kích thước giữa các đầu phun và ra trục hoặc mặt tường, bảng thống kê đầu phun và mét ống theo cỡ</td></tr>
+<tr><td>Điều hoà thông gió</td><td><code>shop\acmv\&lt;tờ&gt;.dwg</code>, <code>.dxf</code>; bảng kê <code>shop\acmv.json</code></td><td>Ống gió vẽ hai mép và nét tim, kèm cỡ rộng x cao, ống nước lạnh, nước ngưng, gas theo cỡ, thiết bị theo mã, kích thước định vị, bảng thống kê</td></tr></table>
+<ol class="steps">
+<li>Chạy so sánh như thường. Xong thì mở thư mục <code>shop\fp</code> hoặc <code>shop\acmv</code> trong thư mục kết quả.</li>
+<li>Muốn dựng lại một vài tờ: nhờ AI "dựng lại bộ shop chữa cháy tờ …", hoặc gõ <code>scripts\lpspec.ps1 --job &lt;tên lần so&gt; shop-chua-chay --only &lt;khoá tờ&gt;</code> (điều hoà thông gió: <code>shop-acmv</code>).</li>
+<li>Mở tệp <code>.dwg</code> bằng AutoCAD. Mỗi tệp có bìa, danh mục, ký hiệu, bảng thống kê, tờ bố trí thiết bị, tờ ống của từng hệ và các tờ PHẦN ở tỉ lệ lớn hơn.</li>
+</ol>
+<p>Kỹ sư phải soát trước khi phát hành. Chỗ ống dày đặc, chữ kích thước có thể chạm nhau. Vị trí van, miệng gió, FCU lấy theo vị trí nhãn trên bản thiết kế, không phải tâm thiết bị. Tuyến chưa gắn cỡ thì không có nhãn. Bản shop chưa có cao độ lắp, ống đứng, mặt cắt và chi tiết lắp đặt.</p>
+<h3>Ví dụ: bộ shop điều hoà thông gió của tờ M-105 trong hồ sơ mẫu</h3>
+<p>Chạy so sánh trên hồ sơ mẫu rồi mở <code>shop\acmv\M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5.dwg</code>. Muốn dựng riêng tờ này: nhờ AI "dựng bộ shop điều hoà thông gió tờ M-105", hoặc gõ <code>scripts\lpspec.ps1 --job &lt;tên lần so&gt; shop-acmv --only M-105-MAT-BANG-DIEU-HOA-THONG-GIO-TANG-5</code>.</p>
+<figure><img src="huong-dan/acmv-thiet-ke.png" alt="Một phần tờ thiết kế M-105 tỉ lệ 1:100: ống gió cấp vẽ hai mép chạy dọc hành lang có nhãn 800x300 SAD, nhánh 300x200 SAD vào từng phòng, hai ống nước lạnh CHWS và CHWR, FCU, van gió VCD và miệng gió có nhãn"><figcaption>Đầu vào: tờ thiết kế M-105 bản B, PDF có lớp, tỉ lệ 1:100. Ống gió vẽ hai mép kèm nhãn cỡ, ống nước lạnh đi và về kèm nhãn hệ và cỡ, FCU, van gió, miệng gió có nhãn.</figcaption></figure>
+<figure class="gon"><img src="huong-dan/shop-acmv-gio.png" alt="Tờ 06 của bộ shop ACMV khổ A3 tỉ lệ 1:50 in từ AutoCAD: ống gió chính 800x300 và các nhánh 300x200 vẽ hai mép, nhãn cỡ, chuỗi kích thước dọc nhánh, ký hiệu van gió và miệng gió, khung tên bên phải có mặt bằng vị trí"><figcaption>Kết quả: tờ 06 "Tuyến ống gió và cỡ ống, phần 1", khổ A3, in từ AutoCAD ở 1:50. Ống gió hai mép đúng bề rộng, nét tim chấm gạch mảnh, nhãn cỡ nằm sát bên nét tim, chuỗi kích thước dọc từng nhánh, van gió hình thoi, miệng gió ô vuông, mặt bằng vị trí ở khung tên.</figcaption></figure>
+<figure class="gon"><img src="huong-dan/shop-acmv-nuoc.png" alt="Tờ 09 của bộ shop ACMV: hai ống nước lạnh CHWS và CHWR DN50 dọc hành lang, nhánh DN25 tới từng FCU, mã FCU, kích thước định vị ra tường"><figcaption>Tờ 09 "Tuyến nước lạnh và cỡ ống, phần 1": ống đi, ống về nét đậm theo cỡ, nhãn hệ và cỡ dọc ống, FCU theo mã, kích thước định vị ra tường. Chữ kích thước có chỗ chạm nét ống, người vẽ kéo lại khi soát.</figcaption></figure>
+<figure><img src="huong-dan/shop-acmv-bang.png" alt="Bảng thống kê của bộ shop ACMV: sáu dòng ống theo hệ, mã, cỡ, số đoạn, chiều dài, diện tích ống gió; tổng 19 đoạn 138,20 m; FCU 8, miệng gió 8, van gió 8"><figcaption>Tờ 03 bảng thống kê: mét ống theo hệ và cỡ, diện tích tôn ống gió, số FCU, miệng gió, van gió. Ống nước không có diện tích nên ghi CHƯA ĐO.</figcaption></figure>
+<p>Bộ shop của tờ này có 11 tờ khổ A3 và 59 kích thước: bìa, 01 danh mục, 02 ký hiệu, 03 bảng thống kê, 04 bố trí thiết bị, 05 tuyến ống gió, 06 và 07 hai phần ống gió ở 1:50, 08 tuyến nước lạnh, 09 và 10 hai phần nước lạnh ở 1:50. Ba tờ DH-05, DH-06, DH-07 của hồ sơ mẫu bị bỏ qua vì chỉ có thẻ phòng, không có tuyến ống.</p>
+<p>Tờ mẫu này vẽ theo kích thước định trước nên có số tính tay để đối chiếu. Chương trình đo ra đúng các số đó:</p>
+<table><tr><th>Hạng mục, bản mới</th><th>Tính tay</th><th>Chương trình đo</th></tr><tr><td>Ống gió 800x300</td><td>25,8 m</td><td>25,80 m</td></tr><tr><td>Ống gió 300x200, 8 nhánh</td><td>22,4 m</td><td>22,40 m</td></tr><tr><td>Nước lạnh DN50, đi và về</td><td>26,2 m mỗi ống</td><td>26,20 m mỗi ống</td></tr><tr><td>Nước lạnh DN25, đi và về</td><td>18,8 m mỗi ống</td><td>18,80 m mỗi ống</td></tr><tr><td>Tổng</td><td>138,2 m</td><td>138,20 m</td></tr><tr><td>FCU, van gió, miệng gió</td><td>8 mỗi loại</td><td>8 mỗi loại</td></tr></table>
+<h3>Ví dụ: bộ shop chữa cháy của tờ F-105 trong hồ sơ mẫu</h3>
+<p>Chạy so sánh trên hồ sơ mẫu rồi mở <code>shop\fp\F-105-MAT-BANG-CHUA-CHAY-TANG-5.dwg</code>. Muốn dựng riêng tờ này: nhờ AI "dựng bộ shop chữa cháy tờ F-105", hoặc gõ <code>scripts\lpspec.ps1 --job &lt;tên lần so&gt; shop-chua-chay --only F-105-MAT-BANG-CHUA-CHAY-TANG-5</code>.</p>
+<figure class="gon"><img src="huong-dan/shop-fp-ong.png" alt="Tờ 06 của bộ shop chữa cháy tờ F-105 khổ A3 tỉ lệ 1:50 in từ AutoCAD: ống chính DN100 nét đậm chạy ngang, hai nhánh DN25 chạy dọc mỗi nhánh bốn đầu phun vòng tròn, chuỗi kích thước 3000, 5000, 3000 giữa các đầu phun, kích thước 2500 và 1000 ra mặt tường, khung tên bên phải có mặt bằng vị trí"><figcaption>Tờ 06 "Ống và cỡ ống chữa cháy, phần 1", khổ A3, in từ AutoCAD ở 1:50. Ống chính DN100 nét đậm, nhánh DN25, đầu phun vòng tròn có tâm trên ống, chuỗi kích thước giữa các đầu phun, kích thước ra mặt tường, nhãn cỡ dọc ống.</figcaption></figure>
+<p>Bộ shop của tờ này có 8 tờ khổ A3 và 26 kích thước: bìa, 01 danh mục, 02 ký hiệu, 03 bảng thống kê đầu phun và ống theo cỡ, 04 bố trí đầu phun, 05 ống và cỡ ống, 06 và 07 hai phần ở 1:50. Số tính tay của tờ mẫu và số chương trình đo:</p>
+<table><tr><th>Hạng mục, bản mới</th><th>Tính tay</th><th>Chương trình đo</th></tr><tr><td>Ống chính DN100</td><td>26,2 m</td><td>26,20 m</td></tr><tr><td>Nhánh DN25, 8 nhánh x 5,5 m</td><td>44,0 m</td><td>44,00 m</td></tr><tr><td>Tổng</td><td>70,2 m</td><td>70,20 m</td></tr><tr><td>Đầu phun</td><td>16</td><td>16</td></tr></table>
+
+<h2 class="trang">Khi thấy các chữ này</h2>
+<table><tr><th>Chữ hiện ra</th><th>Nghĩa là</th></tr>
+<tr><td><b>DỪNG: …</b></td><td>Chưa chạy được. Lý do ghi ngay sau, thường do chọn trùng thư mục hoặc hai bên khác loại tệp.</td></tr>
+<tr><td><b>CHÚ Ý: …</b></td><td>Vẫn chạy, nhưng nên xem lại hai thư mục đã chọn.</td></tr>
+<tr><td><b>BỎ QUA [bước]</b></td><td>Hồ sơ thiếu thứ bước đó cần. Các bước khác vẫn chạy.</td></tr>
+<tr><td><b>… là đường dẫn mạng</b></td><td>Trang web và AI không nhận thư mục dạng <code>\\máy\thư-mục</code>. Gán ổ đĩa mạng rồi dùng đường dẫn ổ đĩa, ví dụ <code>Z:\DuAn</code>; hoặc dùng biểu tượng <b>So sánh bản vẽ cũ mới</b>, cách này nhận cả đường dẫn mạng.</td></tr>
+<tr><td><b>đang có lượt so sánh … chạy</b></td><td>Mỗi lúc chỉ chạy một lượt. Đợi lượt trước xong rồi chạy tiếp.</td></tr>
+<tr><td><b>CHƯA ĐẾM tầng …</b></td><td>Không chắc số căn của tầng đó, ví dụ có hai tháp. Cần đếm bằng mắt.</td></tr>
+<tr><td><b>Tệp hỏng, trùng số</b></td><td>Xem các tờ này trước khi tin phần còn lại.</td></tr></table>
+
+<h2>Cần soát lại bằng mắt</h2>
+<ul><li>Bản vẽ scan chỉ so được hình, không so được chữ.</li>
+<li>Số mét ống chưa gồm ống đứng khi chưa khai cao độ tầng. Kiểm từng tuyến trước khi dùng số.</li>
+<li>Số phụ kiện suy từ hình vẽ: soi thẻ Phụ kiện từng tờ; chữ thập và nút nhiều nhánh phải xem bằng mắt.</li>
+<li>Dự án mới: soát lại phần đếm loại căn và cách ghép số bản vẽ ở lần chạy đầu.</li></ul>
+
+<h2>Cập nhật và gỡ</h2>
+<p>Bản mới cài đè lên bản cũ. Gỡ trong Settings › Apps, mục "So sánh bản vẽ cũ mới (lp-spec-qltk)". Skill đã gắn vào IDE và mục máy chủ MCP đã đăng ký được gỡ theo, còn kết quả đã so vẫn giữ. Phần kỹ thuật nằm trong <a class="web" href="HUONG-DAN-CAI-DAT.md">HUONG-DAN-CAI-DAT.md</a><span class="in">HUONG-DAN-CAI-DAT.md</span>.</p>
+</main></body></html>

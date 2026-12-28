@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAB DA1 — mô hình cơ điện 3D đo từ Revit · lp-spec-baogia</title>
+  <meta name="description" content="Mô hình 3D tương tác dựng từ số đo thật của mô hình Revit cơ điện DA1, gắn với lõi báo giá BIM.">
+  <link rel="stylesheet" href="lab.css">
+  <style>
+    /* Vỏ: nền trắng tường minh ngay cả khi lab.css chưa nạp. */
+    html, body { margin: 0; height: 100%; background: #FFFFFF; color: #0A2540; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Trang lab cần JavaScript và WebGL để dựng cảnh 3D.</noscript>
+
+  <!-- Thứ tự nạp: dữ liệu đo (LP_LAB) → dữ liệu báo giá (LP_DU_AN) → lõi (LPBaoGiaCore) → bundle lab. Tất cả là script cổ điển, chạy từ file://. -->
+  <script src="data/da1-lab.js"></script>
+  <script src="data/da1.js"></script>
+  <script src="core/bao-gia-core.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

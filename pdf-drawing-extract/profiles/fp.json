@@ -1,0 +1,32 @@
+{
+  "name": "fp-trial",
+  "discipline": "Fire Protection, verified from the sheet title",
+  "aliases": {
+    "DN": {
+      "code": "FP",
+      "system_type": null
+    }
+  },
+  "label_rules": [
+    {
+      "name": "pipe-dn-context-fire-sheet",
+      "pattern": "\\b(DN)\\s*(\\d{2,3})\\b",
+      "size": "DN{1}"
+    }
+  ],
+  "dwg_layers": {
+    "M-590-M_PIPEWORK": {
+      "code": "FP",
+      "rgb": [
+        11,
+        79,
+        217
+      ]
+    }
+  },
+  "limits": [
+    "DN label classification uses the confirmed fire protection sheet context.",
+    "The exact Revit template System Type remains unverified.",
+    "The existing overlay measures 82 LINE entities and excludes 15 ARC fittings on this layer."
+  ]
+}

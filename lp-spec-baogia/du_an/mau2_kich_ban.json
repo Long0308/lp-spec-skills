@@ -1,0 +1,341 @@
+{
+ "mo_ta": "Kịch bản nghiệm thu trên Excel thật cho DỰ ÁN MẪU 2 (số minh hoạ, tính tay được; hai phương án, năm hệ cơ điện CT, TG, CC, DI, DN, một tháp N). 'dat' đặt ô theo TÊN, 'mong' là số tính tay hoặc chữ phải có ('=chữ' là bằng đúng). Số chốt: diện tích 1.600 m² (hầm 600; thương mại 400 trong đó TMDV 300; văn phòng 600); KT 1.000 + KC 500; 5 hệ 800 + 700 + 600 + 900 + 400 = 3.400 đ/m²; XD 300, CB 200 đ/m²; trục đứng 1 gói × 2.000.000. Phương án 1 = 1.600 × (1.500 + 3.400) = 7.840.000. Phương án 2 = 7.840.000 + 1.600 × 500 + 2.000.000 − (1 × 200.000 + 1 × 150.000) − 300 × 3.400 × 0,5 = 9.780.000. Lịch đợt 40 % tạm ứng / 40 % (mốc 60 %) / 20 % (mốc 100 %); VAT 8 %; phòng kỹ thuật 3 dòng. Chạy: py -3.13 scripts/kiem_kich_ban.py --du-an mau2 \"<xlsx đã tính lại>\". Các kịch bản 'LO_TRINH …' đặt năng suất, số người, ngày bắt đầu vào ô lúc chạy (số thử, không lưu vào file; file gốc để trống); ngày Excel là số thứ tự ngày (46391 = 04/01/2027, thứ hai).",
+ "kich_ban": [
+  {
+   "ten": "mặc định: hai tổng, VAT 8 %, không cảnh báo",
+   "dat": {},
+   "mong": {
+    "TONG1": 7840000,
+    "TONG2": 9780000,
+    "GOMVAT1": 8467200,
+    "GOMVAT2": 10562400,
+    "KIEM_DAU_VAO": "=Hợp lệ",
+    "DA_DOI": "Chưa đổi",
+    "GHI_CHU": "=Ghi chú:"
+   }
+  },
+  {
+   "ten": "a. PA2 kỳ 1: tạm ứng 40 % của hợp đồng gốc gồm VAT",
+   "dat": {
+    "PA": 2,
+    "KY": 1
+   },
+   "mong": {
+    "L1": 10562400,
+    "L3": 0,
+    "L5": 4224960,
+    "L10": 4224960
+   }
+  },
+  {
+   "ten": "b. PA2 kỳ 2 chưa nhập % → không ra tiền, Kiểm 2 báo",
+   "dat": {
+    "PA": 2,
+    "KY": 2
+   },
+   "mong": {
+    "L3": 0,
+    "L5": 4224960,
+    "L9": 4224960,
+    "L10": 0,
+    "K2": "CHƯA ĐẠT",
+    "GHI_CHU": "CHƯA ĐẠT"
+   }
+  },
+  {
+   "ten": "c. PA2 kỳ 2 đạt mốc 60 %: đợt 40 % vào tiền",
+   "dat": {
+    "PA": 2,
+    "KY": 2,
+    "PCT": 0.6
+   },
+   "mong": {
+    "L3": 4224960,
+    "L5": 4224960,
+    "L8": 8449920,
+    "L9": 4224960,
+    "L10": 4224960,
+    "K2": "Đạt điều kiện thanh toán"
+   }
+  },
+  {
+   "ten": "d. PA1 kỳ 3, 100 %: ba đợt đều vào tiền, hai đợt trước đã trả",
+   "dat": {
+    "PA": 1,
+    "KY": 3,
+    "PCT": 1
+   },
+   "mong": {
+    "L1": 8467200,
+    "L3": 5080320,
+    "L5": 3386880,
+    "L8": 8467200,
+    "L9": 6773760,
+    "L10": 1693440,
+    "K1": "Đủ 100 %"
+   }
+  },
+  {
+   "ten": "e. PA1 kỳ 3, 100 %, khấu trừ khác 500.000, đợt 3 chỉ 10 % → lịch chưa đủ 100 %",
+   "dat": {
+    "PA": 1,
+    "KY": 3,
+    "PCT": 1,
+    "L7": 500000,
+    "DOT3_TY_LE": 0.1
+   },
+   "mong": {
+    "L3": 4233600,
+    "L5": 3386880,
+    "L8": 7120480,
+    "L9": 6773760,
+    "L10": 346720,
+    "K1": "CHƯA ĐỦ",
+    "KIEM_DAU_VAO": "LỆCH"
+   }
+  },
+  {
+   "ten": "f. phát sinh 4 × 500.000 đã làm 100 %: vào dòng (3) gồm VAT, tạm ứng không đổi",
+   "dat": {
+    "PA": 2,
+    "KY": 2,
+    "PCT": 1,
+    "VO1_KL": 4,
+    "VO1_DG": 500000,
+    "VO1_PCT": 1
+   },
+   "mong": {
+    "L1": 12722400,
+    "L3": 6384960,
+    "L5": 4224960,
+    "L8": 10609920,
+    "L10": 6384960
+   }
+  },
+  {
+   "ten": "g. thưởng 300.000 ở mục E: (3) tăng 324.000 gồm VAT, dòng (7) vẫn 0",
+   "dat": {
+    "PA": 2,
+    "KY": 2,
+    "PCT": 0.6,
+    "E_THUONG": 300000
+   },
+   "mong": {
+    "L3": 4548960,
+    "L7": 0,
+    "L10": 4548960
+   }
+  },
+  {
+   "ten": "h. VAT đổi 10 % → các tổng gồm VAT đổi, dòng ĐÃ ĐỔI nêu",
+   "dat": {
+    "VAT": 0.1
+   },
+   "mong": {
+    "TONG1": 7840000,
+    "GOMVAT1": 8624000,
+    "GOMVAT2": 10758000,
+    "DA_DOI": "VAT"
+   }
+  },
+  {
+   "ten": "i. đổi CT mà quên số chốt 5 hệ → báo",
+   "dat": {
+    "CT": 1000
+   },
+   "mong": {
+    "KIEM_DAU_VAO": "LỆCH"
+   }
+  },
+  {
+   "ten": "j. đổi cả CT và số chốt MEP_CHOT → hết báo, hai tổng đổi theo số tính tay (phương án 1 = 1.600 × 5.100)",
+   "dat": {
+    "CT": 1000,
+    "MEP_CHOT": 3600
+   },
+   "mong": {
+    "TONG1": 8160000,
+    "TONG2": 10070000,
+    "KIEM_DAU_VAO": "=Hợp lệ"
+   }
+  },
+  {
+   "ten": "k. phòng kỹ thuật 1 triệu/gói: 3 dòng → +3 triệu mỗi phương án",
+   "dat": {
+    "PKT": 1000000
+   },
+   "mong": {
+    "TONG1": 10840000,
+    "TONG2": 12780000,
+    "KIEM_DAU_VAO": "=Hợp lệ"
+   }
+  },
+  {
+   "ten": "l. NHẬP SAI: thuế gõ 1 (100 %) → báo",
+   "dat": {
+    "VAT": 1
+   },
+   "mong": {
+    "KIEM_DAU_VAO": "LỆCH",
+    "GHI_CHU": "thuế suất"
+   }
+  },
+  {
+   "ten": "m. NHẬP SAI: đã chi đợt 2 mà mới làm 50 % → âm và báo vượt",
+   "dat": {
+    "PA": 2,
+    "KY": 2,
+    "PCT": 0.5,
+    "DOT2_DA_TRA": 4224960
+   },
+   "mong": {
+    "L3": 0,
+    "L9": 8449920,
+    "L10": -4224960,
+    "K5": "ĐÃ THANH TOÁN VƯỢT",
+    "GHI_CHU": "ĐÃ THANH TOÁN VƯỢT",
+    "KIEM_DAU_VAO": "LỆCH"
+   }
+  },
+  {
+   "ten": "n. NHẬP SAI: diện tích tầng hầm 1 = 0 → báo",
+   "dat": {
+    "DT_TANG1": 0
+   },
+   "mong": {
+    "KIEM_DAU_VAO": "Kiểm diện tích"
+   }
+  },
+  {
+   "ten": "o. NHẬP SAI: gõ nhầm KT 10 thay vì 1.000 → dòng ĐÃ ĐỔI nêu",
+   "dat": {
+    "KT": 10
+   },
+   "mong": {
+    "DA_DOI": "KT 1000 → 10"
+   }
+  },
+  {
+   "ten": "LO_TRINH a. để trống bảng nhân lực → số ngày tính từ nhân lực trống (không 0, không lỗi), nguồn 'chưa có số ngày', Kiểm hợp lệ",
+   "dat": {},
+   "mong": {
+    "LT_NGAY_TINH_2": "=",
+    "LT_NGAY_TINH_3": "=",
+    "LT_NGAY_TINH_4": "=",
+    "LT_NGAY_TINH_5": "=",
+    "LT_NGAY_TINH_6": "=",
+    "LT_NGUON_2": "=chưa có số ngày",
+    "LT_NGAY_DUNG_2": "=",
+    "LT_TONG_NGAY": 0,
+    "LT_KET_THUC_CHUNG": "=",
+    "LT_KIEM_NHAN_LUC": "=Hợp lệ"
+   }
+  },
+  {
+   "ten": "LO_TRINH b. nhập năng suất, số người, ngày bắt đầu 04/01/2027: A: KT ⌈1600/(400×2)⌉ = 2, KC ⌈1600/(400×1)⌉ = 4 → 4; B (600 m²): CT 3, TG 3, CC 2, DI 2, DN 2 → 3; C (400 m²) → 2; D (600 m²) → 3; E trục đứng ⌈1×4/2⌉ = 2; khởi động 1 ngày → A 05/01–08/01, B 11/01–13/01, C 14/01–15/01, D 18/01–20/01, E 21/01–22/01/2027; tổng 15 ngày; tổng tiền không đổi",
+   "dat": {
+    "LT_NGAY_BAT_DAU": 46391,
+    "LT_NGAY_NHAP_1": 1,
+    "LT_NANG_SUAT_KT": 400,
+    "LT_SO_NGUOI_KT": 2,
+    "LT_NANG_SUAT_KC": 400,
+    "LT_SO_NGUOI_KC": 1,
+    "LT_NANG_SUAT_CT": 200,
+    "LT_SO_NGUOI_CT": 1,
+    "LT_NANG_SUAT_TG": 200,
+    "LT_SO_NGUOI_TG": 1,
+    "LT_NANG_SUAT_CC": 400,
+    "LT_SO_NGUOI_CC": 1,
+    "LT_NANG_SUAT_DI": 200,
+    "LT_SO_NGUOI_DI": 2,
+    "LT_NANG_SUAT_DN": 400,
+    "LT_SO_NGUOI_DN": 1,
+    "LT_NGAY_CONG_TD": 4,
+    "LT_SO_NGUOI_XD": 2
+   },
+   "mong": {
+    "LT_NGAY_TINH_2": 4,
+    "LT_NGAY_TINH_3": 3,
+    "LT_NGAY_TINH_4": 2,
+    "LT_NGAY_TINH_5": 3,
+    "LT_NGAY_TINH_6": 2,
+    "LT_NGUON_2": "=tính từ nhân lực",
+    "LT_BAT_DAU_1": 46391,
+    "LT_KET_THUC_1": 46391,
+    "LT_BAT_DAU_2": 46392,
+    "LT_KET_THUC_2": 46395,
+    "LT_BAT_DAU_3": 46398,
+    "LT_KET_THUC_3": 46400,
+    "LT_BAT_DAU_4": 46401,
+    "LT_KET_THUC_4": 46402,
+    "LT_BAT_DAU_5": 46405,
+    "LT_KET_THUC_5": 46407,
+    "LT_BAT_DAU_6": 46408,
+    "LT_KET_THUC_6": 46409,
+    "LT_TONG_NGAY": 15,
+    "LT_KET_THUC_CHUNG": 46409,
+    "LT_KIEM_NHAN_LUC": "=Hợp lệ",
+    "TONG1": 7840000,
+    "TONG2": 9780000
+   }
+  },
+  {
+   "ten": "LO_TRINH c. đổi ngày bắt đầu 04/01/2027 → 11/01/2027 (+7 ngày): mọi mốc sau dời đúng 7 ngày (A kết thúc 15/01/2027, E kết thúc 29/01/2027)",
+   "dat": {
+    "LT_NGAY_BAT_DAU": 46398,
+    "LT_NGAY_NHAP_1": 1,
+    "LT_NANG_SUAT_KT": 400,
+    "LT_SO_NGUOI_KT": 2,
+    "LT_NANG_SUAT_KC": 400,
+    "LT_SO_NGUOI_KC": 1,
+    "LT_NANG_SUAT_CT": 200,
+    "LT_SO_NGUOI_CT": 1,
+    "LT_NANG_SUAT_TG": 200,
+    "LT_SO_NGUOI_TG": 1,
+    "LT_NANG_SUAT_CC": 400,
+    "LT_SO_NGUOI_CC": 1,
+    "LT_NANG_SUAT_DI": 200,
+    "LT_SO_NGUOI_DI": 2,
+    "LT_NANG_SUAT_DN": 400,
+    "LT_SO_NGUOI_DN": 1,
+    "LT_NGAY_CONG_TD": 4,
+    "LT_SO_NGUOI_XD": 2
+   },
+   "mong": {
+    "LT_BAT_DAU_1": 46398,
+    "LT_KET_THUC_2": 46402,
+    "LT_KET_THUC_3": 46407,
+    "LT_KET_THUC_6": 46416,
+    "LT_KET_THUC_CHUNG": 46416
+   }
+  },
+  {
+   "ten": "LO_TRINH d. bước trục đứng: 1 gói × 3 ngày công ÷ 2 người XD = ⌈1,5⌉ = 2 ngày",
+   "dat": {
+    "LT_SO_NGUOI_XD": 2,
+    "LT_NGAY_CONG_TD": 3
+   },
+   "mong": {
+    "LT_NGAY_TINH_6": 2,
+    "LT_NGUON_6": "=tính từ nhân lực",
+    "LT_KIEM_NHAN_LUC": "=Hợp lệ"
+   }
+  },
+  {
+   "ten": "LO_TRINH e. NHẬP SAI: số người DN = 0 và hệ số lặp 1,5 → ô Kiểm nhân lực báo, KIỂM ĐẦU VÀO nêu 'LO_TRINH nhân lực', số ngày bước B rỗng, tổng tiền không đổi",
+   "dat": {
+    "LT_NANG_SUAT_DN": 400,
+    "LT_SO_NGUOI_DN": 0,
+    "LT_HE_SO_LAP": 1.5
+   },
+   "mong": {
+    "LT_KIEM_NHAN_LUC": "LỆCH",
+    "KIEM_DAU_VAO": "LO_TRINH nhân lực",
+    "LT_NGAY_TINH_3": "=",
+    "TONG1": 7840000,
+    "TONG2": 9780000
+   }
+  },
+  {"ten": "KL thực tế gõ nhầm 2,5 thay 600 ở dòng đầu (100 %): chênh (2,5 − 600) × 1.000 = −597.500", "dat": {"PA": 1, "PCT": 1, "KL_TT_1": 2.5}, "mong": {"K6": "=Hợp lệ", "K7": "1 dòng, giá trị thực hiện chênh -597,500 đ", "DA_DOI": "-597,500"}}
+  ]
+}

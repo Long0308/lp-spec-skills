@@ -1,0 +1,8 @@
+node_modules/
+# Bản dựng lõi viewer CDE (gói private, chưa có giấy phép) — chỉ tồn tại trên máy, KHÔNG đưa vào git.
+viewer/
+.serve-*
+# Du lieu mo hinh va ban dung sinh tu so do Revit cua du an: o lai may, KHONG dua len git (luat cua skill lp-glb-viewer).
+models/
+dist/
+data/

@@ -1,0 +1,17 @@
+[package]
+name = "lpfast"
+version = "0.1.0"
+edition = "2021"
+description = "Lõi nhanh của lp-spec-qltk: đọc nét kẻ thẳng từ luồng nội dung PDF"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true

@@ -1,0 +1,9 @@
+{
+ "_ghi_chu": "Hồ sơ nhận nhãn của các Revit agent (skill pdf-drawing-extract, dùng chung cho revit-agent-acmv / fp / drainage và boq). Chép NGUYÊN BYTE từ nguồn; sửa ở nguồn rồi chép lại, không sửa ở đây.",
+ "nguon": "D:/50.LOpenBIMAI/LPOpenBIM-RevitMCPSkill/lpopenbim-skills/skills/pdf-drawing-extract/profiles",
+ "sha256": {
+  "acmv.json": "c8daa6245114002bcf6a2852c4cb455622496545da204b6281a9b59cba416b99",
+  "fp.json": "136d100ca41f9506136759cfea3684b632745769aec7c4dc026f8c9782908626",
+  "wd.json": "529d1c31e284c45b0e3c5a23a4002cb9c183c81a9928b57eef61da10880644fe"
+ }
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv*/
+node_modules/
+target/
+dist/
+_out/
+*.dll
+# công cụ ngoài tải về bằng scripts/cai_cong_cu.ps1, không nằm trong kho
+lp-spec-qltk/vendor/maiyulao-cad/
+lp-spec-qltk/vendor/opentakeoff/
+lp-spec-qltk/vendor/diff-pdf/
+lp-spec-qltk/vendor/PDFComp/
+lp-spec-qltk/vendor/pdfcompare/
+lp-spec-qltk/vendor/_tai/

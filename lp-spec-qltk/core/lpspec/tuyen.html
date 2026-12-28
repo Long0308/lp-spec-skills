@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khối lượng trên bản vẽ</title>
+<style>
+:root{--paper:#F7FAFD;--bg:#FFFFFF;--ink:#0A2540;--mute:#5C6795;--accent:#0B4FD9;--line:#D9E3F0;--bad:#D00000;--good:#3E8914}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#FFFFFF;color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+body{display:grid;grid-template-columns:400px 1fr;overflow:hidden}
+aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--paper)}
+header{padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#fff}
+h1{font-size:17px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:12.5px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,select,input[type=text]{font:inherit;color:var(--ink);background:#fff;border:1px solid #C5D3E8;border-radius:6px;padding:5px 10px;min-height:32px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+#list{flex:1;overflow:auto;padding:6px 10px 16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:-6px;background:var(--paper);text-align:right;font-weight:600;color:var(--mute);font-size:12px;padding:6px 4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:3px 4px;text-align:right;border-top:1px solid #E8EEF6}
+tr.flow td{font-weight:600;border-top:1px solid #C5D3E8;padding-top:7px}
+tr.size td:first-child{padding-left:24px}
+tr.size{cursor:pointer}tr.size:hover td{background:#EAF1FD}
+label.t{display:inline-flex;gap:7px;align-items:center;cursor:pointer}
+.chip{width:12px;height:12px;border-radius:3px;flex:none}
+#sel{border-top:1px solid var(--line);background:#fff;padding:10px 16px 12px}
+#sel .row{margin-top:8px}
+.big{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+main{position:relative;min-width:0;background:#fff;overflow:hidden}
+svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+svg.drag{cursor:grabbing}svg.box,svg.measure{cursor:crosshair}svg.measure #runs{pointer-events:none}
+.cond{display:grid;grid-template-columns:1fr auto 32px;gap:8px;align-items:center;margin:6px 0}.cond button:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis}.cond svg{width:22px;height:16px;display:inline;vertical-align:-3px;cursor:inherit}.cond .v{font-weight:600;font-variant-numeric:tabular-nums}.cond button:last-child{padding:0}
+body.do #list>table,body.do #sel,body:not(.do) #hand,body.ck #list>table,body:not(.ck) #check,body.dm #list>table,body.dm #sel,body:not(.dm) #dem,body:not(.dm) #cnts{display:none}
+body.dm #runs{opacity:.3;pointer-events:none}#dem{padding:8px 6px}.cnt{fill-opacity:.16;stroke-width:2.4;cursor:pointer}.cnt:hover{fill-opacity:.5}.cnt.off{fill:#FFFFFF;stroke:#5C6795;stroke-dasharray:3 2}.cnt.out{stroke-dasharray:1.5 2.5;cursor:default}.cnt.dim{opacity:.18}#demRows tr{cursor:pointer}#demRows tr[aria-current=true] td{background:#EAF1FD;font-weight:600}svg.measure #cnts{pointer-events:none}
+#check{padding:8px 6px}#check .bar{height:8px;border-radius:4px;background:#D9E3F0;overflow:hidden;margin:6px 0}#check .bar i{display:block;height:100%;background:var(--good)}
+body.pk #list>table,body.pk #sel,body:not(.pk) #pk,body:not(.pk) #pks{display:none}#pk{padding:8px 6px}.pkm{fill-opacity:.14;stroke-width:2.2;cursor:pointer}.pkm:hover{fill-opacity:.5}.pkm.dim{opacity:.15}#pkRows tr{cursor:pointer}#pkRows tr[aria-current=true] td{background:#EAF1FD;font-weight:600}svg.measure #pks{pointer-events:none}
+.now{background:#fff;border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin:10px 0}.now b{font-size:16px}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps button{display:grid;grid-template-columns:20px 1fr auto;gap:8px;width:100%;text-align:left;border-color:transparent;background:none;padding:4px 6px;min-height:28px;font-variant-numeric:tabular-nums}
+.steps button:hover{background:#EAF1FD}.steps button[aria-current=true]{background:#fff;border-color:var(--accent)}.steps .y{color:var(--good);font-weight:700}.steps .x{color:var(--bad);font-weight:700}
+svg.focus .run:not(.on){stroke-opacity:.16}svg.focus .run.on{stroke-opacity:.55;stroke-width:9}body.ck .pickonly{display:none}
+.run{fill:none;stroke-width:4.5;stroke-opacity:.5;stroke-linecap:butt;cursor:pointer}
+.run:hover{stroke-opacity:.95}
+.run.off{stroke:#5C6795!important;stroke-opacity:.35;stroke-dasharray:3 3}
+.run.on{stroke-opacity:1;stroke-width:7}
+.run.hide{display:none}
+#tools{position:absolute;right:14px;top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;box-shadow:0 2px 8px rgba(10,37,64,.10)}
+#tip{position:absolute;pointer-events:none;background:#0A2540;color:#fff;border-radius:6px;padding:5px 9px;font-size:12.5px;display:none;max-width:340px;z-index:2}
+#help{position:absolute;left:14px;bottom:12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mute);font-size:12.5px}
+.warn{color:var(--bad)}
+html.nhung body{grid-template-columns:340px 1fr}
+@media(max-width:900px){body,html.nhung body{grid-template-columns:1fr;grid-template-rows:55vh 1fr}main{order:-1}aside{border-right:0;border-top:1px solid var(--line)}#help{display:none}}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1 id="no"></h1>
+    <div class="sub" id="name"></div>
+    <div class="sub warn" id="again" role="status" hidden></div>
+    <div class="row" style="margin-top:8px"><span id="tabs" class="row"></span><span class="sub" id="scale"></span></div>
+    <div class="sub" id="odd" hidden></div>
+    <div class="row" style="margin-top:8px"><button id="tRuns" aria-pressed="true">Tuyến đo</button><button id="tCheck" aria-pressed="false">Kiểm từng tuyến</button><button id="tDem" aria-pressed="false">Đếm thiết bị</button><button id="tPk" aria-pressed="false">Phụ kiện</button><button id="tHand" aria-pressed="false">Đo tay</button></div>
+  </header>
+  <div id="list"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table><div id="hand"></div>
+    <div id="check">
+      <div id="ckText" aria-live="polite"></div><div class="bar"><i id="ckBar"></i></div>
+      <div class="now"><b id="ckName"></b><div class="sub" id="ckInfo"></div>
+        <div class="row" style="margin-top:8px"><button class="go" id="ckOk">Đúng, sang tuyến kế</button><button id="ckBad">Sai, bỏ ra</button></div>
+        <div class="row" style="margin-top:6px"><button id="ckPrev" aria-label="Tuyến trước">‹ Trước</button><button id="ckNext" aria-label="Tuyến sau">Sau ›</button><span class="sub">Enter là đúng, phím ← → để đi</span></div></div>
+      <div id="steps" class="steps"></div>
+    </div>
+    <div id="dem">
+      <div class="sub" id="demNote"></div>
+      <table><thead><tr id="demCols"></tr></thead><tbody id="demRows"></tbody></table>
+      <div class="row" style="margin-top:10px"><button id="demAdd" aria-pressed="false" disabled>Thêm cái còn thiếu</button><button id="demAll" disabled>Bỏ chọn mục</button><button id="demReset">Về số đếm gốc</button></div>
+      <div class="row" style="margin-top:6px"><button id="demCsv">Xuất CSV</button><button id="demBoq">Xuất dòng BOQ</button></div>
+      <div class="sub" id="tagNote" style="margin-top:10px"></div><div id="tags" class="steps"></div>
+    </div>
+    <div id="pk">
+      <div class="sub" id="pkNote"></div>
+      <table><thead><tr id="pkCols"></tr></thead><tbody id="pkRows"></tbody></table>
+      <div class="sub" id="pkMore" style="margin-top:10px;white-space:pre-line"></div>
+      <div class="row" style="margin-top:8px"><button id="pkAll" disabled>Bỏ chọn loại</button><button id="pkCsv">Xuất CSV</button></div>
+    </div></div>
+  <section id="sel" aria-live="polite">
+    <div><span class="big" id="selm">0,00 m</span> <span class="sub" id="seln">chưa chọn tuyến nào</span></div>
+    <div class="row pickonly"><button id="bDrop">Bỏ khỏi khối lượng</button><button id="bBack">Tính lại</button><button id="bNet">Chọn cả mạng</button><button id="bNone">Bỏ chọn</button></div>
+    <div class="row"><select id="fFlow" aria-label="Hệ"></select><input type="text" id="fSize" aria-label="Cỡ" placeholder="Cỡ, ví dụ DN50" size="13"><button id="bSet">Gán</button><button id="bDraw" aria-pressed="false" title="Vẽ ống, ống gió, thang máng còn thiếu lên mặt bằng, cộng vào khối lượng theo hệ và cỡ đang chọn">Vẽ thêm tuyến</button></div>
+    <div class="sub" id="drawNote" hidden>Bấm từng điểm trên bản vẽ. Enter hoặc bấm đúp để xong một tuyến, Esc để thôi vẽ, giữ Shift để đi thẳng.</div>
+    <div class="row"><button id="bCsv">Xuất CSV</button><button id="bBoq">Xuất dòng BOQ</button><button id="bReset">Về số đo gốc</button></div>
+  </section>
+</aside>
+<main>
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"><image id="img"/><g id="runs"></g><g id="cnts"></g><g id="pks"></g><rect id="band" fill="#0B4FD9" fill-opacity=".10" stroke="#0B4FD9" vector-effect="non-scaling-stroke" display="none"/></svg>
+  <div id="tools" class="row"><button id="zIn" aria-label="Phóng to">+</button><button id="zOut" aria-label="Thu nhỏ">−</button><button id="zFit">Vừa màn hình</button><select id="cBy" aria-label="Tô màu"><option value="flow">Tô theo hệ</option><option value="size">Tô theo cỡ</option></select><label class="t sub">Nền bản vẽ <input type="range" id="bgr" min="0" max="1" step="0.05" value="0.6"></label></div>
+  <div id="tip"></div>
+  <div id="help">Bấm: chọn một ống · Shift + bấm: chọn thêm · Bấm đúp: cả mạng nối nhau · Shift + kéo: quét khung · Lăn chuột: phóng · Kéo: di chuyển</div>
+</main>
+<script>
+"use strict";
+if (parent !== window) document.documentElement.classList.add("nhung");      // mở trong khoi-luong.html: nhường chỗ cho bản vẽ
+/*DO-TAY*/
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", VI = {new: "mới", old: "cũ"};
+const fmt = v => v.toLocaleString("vi-VN", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const sides = ["old", "new"].filter(s => D.sides[s]);
+let side = D.sides.new ? "new" : sides[0], view = null, sel = new Set(), els = [], hand = null;
+const DRAWN = "vẽ tay", hidden = new Set(), KEY = "lpspec-tuyen:" + Object.values(D.head.uid).join(":") + ":" + D.key;
+
+/* Sửa của người dùng: {bộ: {số tuyến: {off, flow, size}}}. Lưu theo CHỖ của ống (layer và toạ độ), không theo số thứ tự: đo lại thì số thứ tự xáo trộn. */
+const stamp = sides.map(s => D.sides[s].stamp).join("|");
+let edits = {old: {}, new: {}}, seen = {old: {}, new: {}}, adds = {old: [], new: []};     // seen: ống đã kiểm; adds: ống người dùng vẽ thêm, nằm sau các ống đã đo
+const base = Object.fromEntries(sides.map(s => [s, D.sides[s].runs.length]));
+const place = Object.fromEntries(sides.map(s => { const n = {}; return [s, D.sides[s].runs.map(r => { const k = r.layer + "|" + r.line.join(","); n[k] = (n[k] || 0) + 1; return n[k] > 1 ? k + "#" + n[k] : k; })]; }));
+const what = r => r.flow + "|" + r.size;                                             // dấu "đã kiểm" chỉ còn giá trị khi hệ và cỡ đo được vẫn như lúc kiểm
+let again = "";
+try {
+  const text = localStorage.getItem(KEY), j = JSON.parse(text);
+  if (j) {
+    let lost = 0; const v2 = j.v === 2;
+    for (const s of sides) {
+      const at = new Map(place[s].map((k, i) => [k, i])), k = D.sides[s].scale * 25.4 / 72000;
+      if (v2) for (const [p, e] of Object.entries(j.edits[s] || {})) at.has(p) ? edits[s][at.get(p)] = e : lost++;
+      if (v2) for (const [p, w] of Object.entries(j.seen[s] || {})) if (at.has(p) && what(D.sides[s].runs[at.get(p)]) === w) seen[s][at.get(p)] = 1;
+      if (!v2) lost += Object.keys((j.edits || {})[s] || {}).length;
+      adds[s] = ((j.adds || {})[s] || []).map(r => ({...r, m: Math.hypot(r.line[2] - r.line[0], r.line[3] - r.line[1]) * k}));
+    }
+    if (j.stamp !== stamp) {
+      const n = sides.reduce((a, s) => a + adds[s].length, 0);
+      localStorage.setItem(KEY + ":cu", text);
+      again = "Bản vẽ này vừa được đo lại. Các sửa của bạn đã áp lại theo vị trí ống." + (lost ? ` ${lost} chỗ sửa không còn ống tương ứng, cần xem lại.` : "") + (n ? ` ${n} ống vẽ thêm được giữ: bỏ bớt nếu bản đo mới đã có ống đó.` : "");
+    }
+  }
+} catch (e) { /* chưa lưu gì */ }
+for (const s of sides) { adds[s].forEach((r, n) => { if (r.off) edits[s][base[s] + n] = {off: true}; delete r.off; }); D.sides[s].runs.push(...adds[s]); }
+const checked = s => { const R = D.sides[s].runs.slice(0, base[s]).map((r, i) => [r, i]).filter(([r]) => !r.ngoai_cum), t = R.reduce((a, [r]) => a + r.m, 0); return t ? R.reduce((a, [r, i]) => a + (seen[s][i] ? r.m : 0), 0) / t : 0; };
+/* Tổng đã sửa để riêng một khoá cho khoi-luong.html đọc; không còn sửa gì thì xoá. */
+const save = () => {
+  try {
+    const by = (s, o, f) => Object.fromEntries(Object.entries(o).filter(([i]) => i < base[s]).map(([i, v]) => [place[s][i], f(v, i)]));
+    const all = f => Object.fromEntries(sides.map(s => [s, f(s)]));
+    localStorage.setItem(KEY, JSON.stringify({v: 2, stamp, edits: all(s => by(s, edits[s], v => v)), seen: all(s => by(s, seen[s], (_, i) => what(D.sides[s].runs[i]))), adds: all(s => adds[s].map((r, n) => ({...r, ...edits[s][base[s] + n]})))}));
+    if (sides.some(s => Object.keys(seen[s]).length)) localStorage.setItem(KEY + ":kiem", JSON.stringify({stamp, pct: Object.fromEntries(sides.map(s => [s, checked(s)]))}));
+    else localStorage.removeItem(KEY + ":kiem");
+    if (sides.some(s => Object.keys(edits[s]).length || adds[s].length)) localStorage.setItem(KEY + ":tong", JSON.stringify({stamp, rows: [...sums().values()].map(v => [v.flow, v.cls, v.size, v.old, v.new])}));
+    else localStorage.removeItem(KEY + ":tong");
+  } catch (e) { /* trình duyệt chặn lưu */ }
+  if (parent !== window) parent.postMessage({lpspec: "tuyen", key: D.key}, "*");
+};
+/* KL-10: tuyến có cờ ngoai_cum (mẫu nét trong bảng chú thích của bản thiết kế) coi như đã bỏ: không vào tổng, CSV, dòng BOQ; vẫn vẽ mờ để truy được. */
+const eff = (s, i) => { const r = D.sides[s].runs[i], e = edits[s][i] || {}; return {...r, flow: e.flow || r.flow, size: e.size || r.size, off: !!e.off || !!r.ngoai_cum, moved: !!e.flow && e.flow !== r.flow}; };
+/* Loại của một hệ: loại chiếm nhiều tuyến nhất. Ống gió, thang máng tính mét TIM như ống. */
+const CLS = {ong: ["ống", "PIPE"], ong_gio: ["ống gió", "DUCT"], thang_mang: ["thang máng", "CABLE TRAY"]};
+const clsOf = flow => { const n = {}; for (const s of sides) for (const r of D.sides[s].runs) if (r.flow === flow) n[r.cls] = (n[r.cls] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "ong"; };
+/* Mã và mô tả BOQ của một hệ, lấy từ ống đã đo cùng hệ. Hệ có nhiều mã thì không đoán. */
+const known = flow => { const L = sides.flatMap(s => D.sides[s].runs.slice(0, base[s]).filter(r => r.flow === flow && r.code).map(r => [r.code, (D.sides[s].desc || {})[r.layer] || flow])), c = new Set(L.map(x => x[0])); return c.size === 1 ? {code: L[0][0], desc: L[0][1]} : {code: "", desc: flow}; };
+let by = D.colors.by;
+const color = r => D.colors[by][r[by]] || "#5C6795";
+const tag = (f, z) => f + "\u0001" + z;
+
+function sums() {
+  const t = new Map();
+  for (const s of sides) D.sides[s].runs.forEach((_, i) => {
+    const r = eff(s, i); if (r.off) return;
+    const k = tag(r.flow + (r.cls === "ong" || r.flow.includes(CLS[r.cls][0]) ? "" : " · " + CLS[r.cls][0]), r.size);
+    if (!t.has(k)) t.set(k, {flow: r.flow, size: r.size, cls: r.cls, old: 0, new: 0});
+    t.get(k)[s] += r.m;
+  });
+  return t;
+}
+const num = z => { const m = /\d+/.exec(z); return m ? +m[0] : 1e9; };
+
+function table() {
+  $("cols").replaceChildren(...["Hệ, cỡ", ...sides.map(s => "Bộ " + VI[s] + ", m")].map(t => { const e = document.createElement("th"); e.textContent = t; return e; }));
+  const by = new Map();
+  for (const [k, v] of sums()) { const f = k.split("\u0001")[0]; if (!by.has(f)) by.set(f, []); by.get(f).push(v); }
+  const out = [];
+  const cell = (tr, v, on) => { const td = tr.insertCell(); td.textContent = fmt(v); if (on) td.style.color = "#0B4FD9"; };
+  const box = (tr, text, keys, chip) => {
+    const l = document.createElement("label"), c = document.createElement("input"); l.className = "t"; c.type = "checkbox";
+    c.checked = keys.some(k => !hidden.has(k)); c.indeterminate = c.checked && keys.some(k => hidden.has(k));
+    c.onchange = () => { keys.forEach(k => c.checked ? hidden.delete(k) : hidden.add(k)); table(); paint(); };
+    l.append(c); if (chip) { const s = document.createElement("span"); s.className = "chip"; s.style.background = color(chip); l.append(s); }
+    l.append(text); l.onclick = e => e.stopPropagation(); tr.insertCell().append(l);
+  };
+  for (const f of [...by.keys()].sort((a, b) => a.localeCompare(b, "vi"))) {
+    const vs = by.get(f).sort((a, b) => num(a.size) - num(b.size)), tr = document.createElement("tr"); tr.className = "flow";
+    box(tr, f, vs.map(v => tag(v.flow, v.size)), by === "flow" && vs[0]); sides.forEach(s => cell(tr, vs.reduce((a, v) => a + v[s], 0), s === side && sides.length > 1)); out.push(tr);
+    for (const v of vs) {
+      const r = document.createElement("tr"); r.className = "size"; r.title = "Bấm để chọn mọi tuyến của dòng này";
+      box(r, v.size, [tag(v.flow, v.size)], by === "size" && v); sides.forEach(s => cell(r, v[s], s === side && sides.length > 1));
+      r.onclick = () => { sel = new Set(els.map((_, i) => i).filter(i => { const x = eff(side, i); return !x.off && x.flow === v.flow && x.size === v.size && x.cls === v.cls; })); paint(); zoomTo(); };
+      out.push(r);
+    }
+  }
+  $("rows").replaceChildren(...out);
+}
+
+function paint() {
+  let m = 0, off = 0;
+  els.forEach((e, i) => {
+    const r = eff(side, i); e.style.stroke = color(r);
+    e.classList.toggle("off", r.off); e.classList.toggle("on", sel.has(i)); e.classList.toggle("hide", hidden.has(tag(r.flow, r.size)));
+    if (sel.has(i)) { m += r.m; off += r.off; }
+  });
+  $("selm").textContent = m.toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " m";
+  const one = sel.size === 1 ? eff(side, [...sel][0]) : null;
+  $("seln").textContent = !sel.size ? "chưa chọn tuyến nào" : one ? `${one.flow} · ${one.size} · layer ${one.layer}${one.off ? " · đã bỏ" : ""}` : `${sel.size} tuyến đang chọn${off ? `, ${off} đã bỏ` : ""}`;
+  for (const b of ["bDrop", "bBack", "bNet", "bNone", "bSet"]) $(b).disabled = !sel.size;
+}
+
+function show(s) {
+  side = s; sel.clear(); const d = D.sides[s];
+  $("no").textContent = (D.head.no || {})[s] || D.key; $("name").textContent = (D.head.name || {})[s] || "";
+  $("scale").textContent = `1/${d.scale}`; const src = document.createElement("span");
+  if (d.scale_source !== "kich_thuoc") { src.className = "warn"; src.textContent = " theo khung tên, chưa kiểm"; }
+  else src.textContent = " đo từ kích thước" + (d.scale_title && d.scale_title !== d.scale ? `, khung tên ghi 1/${d.scale_title}` : "");
+  $("scale").append(src);
+  const odd = Object.entries(d.le_m || {}).filter(([, m]) => m >= 1); $("odd").hidden = !odd.length;
+  $("odd").textContent = "Chưa tính: " + odd.map(([c, m]) => `${fmt(m)} m nét ${CLS[c][0]}`).join(", ") + " không ghép được hai mép (co, tê, côn, ống cong, ký hiệu). Thiếu đoạn nào thì vẽ thêm.";
+  $("tabs").replaceChildren(...sides.map(x => { const b = document.createElement("button"); b.textContent = "Bộ " + VI[x]; b.setAttribute("aria-pressed", x === s); b.onclick = () => show(x); return b; }));
+  const im = $("img"); im.setAttribute("width", d.w); im.setAttribute("height", d.h); im.setAttribute("href", d.img);
+  build(); if (!view) fit(); hand.load(); table(); paint(); demShow(); pkShow(); if (document.body.classList.contains("ck")) go(first());
+}
+function build() {
+  els = D.sides[side].runs.map((r, i) => { const e = document.createElementNS(NS, "path"), [a, b, c, f] = r.line; e.setAttribute("d", `M${a} ${b}L${c} ${f}`); e.setAttribute("class", "run"); e.dataset.i = i; return e; });
+  $("runs").replaceChildren(...els);
+}
+
+const svg = $("svg"), setView = () => { svg.setAttribute("viewBox", view.join(" ")); if (hand && hand.busy()) hand.draw(); };
+function fit() { const d = D.sides[side]; view = [0, 0, d.w, d.h]; setView(); }
+const at = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+function zoom(f, x, y) { const [w, h] = [view[2] * f, view[3] * f]; if (w < 20 || w > 20000) return; view = [x - (x - view[0]) * f, y - (y - view[1]) * f, w, h]; setView(); }
+const mid = f => zoom(f, view[0] + view[2] / 2, view[1] + view[3] / 2);
+function zoomTo() {
+  if (!sel.size) return; let b = [1e9, 1e9, -1e9, -1e9];
+  for (const i of sel) { const l = D.sides[side].runs[i].line; b = [Math.min(b[0], l[0], l[2]), Math.min(b[1], l[1], l[3]), Math.max(b[2], l[0], l[2]), Math.max(b[3], l[1], l[3])]; }
+  const w = Math.max(b[2] - b[0] + 120, 320), h = Math.max(b[3] - b[1] + 120, 220); view = [(b[0] + b[2] - w) / 2, (b[1] + b[3] - h) / 2, w, h]; setView();
+}
+svg.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, ...at(e.clientX, e.clientY)); }, {passive: false});
+
+const pick = t => { const e = t && t.closest ? t.closest(".run") : null; return e ? +e.dataset.i : -1; };
+const net = i => { const n = D.sides[side].runs[i].net; return D.sides[side].runs.flatMap((r, j) => r.net === n && !els[j].classList.contains("hide") ? [j] : []); };
+let press = null;
+svg.addEventListener("pointerdown", e => { if (e.button) return; press = {x: e.clientX, y: e.clientY, v: [...view], p: at(e.clientX, e.clientY), hit: pick(e.target), box: e.shiftKey && !hand.busy(), moved: false, id: e.pointerId, dem: e.target.closest ? e.target.closest(".cnt") : null, pk: e.target.closest ? e.target.closest(".pkm") : null}; });
+svg.addEventListener("pointermove", e => {
+  if (press && (press.moved || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4)) {
+    if (!press.moved) { press.moved = true; svg.setPointerCapture(press.id); svg.classList.add(press.box ? "box" : "drag"); }
+    $("tip").style.display = "none"; const [x, y] = at(e.clientX, e.clientY);
+    if (press.box) { const b = $("band"), [a, c] = press.p; b.setAttribute("x", Math.min(a, x)); b.setAttribute("y", Math.min(c, y)); b.setAttribute("width", Math.abs(x - a)); b.setAttribute("height", Math.abs(y - c)); b.setAttribute("display", "inline"); }
+    else { view[0] += press.p[0] - x; view[1] += press.p[1] - y; setView(); }
+    return;
+  }
+  const i = pick(e.target), t = $("tip"), c = e.target.closest ? e.target.closest(".cnt") : null, pm = e.target.closest ? e.target.closest(".pkm") : null; if ((i < 0 && !c && !pm) || hand.busy()) { t.style.display = "none"; return; }
+  const r = c || pm ? null : eff(side, i), o = svg.getBoundingClientRect(); t.textContent = pm ? pkTip(pkItems(side)[+pm.dataset.n]) : c ? demTip(demPts(side)[+c.dataset.n]) : `${r.flow} · ${r.size} · ${r.m.toFixed(2).replace(".", ",")} m${r.ngoai_cum ? " · ngoài cụm vẽ chính (bảng chú thích), không cộng" : r.off ? " · đã bỏ" : ""}`;
+  t.style.display = "block"; t.style.left = Math.min(e.clientX - o.left + 14, o.width - 260) + "px"; t.style.top = e.clientY - o.top + 14 + "px";
+});
+svg.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+svg.addEventListener("pointerup", e => {
+  if (!press) return; const p = press; press = null; svg.classList.remove("drag", "box");
+  if (p.moved && p.box) {
+    const [x, y] = at(e.clientX, e.clientY), x0 = Math.min(x, p.p[0]), x1 = Math.max(x, p.p[0]), y0 = Math.min(y, p.p[1]), y1 = Math.max(y, p.p[1]); $("band").setAttribute("display", "none");
+    if (document.body.classList.contains("dm")) { demToggle(demPts(side).filter(p => (!thing || p.name === thing) && !mute.has(p.name) && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)); return; }
+    D.sides[side].runs.forEach((r, i) => { const [a, b, c, d] = r.line; if (!els[i].classList.contains("hide") && Math.min(a, c) >= x0 && Math.max(a, c) <= x1 && Math.min(b, d) >= y0 && Math.max(b, d) <= y1) sel.add(i); }); paint();
+  } else if (!p.moved) {
+    if (p.dem) { demToggle([demPts(side)[+p.dem.dataset.n]]); return; }
+    if (p.pk) { const it = pkItems(side)[+p.pk.dataset.n]; sel = new Set(it.runs.filter(i => i < els.length)); paint(); return; }
+    if (p.hit < 0) { if (!e.shiftKey) sel.clear(); }
+    else if (e.shiftKey) sel.has(p.hit) ? sel.delete(p.hit) : sel.add(p.hit);
+    else sel = new Set([p.hit]);
+    paint();
+  }
+});
+svg.addEventListener("pointercancel", () => { press = null; svg.classList.remove("drag", "box"); $("band").setAttribute("display", "none"); });
+svg.addEventListener("dblclick", e => { const i = pick(e.target); if (i >= 0) { net(i).forEach(j => sel.add(j)); paint(); } });
+
+function edit(fn) { for (const i of sel) { const e = {...edits[side][i]}; fn(e); if (Object.keys(e).length) edits[side][i] = e; else delete edits[side][i]; } save(); table(); paint(); if (document.body.classList.contains("ck")) check(); }
+$("bDrop").onclick = () => edit(e => { e.off = true; });
+$("bBack").onclick = () => edit(e => { delete e.off; });
+$("bNet").onclick = () => { [...sel].forEach(i => net(i).forEach(j => sel.add(j))); paint(); };
+$("bNone").onclick = () => { sel.clear(); paint(); };
+$("bSet").onclick = () => { const f = $("fFlow").value, z = $("fSize").value.trim(); if (f || z) edit(e => { if (f) e.flow = f; if (z) e.size = z; }); };
+$("bReset").onclick = () => { if (confirm("Bỏ mọi sửa, ống vẽ thêm và dấu đã kiểm trên tờ này để về số đo gốc?")) { edits = {old: {}, new: {}}; seen = {old: {}, new: {}}; adds = {old: [], new: []}; for (const s of sides) D.sides[s].runs.length = base[s]; save(); show(side); } };
+$("fFlow").append(new Option("Giữ nguyên hệ", ""), ...Object.keys(D.colors.flow).map(f => new Option(f, f)));
+$("cBy").value = by; $("cBy").onchange = e => { by = e.target.value; table(); paint(); };
+$("zIn").onclick = () => mid(1 / 1.4); $("zOut").onclick = () => mid(1.4); $("zFit").onclick = fit;
+const TABS = ["tRuns", "tCheck", "tDem", "tPk", "tHand"], HELP = $("help").textContent;
+function tab(t) {
+  document.body.classList.toggle("do", t === "tHand"); document.body.classList.toggle("ck", t === "tCheck"); svg.classList.toggle("focus", t === "tCheck"); document.body.classList.toggle("dm", t === "tDem"); document.body.classList.toggle("pk", t === "tPk");
+  $("help").textContent = t === "tDem" ? "Bấm một điểm: bỏ ra hoặc tính lại · Shift + kéo: bỏ cả vùng · Lăn chuột: phóng · Kéo: di chuyển" : t === "tPk" ? "Bấm một ô vuông: chọn các tuyến của phụ kiện đó · Lăn chuột: phóng · Kéo: di chuyển" : HELP;
+  for (const b of TABS) $(b).setAttribute("aria-pressed", b === t);
+  if (hand.busy()) hand.stop(); if (t === "tCheck") go(first()); else { sel.clear(); paint(); }
+}
+for (const b of TABS) $(b).onclick = () => tab(b);
+
+/* Kiểm từng tuyến: đi theo D.sides[bộ].steps, mỗi bước phóng tới tuyến đó và làm mờ phần còn lại. */
+let pos = 0;
+const steps = () => D.sides[side].steps, done = n => steps()[n].every(i => seen[side][i]);
+const first = () => { const n = steps().findIndex((_, i) => !done(i)); return n < 0 ? 0 : n; };
+function go(n) { if (!steps().length) return; pos = (n + steps().length) % steps().length; sel = new Set(steps()[pos]); paint(); zoomTo(); check(); }
+function check() {
+  const S = steps(), k = S.filter((_, n) => done(n)).length, share = checked(side), ids = S[pos], r = eff(side, ids[0]), m = ids.reduce((a, i) => a + D.sides[side].runs[i].m, 0);
+  $("ckText").textContent = k === S.length ? `Đã kiểm hết ${S.length} tuyến của bộ ${VI[side]}.` : `Bộ ${VI[side]}: đã kiểm ${k}/${S.length} tuyến, ${Math.floor(share * 100)} % số mét`;
+  $("ckBar").style.width = share * 100 + "%"; $("ckName").textContent = `${r.flow} · ${r.size} · ${fmt(m)} m`;
+  $("ckInfo").textContent = `Tuyến ${pos + 1}/${S.length} · ${ids.length} đoạn · layer ${r.layer}${r.off ? " · đã bỏ ra" : done(pos) ? " · đã kiểm" : ""}`;
+  $("steps").replaceChildren(...S.map((v, n) => {
+    const x = eff(side, v[0]), b = document.createElement("button"), t = (c, s) => { const e = document.createElement("span"); e.className = c; e.textContent = s; return e; };
+    b.append(t(x.off ? "x" : "y", x.off ? "✕" : done(n) ? "✓" : ""), t("", `${x.flow} · ${x.size}`), t("", fmt(v.reduce((a, i) => a + D.sides[side].runs[i].m, 0)) + " m")); b.setAttribute("aria-current", n === pos); b.onclick = () => go(n); return b;
+  }));
+  $("steps").children[pos].scrollIntoView({block: "nearest"});
+}
+function mark(off) {
+  const ids = steps()[pos]; ids.forEach(i => { seen[side][i] = 1; }); sel = new Set(ids); edit(e => { if (off) e.off = true; else delete e.off; });
+  const S = steps(), next = S.findIndex((_, n) => n > pos && !done(n)); go(next >= 0 ? next : S.every((_, n) => done(n)) ? pos : first());
+}
+$("ckOk").onclick = () => mark(false); $("ckBad").onclick = () => mark(true); $("ckPrev").onclick = () => go(pos - 1); $("ckNext").onclick = () => go(pos + 1);
+
+/* Đếm: điểm của từng mục, bấm để bỏ hoặc tính lại, chấm thêm cái còn thiếu. Mục có mã thì mỗi mã một lần. Lưu riêng ở khoá KEY + ":dem". */
+const demStamp = sides.map(s => D.sides[s].dem_stamp).join("|"), mute = new Set(); let gone = {old: {}, new: {}}, more = {old: [], new: []}, thing = "";
+const spot = p => `${p.name}|${p.x},${p.y}`;
+/* KL-10: điểm trong it.ngoai_cum nằm ngoài cụm vẽ chính (ký hiệu mẫu của bảng chú thích): vẽ mờ, không cộng, không bấm bỏ được. KL-09: mục đếm theo hình mang khoá `hinh`. */
+const demPts = s => [...D.sides[s].dem.flatMap(it => [...it.pts.map(([x, y, tag, n]) => ({name: it.name, sheet: it.sheet, x, y, tag, n, hinh: it.hinh})), ...(it.ngoai_cum || []).map(([x, y, tag, n]) => ({name: it.name, sheet: it.sheet, x, y, tag, n, out: true}))]), ...more[s].map(([name, sheet, x, y]) => ({name, sheet, x, y, tag: "", n: 1, own: true}))];
+const demColor = n => D.colors.dem[n] || "#5C6795", tagged = n => sides.some(s => D.sides[s].dem.some(it => it.name === n && it.pts.length && it.pts[0][2]));
+const hinhTip = h => h ? ` · hình: lớp ${h.layer || "(không lớp)"}, ≈${h.size_mm} mm, ${h.n_strokes} nét${h.legend_gap != null ? `, cách dòng bảng ký hiệu ${h.legend_gap}` : ", không có bảng ký hiệu để đặt tên"}` : "";
+const demTip = p => `${p.name}${p.tag ? " · " + p.tag : ""} · ${p.n} cái${p.own ? " · chấm thêm" : ""}${p.out ? " · ngoài cụm vẽ chính (bảng chú thích), không cộng" : gone[side][spot(p)] ? " · đã bỏ" : ""}${hinhTip(p.hinh)}`;
+/* [[mục, tên sheet BOQ, bộ cũ, bộ mới]]; giá trị là số cái, hoặc {mã: số cái} để trang tổng cộng nhiều tờ không trùng. */
+function demRows() {
+  const t = new Map();
+  for (const s of sides) for (const p of demPts(s)) {
+    if (!t.has(p.name)) t.set(p.name, [p.name, p.sheet, tagged(p.name) ? {} : 0, tagged(p.name) ? {} : 0]);
+    if (p.out || gone[s][spot(p)]) continue; const r = t.get(p.name), i = s === "old" ? 2 : 3;
+    if (typeof r[i] === "object") r[i][p.tag || `chấm thêm ${D.key} ${p.x},${p.y}`] = p.n; else r[i] += p.n;
+  }
+  return [...t.values()].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0], "vi"));
+}
+const many = v => typeof v === "object" ? Object.values(v).reduce((a, n) => a + n, 0) : v;
+function demSave() {
+  try {
+    if (sides.some(s => Object.keys(gone[s]).length || more[s].length)) localStorage.setItem(KEY + ":dem", JSON.stringify({stamp: demStamp, gone, more, rows: demRows()})); else localStorage.removeItem(KEY + ":dem");
+  } catch (e) { /* trình duyệt chặn lưu */ }
+  if (parent !== window) parent.postMessage({lpspec: "tuyen", key: D.key}, "*");
+}
+function demToggle(ps) { ps = ps.filter(p => !p.out); if (!ps.length) return; const off = ps.some(p => !gone[side][spot(p)]); ps.forEach(p => { if (off) gone[side][spot(p)] = 1; else delete gone[side][spot(p)]; }); demSave(); demShow(); }
+function demShow() {
+  const R = demRows(), P = demPts(side), th = t => { const e = document.createElement("th"); e.textContent = t; return e; };
+  $("demCols").replaceChildren(...["Mục", ...sides.map(s => "Bộ " + VI[s])].map(th));
+  const nOut = sides.reduce((a, s) => a + demPts(s).filter(p => p.out).length, 0), nHinh = R.filter(r => /· chưa có tên · nhóm H/.test(r[0])).length;
+  $("demNote").textContent = (R.length ? "Bấm một mục để xem riêng. Điểm nào sai thì bấm vào điểm đó trên bản vẽ để bỏ ra." : "Tờ này không có đầu phun hay thiết bị có mã đọc được. Thứ khác thì đếm ở Đo tay, kiểu Đếm.")
+    + (nHinh ? ` ${nHinh} mục "chưa có tên" là nhóm hình lặp lại đếm theo hình (KL-09): máy không đặt tên, bạn đối chiếu bảng ký hiệu rồi gọi tên; mục này chưa vào dòng BOQ.` : "")
+    + (nOut ? ` ${nOut} ký hiệu nằm ngoài cụm vẽ chính (bảng chú thích) vẽ bằng vòng đứt, không cộng.` : "");
+  $("demRows").replaceChildren(...R.map(r => {
+    const tr = document.createElement("tr"), l = document.createElement("label"), c = document.createElement("input"), chip = document.createElement("span"); l.className = "t"; c.type = "checkbox"; c.checked = !mute.has(r[0]); chip.className = "chip"; chip.style.background = demColor(r[0]);
+    c.setAttribute("aria-label", "Hiện " + r[0]); c.onchange = () => { c.checked ? mute.delete(r[0]) : mute.add(r[0]); demShow(); }; l.onclick = e => { if (e.target === c) e.stopPropagation(); else e.preventDefault(); }; l.append(c, chip, r[0]); tr.insertCell().append(l);
+    for (const s of sides) tr.insertCell().textContent = many(r[s === "old" ? 2 : 3]);
+    tr.setAttribute("aria-current", r[0] === thing); tr.onclick = () => choose(r[0] === thing ? "" : r[0]); return tr;
+  }));
+  $("cnts").replaceChildren(...P.flatMap((p, n) => {
+    if (mute.has(p.name)) return []; const e = document.createElementNS(NS, "circle"); e.setAttribute("cx", p.x); e.setAttribute("cy", p.y); e.setAttribute("r", 8); e.dataset.n = n;
+    const off = p.out || gone[side][spot(p)]; e.setAttribute("class", "cnt" + (off ? " off" : "") + (p.out ? " out" : "") + (thing && p.name !== thing ? " dim" : "")); if (!off) { e.style.stroke = demColor(p.name); e.style.fill = demColor(p.name); } return e;
+  }));
+  $("demAdd").disabled = $("demAll").disabled = !thing; $("demReset").disabled = !sides.some(s => Object.keys(gone[s]).length || more[s].length); $("demCsv").disabled = $("demBoq").disabled = !R.length;
+  const here = thing && tagged(thing) ? P.filter(p => p.name === thing) : [], other = sides.find(s => s !== side), there = new Set(other ? demPts(other).filter(p => p.name === thing).map(p => p.tag) : []);
+  const lone = other ? here.filter(p => p.tag && !there.has(p.tag)).length : 0;
+  $("tagNote").textContent = here.length ? `${here.length} mã trên bộ ${VI[side]}${other ? `, ${lone} mã không có ở bộ ${VI[other]}` : ""}. Bấm một mã để tới chỗ đó.` : "";
+  $("tags").replaceChildren(...here.map(p => {
+    const b = document.createElement("button"), t = (c, s) => { const e = document.createElement("span"); e.className = c; e.textContent = s; return e; };
+    b.append(t(gone[side][spot(p)] ? "x" : "y", gone[side][spot(p)] ? "✕" : ""), t("", p.tag || "chấm thêm"), t("sub", (other && p.tag && !there.has(p.tag) ? `chỉ có ở bộ ${VI[side]}` : "") + (p.n > 1 ? ` ${p.n} cái` : ""))); b.onclick = () => near([p], 260); return b;
+  }));
+}
+function near(ps, least) {
+  if (!ps.length) return; const xs = ps.map(p => p.x), ys = ps.map(p => p.y), w = Math.max(Math.max(...xs) - Math.min(...xs) + 120, least), h = Math.max(Math.max(...ys) - Math.min(...ys) + 120, least * .7);
+  view = [(Math.max(...xs) + Math.min(...xs) - w) / 2, (Math.max(...ys) + Math.min(...ys) - h) / 2, w, h]; setView();
+}
+function choose(n) { thing = n; if (hand.busy()) hand.stop(); if (n) { mute.delete(n); near(demPts(side).filter(p => p.name === n), 320); } demShow(); }
+$("demAll").onclick = () => choose("");
+$("demAdd").onclick = () => {
+  if (hand.busy()) { hand.stop(); return; }
+  const n = thing, sheet = demRows().find(r => r[0] === n)[1]; hand.route(demColor(n), pts => { more[side].push([n, sheet, ...pts[0]]); demSave(); demShow(); }, "dem");
+};
+$("demReset").onclick = () => { if (confirm("Bỏ mọi sửa của phần đếm trên tờ này?")) { gone = {old: {}, new: {}}; more = {old: [], new: []}; demSave(); demShow(); } };
+$("demCsv").onclick = () => $("bCsv").click(); $("demBoq").onclick = () => $("bBoq").click();
+let demAgain = "";
+try {
+  const j = JSON.parse(localStorage.getItem(KEY + ":dem"));
+  if (j) {
+    let lost = 0; for (const s of sides) { more[s] = (j.more || {})[s] || []; const have = new Set(demPts(s).map(spot)); for (const k of Object.keys((j.gone || {})[s] || {})) have.has(k) ? gone[s][k] = 1 : lost++; }
+    if (j.stamp !== demStamp) { demAgain = "Phần đếm của bản vẽ này vừa chạy lại, các sửa của bạn đã áp lại theo vị trí." + (lost ? ` ${lost} điểm bạn bỏ không còn nữa.` : ""); demSave(); }
+  }
+} catch (e) { /* chưa sửa gì */ }
+
+/* Phụ kiện (KL-07): đọc từ D.sides[bộ].phu_kien — co, tê, côn, chữ thập suy từ mạng tuyến; ống mềm; bảo ôn; ống đứng. Chỉ xem và lọc, không sửa.
+   Mỗi ô vuông là một phụ kiện; bấm thì chọn các tuyến liên quan để kiểm. Chữ thập và nút nhiều nhánh là chỗ cần soi. */
+const PKC = {co: "#0B4FD9", "côn": "#3E8914", "tê": "#D00000", "chữ": "#C2187A", "nút": "#0A2540", "ống": "#0E7C86"};
+const pkColor = k => PKC[k.split(" ")[0]] || "#5C6795";
+let pkKind = "";
+const pkOf = s => D.sides[s].phu_kien || {};
+const pkItems = s => [...(pkOf(s).items || []), ...((pkOf(s).flex || {}).items || [])];
+const pkSize = it => it.size + (it.size2 ? " / " + it.size2 : "");
+const pkTip = it => `${it.kind} · ${pkSize(it)}${it.angle ? ` · ${it.angle}°` : ""}${it.m != null ? ` · ${it.m.toFixed(2).replace(".", ",")} m` : ""} · tuyến ${it.runs.join(", ")}${it.note ? " · " + it.note : ""}`;
+function pkRows() {
+  const t = new Map();
+  for (const s of sides) for (const it of pkItems(s)) { const k = it.kind + "\u0001" + pkSize(it); if (!t.has(k)) t.set(k, {kind: it.kind, size: pkSize(it), old: 0, new: 0}); t.get(k)[s]++; }
+  return [...t.values()].sort((a, b) => a.kind.localeCompare(b.kind, "vi") || num(a.size) - num(b.size) || a.size.localeCompare(b.size));
+}
+function pkShow() {
+  const R = pkRows(), P = pkItems(side), f = pkOf(side), th = t => { const e = document.createElement("th"); e.textContent = t; return e; };
+  $("pkCols").replaceChildren(...["Phụ kiện · cỡ", ...sides.map(s => "Bộ " + VI[s])].map(th));
+  $("pkNote").textContent = R.length ? `Suy từ các nút của mạng tuyến đã đo, số MỘT tầng${f.floors && f.floors.n > 1 ? ` (tờ áp cho ${f.floors.n} tầng theo profile)` : ""}. Bấm một dòng để xem riêng loại đó; chữ thập và nút nhiều nhánh cần soi, không vào dòng BOQ.` : "Tờ này không có nút nào trong mạng tuyến đã đo.";
+  $("pkRows").replaceChildren(...R.map(r => {
+    const tr = document.createElement("tr"), chip = document.createElement("span"), l = document.createElement("span"); chip.className = "chip"; chip.style.background = pkColor(r.kind); chip.style.display = "inline-block"; chip.style.marginRight = "6px";
+    l.append(chip, `${r.kind} · ${r.size}`); tr.insertCell().append(l); for (const s of sides) tr.insertCell().textContent = r[s];
+    tr.setAttribute("aria-current", r.kind === pkKind); tr.onclick = () => { pkKind = r.kind === pkKind ? "" : r.kind; pkShow(); if (pkKind) near(P.filter(p => p.kind === pkKind), 320); }; return tr;
+  }));
+  $("pks").replaceChildren(...P.map((it, n) => { const e = document.createElementNS(NS, "rect"); e.setAttribute("x", it.x - 5); e.setAttribute("y", it.y - 5); e.setAttribute("width", 10); e.setAttribute("height", 10); e.dataset.n = n; e.setAttribute("class", "pkm" + (pkKind && it.kind !== pkKind ? " dim" : "")); e.style.stroke = pkColor(it.kind); e.style.fill = pkColor(it.kind); return e; }));
+  const more = [];
+  for (const g of f.insulation || []) more.push(`Bảo ôn ${g.name} · ${g.flow} · ${g.size}: ${fmt(g.m)} m${g.bare_m2 != null ? ` · ${fmt(g.bare_m2)} m² mặt trần` : ""}${g.m2 != null ? ` · ${fmt(g.m2)} m² mặt ngoài (dày ${g.thickness_mm} mm)` : ""}${g.reason ? " · " + g.reason : ""}`);
+  for (const r of f.risers || []) more.push(`${r.name}: ${r.n} trục${r.m != null ? ` · ${fmt(r.m)} m (${r.floors} tầng × ${r.floor_height_mm} mm)` : ""}${r.reason ? " · " + r.reason : ""}`);
+  if ((f.flex || {}).note) more.push("Ống mềm: " + f.flex.note);
+  $("pkMore").textContent = more.join("\n"); $("pkAll").disabled = !pkKind;
+}
+$("pkAll").onclick = () => { pkKind = ""; pkShow(); };
+$("pkCsv").onclick = () => download(D.key + "-phu-kien.csv", "\ufeff" + [["Bộ", "Phụ kiện", "Hệ", "Loại tuyến", "Cỡ", "Góc", "x", "y", "Tuyến", "Ghi chú"], ...sides.flatMap(s => pkItems(s).map(it => [VI[s], it.kind, it.flow, CLS[it.cls] ? CLS[it.cls][0] : it.cls, pkSize(it), it.angle || "", it.x, it.y, it.runs.join(" "), it.note || ""]))].map(r => r.map(q).join(";")).join("\r\n"), "text/csv");
+
+/* Vẽ thêm ống còn thiếu: mỗi đoạn thẳng là một ống, mang hệ và cỡ đang chọn, cộng vào bảng như ống đã đo. */
+$("bDraw").onclick = () => {
+  if (hand.busy()) { hand.stop(); return; }
+  const one = sel.size ? eff(side, [...sel][0]) : null, flow = $("fFlow").value || (one ? one.flow : Object.keys(D.colors.flow)[0]), size = $("fSize").value.trim() || (one ? one.size : "chưa gắn cỡ");
+  $("fFlow").value = flow; $("fSize").value = size;
+  hand.route(D.colors.flow[flow] || "#5C6795", pts => {
+    const R = D.sides[side].runs, k = D.sides[side].scale * 25.4 / 72000, net = 1e7 + R.length;
+    for (let i = 1; i < pts.length; i++) { const line = [...pts[i - 1], ...pts[i]], r = {layer: DRAWN, cls: clsOf(flow), flow, code: known(flow).code, size, m: Math.hypot(line[2] - line[0], line[3] - line[1]) * k, line, net}; R.push(r); adds[side].push(r); }
+    save(); build(); table(); paint();
+  });
+};
+/* Từ bảng tổng bấm một dòng: mở tờ này và chọn sẵn các ống của hệ, cỡ đó. */
+function fromHash() {
+  let q; try { q = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+  if (q[3]) { tab("tPk"); pkKind = q[3]; pkShow(); near(pkItems(side).filter(p => p.kind === q[3]), 320); return; }
+  if (q[2]) { tab("tDem"); choose(q[2]); return; } if (document.body.classList.contains("dm") || document.body.classList.contains("pk")) tab("tRuns");
+  sel = new Set(els.map((_, i) => i).filter(i => { const x = eff(side, i); return !x.off && (!q[0] || x.flow === q[0]) && (!q[1] || x.size === q[1]); })); paint(); zoomTo();
+}
+addEventListener("hashchange", fromHash);
+$("bgr").oninput = e => $("img").setAttribute("opacity", e.target.value); $("img").setAttribute("opacity", .6);
+document.addEventListener("keydown", e => { if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (document.body.classList.contains("ck")) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(pos + (e.key === "ArrowRight" ? 1 : -1)); return; }
+    if (e.key === "Enter" && e.target.tagName !== "BUTTON") { mark(false); return; }
+    const now = steps()[pos] || [];
+    if (e.key === "Delete" && sel.size === now.length && now.every(i => sel.has(i))) { mark(true); return; }
+  }
+  if (e.key === "Escape") { sel.clear(); paint(); } if (e.key === "Delete" && sel.size) $("bDrop").click(); });
+
+/* Dòng xuất: gộp theo hệ, cỡ, layer; tuyến đã bỏ không xuất. */
+function grouped(s) {
+  const t = new Map();
+  D.sides[s].runs.forEach((_, i) => { const r = eff(s, i); if (r.off) return; const k = [r.cls, r.flow, r.size, r.layer, r.moved].join("\u0001"); if (!t.has(k)) t.set(k, {...r, m: 0, n: 0, fixed: 0}); const a = t.get(k); a.m += r.m; a.n++; a.fixed += edits[s][i] ? 1 : 0; });
+  return [...t.values()].map(r => ({...r, m: Math.round(r.m * 100) / 100}));
+}
+function boqRows(s) {
+  const d = D.sides[s], un = "chưa gắn cỡ";
+  return grouped(s).filter(r => r.flow !== "chưa xếp hệ").map(r => r.moved || r.layer === DRAWN ? {...r, ...known(r.flow), own: true} : r).map((r, i) => ({rowIndex: i + 1, codeMain: r.code, codeFloor: D.head.levels || "", codeSize: r.size === un ? "" : r.size,
+    description: r.own ? r.desc : (d.desc || {})[r.layer] || r.flow, typeOfItem: CLS[r.cls][1], lenPlanM: r.m, lenM: r.m, quantity: r.m, layer: r.layer,
+    remark: ["sơ bộ từ PDF", "tờ " + D.key, ...(d.scale_source === "kich_thuoc" ? [] : ["tỉ lệ theo khung tên, chưa kiểm"]), ...(r.size === un ? [un] : r.size.startsWith("rộng") ? ["bề rộng đo trên hình, bản vẽ không ghi cỡ khớp"] : []), ...(r.layer === DRAWN ? ["người dùng vẽ thêm"] : []), ...(r.own && !r.code ? ["chưa có mã hệ, cần điền"] : []), ...(r.fixed ? [`${r.fixed} tuyến người dùng gán lại`] : [])].join(" · "), elementIds: []})).concat(demRows().flatMap(r => { const v = r[s === "old" ? 2 : 3]; return !r[1] ? [] : (typeof v === "object" ? Object.entries(v) : v ? [["", v]] : []).map(([t, n]) => [r, t, n]); })
+    .map(([r, t, n]) => ({codeMain: t.startsWith("chấm thêm") ? "" : t, codeFloor: D.head.levels || "", codeSize: "", description: r[0], typeOfItem: r[1], quantity: n, layer: "", remark: `sơ bộ từ PDF · tờ ${D.key}${t.startsWith("chấm thêm") ? " · người dùng chấm thêm" : ""}`, elementIds: []}))).map((r, i) => ({...r, rowIndex: i + 1}));
+}
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const q = v => `"${String(v).replace(/"/g, '""')}"`;
+$("bCsv").onclick = () => download(D.key + "-khoi-luong.csv", "\ufeff" + [["Bộ", "Hệ", "Cỡ", "Layer", "Loại", "Mét", "Số tuyến hoặc số cái", "Tuyến gán lại"], ...sides.flatMap(s => grouped(s).map(r => [VI[s], r.flow, r.size, r.layer, CLS[r.cls][0], String(r.m).replace(".", ","), r.n, r.fixed])), ...demRows().flatMap(r => sides.map(s => [VI[s], r[0], "", "", "đếm", "", many(r[s === "old" ? 2 : 3]), ""]))].map(r => r.map(q).join(";")).join("\r\n"), "text/csv");
+$("bBoq").onclick = () => download(D.key + "-boq.json", JSON.stringify({sourceApp: "lp-spec-qltk", message: "Khối lượng sơ bộ từ PDF, đã duyệt trên trang tích chọn", ...Object.fromEntries(sides.map(s => [s, {rows: boqRows(s)}]))}, null, 1), "application/json");
+hand = HandMeasure({svg, at, host: $("hand"), key: () => `${D.head.uid[side]}:${D.key}:${side}`, name: () => `${D.key} bộ ${VI[side]}`, scale: () => D.sides[side].scale * 25.4 / 72000, view: () => view ? view[2] : 2384, state: on => { $("bDraw").setAttribute("aria-pressed", on); $("drawNote").hidden = !on; $("demAdd").setAttribute("aria-pressed", on); }, release: () => { press = null; svg.classList.remove("drag", "box"); }});
+show(side); fromHash();
+if (again) save(); if (again || demAgain) { $("again").textContent = [again, demAgain].filter(Boolean).join(" "); $("again").hidden = false; }
+</script>
+</body>
+</html>

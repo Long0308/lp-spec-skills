@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm soát thiết kế kiến trúc</title>
+<style>
+:root{--paper:#F7FAFD;--ink:#0A2540;--mute:#5C6795;--accent:#0B4FD9;--line:#D9E3F0;--bad:#D00000;--good:#3E8914}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;display:grid;grid-template-columns:270px minmax(0,1fr)}
+nav{position:sticky;top:0;height:100vh;overflow:auto;background:var(--paper);border-right:1px solid var(--line);padding:18px 12px}
+nav b{display:block;padding:0 8px 10px;font-size:16px;line-height:1.3}
+nav a{display:flex;justify-content:space-between;gap:10px;padding:7px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+nav a:hover{background:#EAF1FD}nav a span{color:var(--mute);font-variant-numeric:tabular-nums}
+nav hr{border:0;border-top:1px solid var(--line);margin:10px 8px}
+main{padding:28px 32px 80px;max-width:1360px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px;text-wrap:balance}h2{font-size:21px;margin:44px 0 4px;line-height:1.3}h3{font-size:16px;margin:22px 0 6px}
+p{margin:6px 0;max-width:78ch}.sub{color:var(--mute);font-size:13.5px}
+a{color:var(--accent)}a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.btn{display:inline-block;border:1px solid #C5D3E8;border-radius:6px;padding:7px 12px;text-decoration:none;background:#FFFFFF;color:var(--ink);font:inherit;cursor:pointer}.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 0}
+.sum div{background:#FFFFFF;padding:12px 14px}.sum b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}.sum span{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:6px 8px;border-bottom:1px solid #C5D3E8;vertical-align:bottom}
+td{padding:6px 8px;border-bottom:1px solid #E8EEF6;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{overflow-x:auto}.nt{table-layout:fixed;min-width:640px}.nt th:first-child{width:15%}.nt th:nth-child(2){width:27%}.nt .id{white-space:normal}.id{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.o,.n{width:36%}.pts td div{overflow-wrap:anywhere}
+.k{font-weight:600;white-space:nowrap}.k.sua{color:var(--accent)}.k.them{color:var(--good)}.k.bo{color:var(--bad)}.k.net{color:#6A67D6}
+.up{color:var(--good);font-weight:600}.down{color:var(--bad);font-weight:600}
+details{border:1px solid var(--line);border-radius:6px;margin:8px 0;background:#FFFFFF}
+summary{cursor:pointer;padding:9px 12px;display:flex;gap:12px;align-items:baseline}summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}details[open]>summary{background:var(--paper);border-bottom:1px solid var(--line)}
+summary b{font-variant-numeric:tabular-nums}summary span:last-child{margin-left:auto;color:var(--mute);white-space:nowrap}
+.in{padding:12px}.shot{display:block;margin:0 0 10px;border:1px solid var(--line)}.shot img{display:block;width:100%;height:auto}
+.filter{display:flex;gap:8px;align-items:center;margin:14px 0 0;flex-wrap:wrap}.filter input,.filter select{font:inherit;color:var(--ink);border:1px solid #C5D3E8;border-radius:6px;padding:7px 10px;background:#FFFFFF}.filter input{width:min(420px,100%)}
+.w{display:inline-block;margin-top:3px;padding:1px 6px;border:1px solid #C5D3E8;border-radius:4px;font-size:12px;color:var(--mute);white-space:nowrap}.w.tk{border-color:#134611;color:#134611}
+/* số tròn: cùng số, cùng màu với số tròn trên PDF */
+.bd{display:inline-block;min-width:22px;height:22px;padding:0 5px;border-radius:11px;color:#FFFFFF;font-size:12px;line-height:22px;text-align:center;margin-right:6px;font-weight:700;vertical-align:middle}
+tr.go{cursor:pointer}tr.go:hover td{background:#EAF1FD}tr.on td{background:#E3ECFB}
+a.go{cursor:pointer;text-decoration:underline dotted}
+/* hai khung cũ | mới phóng tới điểm */
+.vw{border:1px solid var(--line);margin:0 0 10px;background:#FFFFFF}
+.vbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--paper)}
+.vbar .btn{padding:4px 10px}.vcur{flex:1 1 auto;min-width:200px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+.pane{position:relative;overflow:hidden;aspect-ratio:var(--ar);max-height:70vh;background:var(--paper);border:1px solid var(--line);cursor:grab;touch-action:none;user-select:none}
+.pane.drag{cursor:grabbing}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.stage img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.stage svg{position:absolute;left:0;top:0;overflow:visible}
+.stage rect{fill:transparent;stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.35;pointer-events:all;cursor:pointer}
+.stage rect.q{display:none}.stage rect.q.on{display:inline}
+.stage rect.on{opacity:1;stroke-width:3}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#FFFFFF;font-weight:700;font-size:12px;line-height:26px;text-align:center;pointer-events:none;box-shadow:0 0 0 2px #FFFFFF}
+.cap{position:absolute;left:6px;top:6px;background:#FFFFFF;border:1px solid var(--line);padding:1px 6px;font-size:12px;color:var(--mute);pointer-events:none}
+.none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+@media (max-width:900px){body{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}.panes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::before{transition:none}}
+@media print{nav,.filter,.acts,.vbar{display:none}body{display:block}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script src="pdf_kien_truc/toa-do.js"></script>
+<script>
+const D=/*DATA*/null;
+const KT=window.LPSPEC_KT||{sheets:{}};                       // toạ độ + vùng nhìn từng điểm (arch.run ghi pdf_kien_truc/toa-do.js); thiếu thì chỉ còn ảnh thu nhỏ
+const PAL=Object.assign({badge:{fill:"#D00000",text:"#FFFFFF",mode:"fixed"},types:{sua:"#0B4FD9",them:"#3E8914",bo:"#D00000",net:"#9D9BF5",may:"#134611"}},KT.palette||{});
+const h=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lines=a=>a.map(t=>`<div>${h(t)}</div>`).join("");
+const diff=v=>`<td class="num ${v>0?"up":v<0?"down":""}">${v>0?"+":""}${v}</td>`;
+const colorOf=t=>PAL.types[t]||PAL.types.sua,badgeOf=t=>PAL.badge.mode==="by_type"?colorOf(t):PAL.badge.fill;
+const noOf=id=>String(id).replace(/^.*-/,"").replace(/^(n?)0+(?=\d)/,"$1");
+const badge=(id,t)=>`<span class="bd" style="background:${badgeOf(t)}">${h(noOf(id))}</span>`;
+const both=D.sheets.filter(s=>!D.status[s.status]),added=D.sheets.filter(s=>s.status==="moi"),gone=D.sheets.filter(s=>s.status==="bo");
+const nPts=D.sheets.reduce((n,s)=>n+s.points.length,0),dO=D.doors.reduce((n,r)=>n+r.old,0),dN=D.doors.reduce((n,r)=>n+r.new,0);
+const ids=a=>{const g=new Map();for(const v of a){const [s,n]=v.split("-");g.set(s,[...(g.get(s)||[]),...(n?[n]:[])])}
+  return [...g].map(([s,n])=>n.length?n.map((k,i)=>`<a class="go" data-go="${h(s+"-"+k)}">${h(i?k:s+"-"+k)}</a>`).join(", "):`<a class="go" data-open="${h(s)}">${h(s)}</a>`).join("<br>")};      // 0401-04, 07, 08: bấm là phóng tới
+const topicPts=t=>D.sheets.map(s=>[s,s.points.filter(p=>String(p.topic)===t)]).filter(x=>x[1].length);
+const nav=[],out=[];
+const add=(id,label,n,body)=>{nav.push(`<a href="#${id}">${h(label)}<span>${n}</span></a>`);out.push(`<section id="${id}">${body}</section>`)};
+// hai khung cũ | mới của một tờ: ảnh từng bên + lớp SVG khoanh mọi điểm; bấm điểm trong bảng là phóng tới vùng đã tính sẵn (marker.view_of_point)
+const viewer=s=>{const v=KT.sheets[s.short];
+  if(!v)return s.thumb?`<a class="shot" href="${h(encodeURI(s.pdf))}" target="_blank" rel="noopener" title="Mở PDF của tờ ${h(s.short)}"><img loading="lazy" src="${h(encodeURI(s.thumb))}" alt="Tờ ${h(s.short)}: bản cũ bên trái, bản mới bên phải"></a>`:"";
+  const rects=side=>Object.entries(v.pts).map(([id,p])=>((side==="new"?(p.c||[p.b]):(p.co||[p.o]))||[]).filter(Boolean).map(b=>`<rect data-p="${h(id)}"${p.q?' class="q"':""} x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" style="stroke:${colorOf(p.t)}"><title>${h(id)}</title></rect>`).join("")).join("");
+  const pane=side=>`<div class="pane" data-side="${side}"><div class="stage" style="width:${v.w}px;height:${v.h}px">${v.img[side]?`<img data-src="${h(encodeURI(v.img[side]))}" alt="" draggable="false">`:`<div class="none">Tờ này không có ở bản ${side==="old"?"cũ":"mới"}</div>`}<svg viewBox="0 0 ${v.w} ${v.h}" width="${v.w}" height="${v.h}">${rects(side)}</svg></div><div class="pin" hidden></div><div class="cap">${side==="old"?"BẢN CŨ":"BẢN MỚI"}</div></div>`;
+  return `<div class="vw" data-s="${h(s.short)}" style="--ar:${v.w}/${v.h}"><div class="vbar"><button type="button" class="btn fit">Toàn tờ</button><span class="vcur sub">Bấm một điểm trong bảng để phóng tới chỗ đó trên cả hai bản. Cuộn để phóng, kéo để dời; bấm mây trên hình để chọn.</span>${s.pdf?`<a class="btn" href="${h(encodeURI(s.pdf))}" target="_blank" rel="noopener">PDF hai bên</a>`:""}</div><div class="panes">${pane("old")}${pane("new")}</div></div>`};
+const WH=D.whats||{};
+const chip=p=>(p.w?`<span class="w">${h(WH[p.w]||p.w)}${p.c===0?" · không khoanh":""}</span>`:"")+(p.tk?`<span class="w tk">△ trong mây điều chỉnh của thiết kế</span>`:"")+(p.sa&&p.sa.length?`<span class="w">cùng thay đổi ở ${p.sa.length} tờ khác: ${h(p.sa.slice(0,12).join(", "))}</span>`:"");      // việc của điểm chỉ có nét (arch.WHAT_VI) và mây do thiết kế tự khoanh
+const ptRows=(P,minor)=>P.map(p=>`<tr class="go" data-p="${h(p.id)}" data-w="${h(p.w||"")}${p.tk?" tk":""}"><td class="id">${badge(p.id,p.type)}${h(p.id)}</td><td><span class="k ${p.type}">${h(D.types[p.type])}</span><div class="sub">${h(p.loc||(p.table?"bảng thống kê":""))}</div>${chip(p)}</td><td class="o">${minor?h(p.o):lines(p.o)}</td><td class="n">${minor?h(p.n):lines(p.n)}</td></tr>`).join("");
+const block=(s,P,minor,unit)=>`<details data-s="${h(s.short)}"><summary><b>${h(s.short)}</b><span>${h(s.title)}</span><span>${P.length} ${unit}</span></summary><div class="in">${s.view_note?`<p><b>${h(s.view_note)}.</b></p>`:""}${viewer(s)}<div class="wrap"><table class="pts"><thead><tr><th>Điểm</th><th>Loại, vị trí</th><th>Bản cũ</th><th>Bản mới</th></tr></thead><tbody>${ptRows(P,minor)}</tbody></table></div></div></details>`;
+out.push(`<h1>Kiểm soát thiết kế kiến trúc: bản cũ và bản mới</h1><p class="sub">${h(((both[0]||{}).old_rev||"").replace(/ · trang \d+$/,""))} → ${h(((both[0]||{}).new_rev||"").replace(/ · trang \d+$/,""))}</p>
+<div class="sum"><div><b>${both.length}</b><span>tờ có ở cả hai bộ</span></div><div><b>${added.length}</b><span>tờ mới</span></div><div><b>${gone.length}</b><span>tờ không còn</span></div><div><b>${nPts}</b><span>điểm thay đổi</span></div>${D.doors.length?`<div><b>${dO} → ${dN}</b><span>bộ cửa</span></div>`:""}<div><b>${D.checks.length}</b><span>điều cần hỏi thiết kế</span></div></div>
+<div class="acts">${D.pdf?`<a class="btn main" href="kiem-soat-thiet-ke.pdf" target="_blank" rel="noopener">Mở tập PDF hai bên, có mây</a>`:""}<a class="btn" href="kiem-soat-kien-truc.xlsx">Tải Excel</a></div>
+<div class="filter"><input id="q" type="search" placeholder="Tìm mã phòng, mã cửa, số tờ, ghi chú" aria-label="Tìm trong các điểm thay đổi"><select id="what" aria-label="Lọc điểm chỉ có nét theo việc"><option value="">Mọi điểm</option>${Object.entries(WH).map(([k,v])=>`<option value="${h(k)}">${h(v)}</option>`).join("")}<option value="tk">Trong mây điều chỉnh của thiết kế</option></select></div>`);
+for(const [t,name] of Object.entries(D.topics)){
+  const L=topicPts(t),N=D.notes.filter(n=>String(n.topic)===t),n=L.reduce((a,x)=>a+x[1].length,0);
+  const note=N.length?`<h3>Điểm chính</h3><div class="wrap"><table class="nt"><thead><tr><th>Tờ</th><th>Thay đổi</th><th>Bản cũ</th><th>Bản mới</th></tr></thead><tbody>${N.map(x=>`<tr><td class="id">${ids(x.points&&x.points.length?x.points:x.sheets||[])}</td><td>${h(x.text)}</td><td class="o">${h(x.old)}</td><td class="n">${h(x.new)}</td></tr>`).join("")}</tbody></table></div><h3>Từng tờ, từng điểm</h3>`:"";
+  add("t"+t,`${t}. ${name}`,n,`<h2>${t}. ${h(name)}</h2><p class="sub">${n} điểm trên ${L.length} tờ. Số tròn và mã điểm trùng với số trên mây trong PDF; bấm một dòng để phóng tới chỗ đó trên cả hai bản.</p>${note}`+L.map(([s,P])=>block(s,P,false,"điểm")).join(""));
+}
+{const seen=q=>q.c!==0,M=D.sheets.filter(s=>(s.minor||[]).some(seen)),n=M.reduce((a,s)=>a+s.minor.filter(seen).length,0);
+if(n)add("nho","Chỗ nhỏ",n,`<h2>Chỗ nhỏ</h2><p class="sub">${n} chỗ trên ${M.length} tờ: một hai chữ hoặc kích thước. Trong PDF là mây mảnh, đánh số n1, n2…</p>`+M.map(s=>block(s,s.minor.filter(seen),true,"chỗ")).join(""))}
+{const quiet=q=>q.c===0,M=D.sheets.filter(s=>(s.minor||[]).some(quiet)),n=M.reduce((a,s)=>a+s.minor.filter(quiet).length,0);
+if(n)add("net","Nét vẽ lại, chữ dời chỗ",n,`<h2>Nét vẽ lại, chữ dời chỗ</h2><p class="sub">${n} chỗ trên ${M.length} tờ chỉ là nét vẽ lại, dải kích thước vẽ lại hoặc chữ dời chỗ: không phải thay đổi thiết kế nên không khoanh trên PDF. Bấm một dòng để xem chỗ đó trên hai bản.</p>`+M.map(s=>block(s,s.minor.filter(quiet),true,"chỗ")).join(""))}
+nav.push("<hr>");
+if(D.doors.length){
+  const T={};for(const r of D.doors){const k=[r.code,r.fire,r.stc,r.access].join("|");(T[k]??={r,o:0,n:0});T[k].o+=r.old;T[k].n+=r.new}
+  const F={};for(const r of D.doors){(F[r.sheet]??={t:r.title,o:0,n:0});F[r.sheet].o+=r.old;F[r.sheet].n+=r.new}
+  add("cua","Khối lượng cửa",`${dO} → ${dN}`,`<h2>Khối lượng cửa</h2><p>Mỗi ký hiệu cửa trên tờ định vị cửa tính một bộ. Hồ sơ không có bảng kích thước cửa nên chưa ra m².</p>
+<div class="wrap"><table><thead><tr><th>Tờ</th><th>Tên tờ</th><th class="num">Cũ</th><th class="num">Mới</th><th class="num">Chênh</th></tr></thead><tbody>${Object.entries(F).map(([k,f])=>`<tr><td class="id"><a class="go" data-open="${h(k)}">${h(k)}</a></td><td>${h(f.t)}</td><td class="num">${f.o}</td><td class="num">${f.n}</td>${diff(f.n-f.o)}</tr>`).join("")}<tr><td></td><td><b>Tổng</b></td><td class="num"><b>${dO}</b></td><td class="num"><b>${dN}</b></td>${diff(dN-dO)}</tr></tbody></table></div>
+<h3>Theo loại cửa</h3><div class="wrap"><table><thead><tr><th>Mã cửa</th><th>Chống cháy</th><th>Cách âm</th><th>Kiểm soát ra vào</th><th class="num">Cũ</th><th class="num">Mới</th><th class="num">Chênh</th></tr></thead><tbody>${Object.values(T).sort((a,b)=>[a.r.code,a.r.fire,a.r.stc].join().localeCompare([b.r.code,b.r.fire,b.r.stc].join())).map(x=>`<tr><td class="id">${h(x.r.code)}</td><td>${h(x.r.fire)}</td><td>${h(x.r.stc)}</td><td>${h(x.r.access)}</td><td class="num">${x.o}</td><td class="num">${x.n}</td>${diff(x.n-x.o)}</tr>`).join("")}</tbody></table></div>`);
+}
+if(D.walls.length){const W=D.walls.filter(w=>w.what);add("vach","Mã vách, lam mới và bỏ",W.length,`<h2>Mã vách kính, lam, lan can mới và bỏ</h2><div class="wrap"><table><thead><tr><th>Mã</th><th>Tình trạng</th><th>Tờ có ở bản cũ (số chỗ)</th><th>Tờ có ở bản mới (số chỗ)</th></tr></thead><tbody>${W.map(w=>`<tr><td class="id">${h(w.code)}</td><td class="k ${w.old?"bo":"them"}">${h(w.what)}</td><td>${h(w.at_old)}</td><td>${h(w.at_new)}</td></tr>`).join("")}</tbody></table></div>`)}
+if(D.rooms.length)add("phong","Phòng và diện tích",D.rooms.length,`<h2>Phòng và diện tích có thay đổi</h2><div class="wrap"><table><thead><tr><th>Tờ</th><th>Mã phòng</th><th>Thay đổi</th><th>Bản cũ</th><th>Bản mới</th></tr></thead><tbody>${D.rooms.map(r=>`<tr><td class="id"><a class="go" data-open="${h(r.sheet)}">${h(r.sheet)}</a></td><td class="id">${h(r.code)}</td><td class="k ${r.what==="THÊM"?"them":r.what==="BỎ"?"bo":"sua"}">${h(r.what)}</td><td>${r.old?h(r.old.name)+"<br>"+r.old.area:""}</td><td>${r.new?h(r.new.name)+"<br>"+r.new.area:""}</td></tr>`).join("")}</tbody></table></div>`);
+if(D.checks.length)add("hoi","Cần hỏi thiết kế",D.checks.length,`<h2>Cần hỏi thiết kế</h2><p class="sub">Tìm thấy ngay trong bộ mới. Dòng có vị trí: bấm vào là phóng tới chỗ đó trên tờ.</p><div class="wrap"><table><thead><tr><th>Tờ</th><th>Loại</th><th>Nội dung</th></tr></thead><tbody>${D.checks.map((c,i)=>`<tr class="${c.view?"go":""}" data-chk="${i}"><td class="id">${c.view?badge(String(i+1),"bo"):""}${h(c.sheet)}</td><td>${h(c.type)}</td><td>${h(c.text)}</td></tr>`).join("")}</tbody></table></div>`);
+add("dm","Danh mục bản vẽ",D.sheets.length,`<h2>Danh mục bản vẽ</h2><div class="wrap"><table><thead><tr><th>Số bản vẽ</th><th>Tên</th><th>Tình trạng</th><th class="num">Điểm</th><th></th></tr></thead><tbody>${D.sheets.map(s=>`<tr><td class="id">${KT.sheets[s.short]?`<a class="go" data-open="${h(s.short)}">${h(s.key)}</a>`:h(s.key)}</td><td>${h(s.title)}</td><td class="${s.status==="bo"?"down":s.status==="moi"?"up":""}">${h(D.status[s.status]||(s.points.length?"Có thay đổi":"Không thấy đổi"))}</td><td class="num">${s.points.length}</td><td>${s.pdf?`<a href="${h(encodeURI(s.pdf))}" target="_blank" rel="noopener">PDF hai bên</a>`:""}</td></tr>`).join("")}</tbody></table></div>`);
+document.getElementById("nav").innerHTML="<b>Kiểm soát thiết kế</b>"+nav.join("");
+document.getElementById("main").innerHTML=out.join("");
+const sift=()=>{const q=document.getElementById("q").value.trim().toLowerCase(),w=document.getElementById("what").value;
+  for(const d of document.querySelectorAll("details")){let any=false;for(const r of d.querySelectorAll("tbody tr")){const dw=r.dataset.w;const okW=!w||(dw!==undefined&&(w==="tk"?dw.endsWith(" tk"):dw.split(" ")[0]===w));const ok=okW&&(!q||(d.dataset.s+" "+r.textContent).toLowerCase().includes(q));r.hidden=!ok;any=any||ok}d.hidden=!any;if((q||w)&&any&&document.querySelectorAll("details:not([hidden])").length<=6)d.open=true;else if(!q&&!w)d.open=false}};
+document.getElementById("q").addEventListener("input",sift);document.getElementById("what").addEventListener("change",sift);
+
+// ---- phóng tới điểm: một tỉ lệ chung cho hai khung; mỗi khung dời riêng để bản cũ và bản mới cùng nhìn vào một điểm dù hình có dời trên tờ
+const VS=new Map(),ST=new WeakMap();                           // VS: short -> khung xem dùng gần nhất {v, el, s, t:{old:[tx,ty],new:[tx,ty]}, sel}; ST: phần tử .vw -> trạng thái (một tờ có khung ở nhiều thẻ)
+const SIDES=["old","new"];
+const fitView=(view,pw,ph,max=8)=>{const vw=Math.max(view[2]-view[0],1e-6),vh=Math.max(view[3]-view[1],1e-6),s=Math.min(pw/vw,ph/vh,max);return [s,pw/2-(view[0]+view[2])/2*s,ph/2-(view[1]+view[3])/2*s]};      // = marker.fit_view
+const viewport=(s,tx,ty,pw,ph)=>[-tx/s,-ty/s,(pw-tx)/s,(ph-ty)/s];                                                                                                                        // = marker.viewport
+const paneOf=(st,side)=>st.el.querySelector(`.pane[data-side="${side}"]`);
+const size=p=>[p.clientWidth,p.clientHeight];
+function render(st){for(const side of SIDES){const p=paneOf(st,side),[tx,ty]=st.t[side];p.querySelector(".stage").style.transform=`translate(${tx}px,${ty}px) scale(${st.s})`;
+  const pin=p.querySelector(".pin"),q=st.sel&&st.v.pts[st.sel];const bs=q&&((side==="new"?(q.c||[q.b]):(q.co||[q.o]))||[]).filter(Boolean);
+  if(bs&&bs.length){const b=bs[0];pin.hidden=false;pin.textContent=noOf(st.sel);pin.style.background=badgeOf(q.t);pin.style.left=(tx+b[0]*st.s)+"px";pin.style.top=(ty+b[1]*st.s)+"px"}else pin.hidden=true}}
+function fitAll(st){let s=Infinity;for(const side of SIDES){const [pw,ph]=size(paneOf(st,side));s=Math.min(s,fitView([0,0,st.v.w,st.v.h],pw,ph,8)[0])}
+  st.s=s;for(const side of SIDES){const [pw,ph]=size(paneOf(st,side));st.t[side]=[pw/2-st.v.w/2*s,ph/2-st.v.h/2*s]}render(st)}
+function fitViews(st,views){let s=Infinity;for(const side of SIDES){const vv=views[side]||views.new||views.old;if(!vv)continue;const [pw,ph]=size(paneOf(st,side));s=Math.min(s,fitView(vv,pw,ph,8)[0])}
+  if(!isFinite(s))return fitAll(st);st.s=s;for(const side of SIDES){const vv=views[side]||views.new||views.old,[pw,ph]=size(paneOf(st,side));st.t[side]=[pw/2-(vv[0]+vv[2])/2*s,ph/2-(vv[1]+vv[3])/2*s]}render(st)}
+function init(det){const short=det.dataset.s,el=det.querySelector(".vw");if(!el)return VS.get(short);if(ST.has(el)){VS.set(short,ST.get(el));return ST.get(el)}
+  const st={v:KT.sheets[short],el,s:1,t:{old:[0,0],new:[0,0]},sel:null};VS.set(short,st);ST.set(el,st);
+  for(const img of el.querySelectorAll("img[data-src]")){img.src=img.dataset.src;img.removeAttribute("data-src")}
+  el.querySelector(".fit").addEventListener("click",()=>{select(st,null);fitAll(st)});
+  for(const side of SIDES){const p=paneOf(st,side);let drag=null;
+    p.addEventListener("wheel",e=>{e.preventDefault();const r=p.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=Math.exp(-e.deltaY*0.0015),s2=Math.min(Math.max(st.s*k,0.02),12),f=s2/st.s;
+      for(const sd of SIDES){const [tx,ty]=st.t[sd];st.t[sd]=[mx-(mx-tx)*f,my-(my-ty)*f]}st.s=s2;render(st)},{passive:false});
+    p.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:0,target:e.target};p.setPointerCapture(e.pointerId);p.classList.add("drag")});
+    p.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);for(const sd of SIDES){st.t[sd]=[st.t[sd][0]+dx,st.t[sd][1]+dy]}render(st)});
+    const up=e=>{if(!drag)return;p.classList.remove("drag");const id=drag.target&&drag.target.closest&&drag.target.closest("rect")&&drag.target.closest("rect").dataset.p,click=drag.moved<4;drag=null;if(id&&click&&e.type==="pointerup")goTo(short,id,false,det)};      // kéo rồi thả trên mây không phải là bấm mây
+    p.addEventListener("pointerup",up);p.addEventListener("pointercancel",up)}
+  fitAll(st);return st}
+function select(st,id){st.sel=id;for(const r of st.el.querySelectorAll("rect.on"))r.classList.remove("on");for(const r of st.el.closest("details").querySelectorAll("tr.on"))r.classList.remove("on");
+  const cur=st.el.querySelector(".vcur");if(!id){cur.textContent="Bấm một điểm trong bảng để phóng tới chỗ đó trên cả hai bản. Cuộn để phóng, kéo để dời; bấm mây trên hình để chọn.";return}
+  for(const r of st.el.querySelectorAll(`rect[data-p="${CSS.escape(id)}"]`))r.classList.add("on");const tr=st.el.closest("details").querySelector(`tr[data-p="${CSS.escape(id)}"]`);if(tr)tr.classList.add("on");
+  const q=st.v.pts[id];cur.innerHTML=`${badge(id,q.t)}<b>${h(id)}</b> · ${h(D.types[q.t]||q.t)}${tr?" · "+h(tr.children[1].querySelector(".sub").textContent):""}`}
+// open(short, det): det là khối của dòng vừa bấm; không có thì lấy khối đầu tiên của tờ
+function open(short,det){det=det||document.querySelector(`details[data-s="${CSS.escape(short)}"]`);if(!det)return null;if(!det.open)det.open=true;const st=init(det);if(!st)return null;if(!st.el.closest("details").open)st.el.closest("details").open=true;return st}
+function goTo(short,id,scroll=true,det){const st=open(short,det);if(!st)return false;const q=st.v.pts[id];if(!q)return false;select(st,id);fitViews(st,q.v);if(scroll)st.el.scrollIntoView({block:"nearest"});return true}
+function goToCheck(i){const c=D.checks[i];const st=c&&c.view&&open(c.sheet);if(!st)return false;select(st,null);fitViews(st,c.view);
+  const u=c.boxes.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
+  for(const side of SIDES){const pin=paneOf(st,side).querySelector(".pin"),[tx,ty]=st.t[side];pin.hidden=false;pin.textContent=String(i+1);pin.style.background=badgeOf("bo");pin.style.left=(tx+u[0]*st.s)+"px";pin.style.top=(ty+u[1]*st.s)+"px"}
+  st.el.querySelector(".vcur").innerHTML=`${badge(String(i+1),"bo")}<b>Cần hỏi ${i+1}</b> · ${h(c.type)}`;st.el.scrollIntoView({block:"nearest"});return true}
+document.getElementById("main").addEventListener("click",e=>{const a=e.target.closest("a.go,tr.go");if(!a)return;
+  if(a.dataset.go){e.preventDefault();goTo(a.dataset.go.split("-")[0],a.dataset.go);return}
+  if(a.dataset.open){e.preventDefault();const st=open(a.dataset.open);if(st){select(st,null);fitAll(st);st.el.scrollIntoView({block:"nearest"})}return}
+  if(a.dataset.chk!==undefined){goToCheck(+a.dataset.chk);return}
+  if(a.dataset.p&&!e.target.closest("a[href]")){const det=a.closest("details");goTo(det.dataset.s,a.dataset.p,false,det)}});
+document.getElementById("main").addEventListener("toggle",e=>{const det=e.target;if(det.open&&det.dataset.s)init(det)},true);
+addEventListener("resize",()=>{for(const st of VS.values())if(st.el.closest("details").open&&!st.sel)fitAll(st)});
+// cho cổng kiểm: trạng thái khung và phép thử "vùng nhìn chứa hộp của điểm" trên cả hai bản
+window.LPKT={goTo,goToCheck,open:short=>!!open(short),state:short=>{const st=VS.get(short);if(!st)return null;const o={s:st.s,sel:st.sel,w:st.v.w,h:st.v.h,sides:{}};for(const side of SIDES){const [pw,ph]=size(paneOf(st,side));o.sides[side]={tx:st.t[side][0],ty:st.t[side][1],pw,ph,viewport:viewport(st.s,st.t[side][0],st.t[side][1],pw,ph)}}return o},
+  contains:(short,id)=>{const st=VS.get(short),q=st&&st.v.pts[id];if(!q)return null;const r={};for(const side of SIDES){const bs=((side==="new"?(q.c||[q.b]):(q.co||[q.o]))||[]).filter(Boolean),[pw,ph]=size(paneOf(st,side)),vp=viewport(st.s,st.t[side][0],st.t[side][1],pw,ph);r[side]=bs.length>0&&bs.every(b=>vp[0]-.5<=b[0]&&vp[1]-.5<=b[1]&&b[2]<=vp[2]+.5&&b[3]<=vp[3]+.5)}return r}};
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "discipline": "ACMV",
+  "note": "Profile dùng cho scripts/pdf_to_cad.py. Thêm bộ môn mới bằng cách chép file này, đổi aliases, label_rules và dwg_layers.",
+  "aliases": {
+    "SAD": {"code": "SA", "system_type": "M-Supply Air"},
+    "RAD": {"code": "RA", "system_type": "M-Return Air"},
+    "FAD": {"code": "FA", "system_type": "M-Fresh Air"},
+    "OAD": {"code": "FA", "system_type": "M-Fresh Air"},
+    "TED": {"code": "TE", "system_type": "M-Toilet Exhaust Air"},
+    "KED": {"code": "KE", "system_type": "M-Kitchen Exhaust Air"},
+    "EAD": {"code": "EA", "system_type": "M-Exhaust Air"},
+    "CHWS": {"code": "CHWS", "system_type": "M-Chiller Supply"},
+    "CHWR": {"code": "CHWR", "system_type": "M-Chiller Return"},
+    "CDP": {"code": "CD", "system_type": "M-Cond Drain"},
+    "CD": {"code": "CD", "system_type": "M-Cond Drain"}
+  },
+  "label_rules": [
+    {"name": "duct-rect", "pattern": "\\b(SAD|RAD|FAD|OAD|TED|KED|EAD)\\s*(\\d{2,4})\\s*X\\s*(\\d{2,4})", "size": "{1}x{2}"},
+    {"name": "pipe-dn", "pattern": "\\b(CHWS|CHWR|CDP|CD)\\s*DN\\s*(\\d{2,3})", "size": "DN{1}"},
+    {"name": "duct-alias-only", "pattern": "\\b(SAD|RAD|FAD|OAD|TED|KED|EAD)\\b"},
+    {"name": "pipe-alias-only", "pattern": "\\b(CHWS|CHWR|CDP)\\b"}
+  ],
+  "dwg_layers": {
+    "M-SAD": {"code": "SA", "rgb": [0, 107, 215]},
+    "M-RAD": {"code": "RA", "rgb": [0, 139, 81]},
+    "M-OAD": {"code": "FA", "rgb": [0, 139, 184]},
+    "M-TED": {"code": "TE", "rgb": [132, 51, 185]},
+    "M-KED": {"code": "KE", "rgb": [223, 83, 0]},
+    "M-CHW-S": {"code": "CHWS", "rgb": [192, 87, 157]},
+    "M-CHWR": {"code": "CHWR", "rgb": [122, 0, 190]},
+    "M-CDP": {"code": "CD", "rgb": [19, 104, 126]}
+  }
+}

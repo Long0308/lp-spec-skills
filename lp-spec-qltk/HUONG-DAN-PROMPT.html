@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Câu lệnh mẫu: so sánh hai bộ bản vẽ bằng Claude</title>
+<style>
+:root{--ink:#0A2540;--mute:#5C6795;--acc:#0B4FD9;--paper:#F7FAFD;--line:#5B9BF5}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}h2{font-size:21px;line-height:1.3;margin:40px 0 10px}h3{font-size:17px;margin:24px 0 6px}
+p{margin:0 0 12px}.lead{color:var(--mute);margin:0 0 24px}
+ol.steps{list-style:none;padding:0;margin:0 0 16px;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;margin:0 0 10px;background:var(--paper);border-radius:8px}
+ol.steps li:before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#FFFFFF;text-align:center;line-height:28px;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:0 0 16px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+code{background:var(--paper);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.93em}
+pre{background:var(--paper);border-radius:8px;padding:14px 16px;margin:0 0 14px;font:15px/1.7 Consolas,monospace;white-space:pre-wrap}
+figure{margin:0 0 22px}figure img{display:block;width:100%;border:1px solid var(--line);border-radius:4px}figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.k{display:inline-block;width:14px;height:14px;border:2px solid;border-radius:3px;vertical-align:-2px;margin-right:6px}
+a{color:var(--acc)}.in{display:none}td:first-child{min-width:150px}
+@page{size:A4;margin:16mm 14mm}
+@media print{body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:0}h1{font-size:21pt}h2{font-size:15pt;margin-top:22pt}h3{font-size:12.5pt}h2,h3{break-after:avoid}figure,tr,ol.steps li,pre{break-inside:avoid}.web{display:none}.in{display:inline}.trang{break-before:page}}
+.kq{border-left:0;margin:0 0 10px}.kq b:first-child,.soat b:first-child{color:var(--acc)}.soat{margin:0 0 22px}pre{border:1px solid var(--line)}@media print{table{break-inside:avoid}figure{break-inside:avoid;margin-bottom:12pt}figure img{width:auto;max-width:100%;max-height:78mm;margin:0 auto}.kq{break-after:avoid}pre:has(+.kq){break-after:avoid}}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);color:var(--mute);font-weight:600;letter-spacing:.06em}.brand .mine{display:flex;align-items:center;gap:12px}.brand .mine img{width:56px;height:56px}.brand .ntc{height:38px;width:auto}
+</style></head><body><main>
+<div class="brand"><span class="mine"><img src="huong-dan/logo.png" alt="Logo LPOpenBIM" width="56" height="56"><span>LPOpenBIM</span></span></div>
+<h1>Câu lệnh mẫu: so sánh hai bộ bản vẽ bằng Claude</h1>
+<p class="lead">Chép câu lệnh trong khung, thay số bản vẽ và đường dẫn của anh chị. Kết quả ghi dưới mỗi câu là số chạy thật trên hồ sơ mẫu đi kèm chương trình.<span class="web"> Bản để in: <a href="HUONG-DAN-PROMPT.pdf">HUONG-DAN-PROMPT.pdf</a>. Cách cài: <a href="HUONG-DAN.html">HUONG-DAN.html</a>.</span></p>
+
+<h2>Bắt đầu</h2>
+<p>Đã cài chương trình và bấm biểu tượng <b>gắn skill vào IDE</b> thì mở Claude Code, gửi:</p>
+<pre>/lp-spec-qltk
+Đường dẫn thư mục bản vẽ cũ : D:\DuAn\Phat-hanh-cu
+Đường dẫn thư mục bản vẽ mới : D:\DuAn\Phat-hanh-moi</pre>
+<p>PDF, DWG và DXF để chung hoặc chia thư mục con đều được. Hồ sơ vài trăm tờ chạy nhiều phút. Chạy xong rồi hỏi tiếp trong cùng cuộc trò chuyện, không phải đưa lại đường dẫn.</p>
+<p>Muốn thử trước khi dùng hồ sơ thật:</p>
+<pre>/lp-spec-qltk
+Dùng hồ sơ mẫu trong thư mục ho-so-mau của skill: Cu là bản cũ, Moi là bản mới.</pre>
+<p>Hồ sơ mẫu có 15 tờ PDF và 2 tệp DXF mỗi bên, chạy khoảng 30 giây.</p>
+<p>Dùng Claude Desktop hoặc chương trình AI không có lệnh gõ <code>/</code>: bấm biểu tượng <b>đăng ký máy chủ MCP</b>, mở lại chương trình, rồi hỏi bằng lời thường. Chương trình thấy các công cụ có tên bắt đầu bằng <code>qltk_</code>. Câu đầu nên là:</p>
+<pre>Dùng công cụ qltk_jobs liệt kê các lần so bản vẽ đã có, rồi tóm tắt lần mới nhất.</pre>
+
+<h2>Một câu lệnh đủ bốn phần</h2>
+<table><tr><th>Phần</th><th>Trả lời câu hỏi</th><th>Ví dụ</th></tr>
+<tr><td>Phạm vi</td><td>Tờ, tầng, hệ nào?</td><td>Các tờ thoát nước tầng 5 đến 7</td></tr>
+<tr><td>So cái gì</td><td>Cỡ, tuyến, số lượng, loại căn, mét?</td><td>Cỡ ống và nhánh thêm, bỏ</td></tr>
+<tr><td>Bỏ cái gì</td><td>Thay đổi nào không cần?</td><td>Kiểu nét, khung tên, số REV</td></tr>
+<tr><td>Trả về gì</td><td>Bảng, PDF có mây, Excel?</td><td>Bảng: tờ, cỡ cũ, cỡ mới, số chỗ</td></tr></table>
+<p>Ghép lại:</p>
+<pre>Các tờ thoát nước tầng 5 đến 7: cỡ ống và nhánh nào thêm, bỏ, đổi?
+Không tính kiểu nét, khung tên, số REV.
+Trả về bảng: tờ, cỡ cũ, cỡ mới, số chỗ. Kèm đường dẫn PDF có mây của từng tờ.
+Số nào chưa chắc thì ghi "chưa chắc" và nói vì sao.</pre>
+
+<h2 class="trang">Câu lệnh theo từng việc</h2>
+<h3>1. Tổng quan hai bộ</h3>
+<pre>So sánh xong thì tóm tắt: bao nhiêu tờ đổi, tờ mới, tờ bị bỏ, chia theo bộ môn.
+Liệt kê từng tờ đổi, mỗi tờ một dòng nói đổi gì.
+Bước nào bị bỏ qua thì ghi lý do.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> 15 cặp tờ: 11 tờ đổi (cấp thoát nước 4, điện 3, điều hòa 3, chữa cháy 1), 4 tờ giữ nguyên, không có tờ mới hay tờ bị bỏ. Có 36 điểm đổi. Hai bước bị bỏ qua: bảng layout loại căn, vì không có tờ căn điển hình; kiểm soát kiến trúc, vì không có bản vẽ kiến trúc.</div>
+<p class="soat"><b>Kiểm lại:</b> Mở <code>bao-cao.html</code>, so số tờ hai bộ với số tệp trong hai thư mục.</p>
+<h3>2. Một tờ đổi những gì</h3>
+<pre>Tờ P-105 khác bản cũ ở đâu? Liệt kê từng điểm: vị trí, bản cũ ghi gì, bản mới ghi gì.
+Cho tôi đường dẫn PDF có mây và PDF thẻ từng điểm của tờ này.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> 5 điểm. Điểm 1: thêm nhánh thoát nước vệ sinh phòng P507, gồm hai đoạn DN50-WP và một đoạn DN80-WP. Số mét xem ở câu 8. Điểm 2 đến 5: ống chính ở hành lang đổi từ DN100-WP sang DN125-WP, bốn chỗ ghi cỡ.</div>
+<figure><img src="huong-dan/p-the.png" alt="Thẻ điểm 1 tờ P-105: bản cũ chưa có ống trong vệ sinh phòng P507, bản mới có thêm DN50-WP và DN80-WP"><figcaption>Bản cũ bên trái: phòng P507 chưa có ống trong vệ sinh. Bản mới bên phải: thêm nhánh, và ống hành lang đổi từ DN100 sang DN125.</figcaption></figure>
+<p class="soat"><b>Kiểm lại:</b> Mở <code>pdf_cards\</code>, mỗi điểm một trang như hình trên.</p>
+<h3>3. Chỉ lấy thay đổi thật, bỏ thay đổi trình bày</h3>
+<pre>Chỉ báo thay đổi về hướng tuyến, kích thước, số lượng và nội dung chữ.
+Không tính đổi kiểu nét, độ dày, màu, khung tên, số REV và ngày phát hành.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Tờ P-106 còn đúng 4 điểm, đều là DN100-WP đổi sang DN125-WP. Chữ REV A đổi sang REV B trong khung tên không bị tính.</div>
+<p class="soat"><b>Kiểm lại:</b> Nếu cần cả thay đổi trong khung tên thì hỏi riêng: “khung tên của những tờ nào đổi, đổi gì?”</p>
+<h3>4. Theo hệ và theo cỡ ống</h3>
+<pre>Trong hệ thoát nước, cỡ ống nào đổi? Lập bảng: tờ, tầng, cỡ cũ, cỡ mới, số chỗ.
+Ghi riêng chỗ thêm ống mới và chỗ bỏ ống.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> </div><table><tr><th>Tờ</th><th>Thay đổi</th><th>Số chỗ</th></tr><tr><td>P-105, tầng 5</td><td>DN100-WP đổi sang DN125-WP</td><td>4</td></tr><tr><td>P-105, tầng 5</td><td>Thêm DN50-WP</td><td>2</td></tr><tr><td>P-105, tầng 5</td><td>Thêm DN80-WP</td><td>1</td></tr><tr><td>P-106, tầng 6</td><td>DN100-WP đổi sang DN125-WP</td><td>4</td></tr></table>
+<p class="soat"><b>Kiểm lại:</b> “số chỗ” là số lần ghi cỡ trên bản vẽ, không phải số mét. Muốn số mét thì dùng câu 8.</p>
+<h3>5. Loại căn hộ</h3>
+<pre>So loại căn giữa hai bộ theo từng tầng. Căn nào đổi loại, căn nào thêm, căn nào bỏ?
+Lập bảng số căn mỗi loại, cũ và mới, và tô loại căn lên mặt bằng.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Tầng 5 có một căn đổi từ B1 sang C2. Tầng 7 thêm căn A707, loại B1, 52,30 m². Tổng từ 18 lên 19 căn: B1 vẫn 9, C2 từ 6 lên 7, PH vẫn 3.</div>
+<figure><img src="huong-dan/p-can.png" alt="Mặt bằng tầng 5 bản cũ và bản mới, mỗi căn có nhãn loại B1, C2 hoặc PH"><figcaption><code>pdf_can\tang-5.pdf</code>. Căn thứ ba hàng trên: bản cũ B1, bản mới C2.</figcaption></figure>
+<p class="soat"><b>Kiểm lại:</b> Tổng B1 không đổi dù có một căn đổi loại và một căn thêm, nên luôn hỏi theo từng tầng, đừng chỉ hỏi tổng.</p>
+<h3>6. Đánh dấu lên bản vẽ để gửi đi</h3>
+<pre>Khoanh mây từng chỗ đổi trên bản mới của các tờ thoát nước, có đánh số và trang kê.
+Làm thêm bản đặt cũ và mới cạnh nhau.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> 11 tờ có mây trong <code>pdf_cloud\</code>, 15 tờ đặt cạnh nhau trong <code>pdf_split\</code>. Mây là chú thích PDF, sửa hoặc xoá được trong phần mềm đọc PDF.</div>
+<figure><img src="huong-dan/p-may.png" alt="Tờ P-105 bản mới: bốn mây xanh dương ở ống hành lang và một mây xanh lá ở vệ sinh phòng P507"><figcaption>Tờ P-105 có năm mây, đúng năm điểm của câu 2.</figcaption></figure>
+<p class="soat"><b>Kiểm lại:</b> Xanh dương là sửa, xanh lá là thêm, đỏ là bỏ, tím là đổi tuyến hoặc thiết bị mà chữ không đổi. Tờ E-105 chỉ có mây tím.</p>
+<h3>7. So tệp CAD</h3>
+<pre>So thêm các tệp DWG, DXF. Mỗi bản vẽ thêm, bỏ, sửa bao nhiêu đối tượng, ở lớp nào?
+Chỗ nào CAD và PDF nói khác nhau thì ghi ra.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> P-105: thêm 6 đối tượng, sửa 5, giữ nguyên 157. P-106: sửa 5. Trong 5 đối tượng sửa của mỗi tờ, 4 là cỡ ống và 1 là số REV ở khung tên. Phần ống khớp với PDF.</div>
+<p class="soat"><b>Kiểm lại:</b> Mở <code>so-sanh-cad.html</code>. Tệp tham chiếu (xref) phải nằm trong cùng thư mục, thiếu thì phần đó không so được.</p>
+<h3>8. Khối lượng ống từ PDF</h3>
+<pre>Lập bảng mét ống theo hệ và cỡ của tờ P-105, bản cũ, bản mới, chênh lệch.
+Giải thích vì sao tăng hoặc giảm. Mở trang tô ống để tôi kiểm từng tuyến.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> </div><table><tr><th>Hệ, cỡ</th><th>Cũ, m</th><th>Mới, m</th><th>Chênh</th><th>Vì sao</th></tr><tr><td>Thoát nước DN50</td><td>9,8</td><td>11,2</td><td>+1,4</td><td>Nhánh mới phòng P507</td></tr><tr><td>Thoát nước DN80</td><td>22,7</td><td>25,6</td><td>+2,9</td><td>Nhánh mới phòng P507</td></tr><tr><td>Thoát nước DN100</td><td>25,2</td><td>0</td><td>−25,2</td><td rowspan="2">Đổi cỡ, chiều dài giữ nguyên</td></tr><tr><td>Thoát nước DN125</td><td>0</td><td>25,2</td><td>+25,2</td></tr><tr><td>Nước mưa DN200</td><td>26,6</td><td>26,6</td><td>0</td><td></td></tr></table>
+<figure><img src="huong-dan/p-kl.png" alt="Trang khối lượng tờ P-105: ống thoát nước tô xanh, ống nước mưa tô đỏ, bảng mét bên trái"><figcaption>Bấm vào ống để xem mét. Chỗ sai thì bỏ, gán lại cỡ hoặc vẽ thêm ngay trên trang.</figcaption></figure>
+<p class="soat"><b>Kiểm lại:</b> Mở <code>khoi-luong.html</code>, thẻ <b>Kiểm từng tuyến</b>. Số này đo trên mặt bằng, chưa có ống đứng.</p>
+<p><b>Phụ kiện:</b></p>
+<pre>Đếm phụ kiện ống thoát nước của tờ P-105 và P-106: co, tê, tê thu, côn theo cỡ, bản cũ, bản mới, chênh. Chỉ cho tôi cái mới thêm nằm ở đâu.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Tê thu DN80 / DN50: tờ P-105 từ 15 lên 16, tờ P-106 giữ 16; cả hồ sơ từ 30 lên 32. Không có co và côn vì ống của hồ sơ mẫu chạy thẳng.</div>
+<p class="soat"><b>Kiểm lại:</b> Mở trang khối lượng của tờ P-105, thẻ <b>Phụ kiện</b>: mỗi cái là một ô vuông trên bản vẽ. Đây là số suy từ hình vẽ, chưa có nguồn độc lập để đối chiếu.</p>
+<p><b>Đếm thiết bị, đầu phun, van gió:</b></p>
+<pre>Đếm đầu phun chữa cháy, van gió FD và VCD, quạt, FCU, tủ điện trên các mặt bằng của hai bộ. Cho tôi bảng cũ, mới, chênh, và mã thiết bị nào chỉ có ở một bộ.</pre>
+<p class="soat"><b>Kiểm lại:</b> Mở trang khối lượng, thẻ <b>Đếm thiết bị</b>: mỗi cái đếm được là một vòng tròn trên bản vẽ, bấm vào để bỏ ra hoặc chấm thêm cái còn thiếu. Thiết bị đếm theo mã ghi trên bản vẽ; van gió và miệng gió chỉ đếm cái có ghi nhãn.</p>
+
+<h3>9. Khối lượng từ CAD, đối chiếu với PDF</h3>
+<pre>Bốc mét ống theo lớp và đếm khối trong tệp CAD của tờ P-105, bản cũ và bản mới.
+So tổng với số đo từ PDF, lệch trên 2 % thì chỉ ra lớp nào.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Lớp P-PIPE-WASTE từ 57,7 lên 62,0 m, lớp P-PIPE-RAIN giữ 26,6 m. Hai tổng này bằng số đo từ PDF. Khối LAVABO 8 và WC-BET 8, không đổi.</div>
+<figure><img src="huong-dan/p-klcad.png" alt="Trang khối lượng từ CAD của tờ P-105: bảng mét theo lớp và bảng số khối"><figcaption>Mỗi tệp CAD một dòng bên trái. Xuất CSV được.</figcaption></figure>
+<p class="soat"><b>Kiểm lại:</b> Mở <code>khoi-luong-cad.html</code>. Ống gió và thang máng vẽ hai mép thì số mét tính cả hai mép.</p>
+<h3>10. Điện: đếm thiết bị, đo dây, vẽ tuyến thi công</h3>
+<pre>Bốc điện tờ E-105: số thiết bị theo loại, mét dây, bản cũ và bản mới.
+Vẽ tuyến dây thi công vuông góc theo hướng nhà và xuất DXF.
+Thiếu cao độ hoặc cách lắp thì hỏi tôi, đừng tự điền.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Đèn downlight từ 16 lên 18, thêm ở phòng P503 và P504. Công tắc 8, ổ cắm 8, không đổi. Dây trên bản vẽ từ 55,0 lên 59,1 m. Tuyến thi công từ 62,0 lên 67,0 m. Chương trình hỏi hai cao độ: lắp đèn âm trần và đi dây.</div>
+<figure><img src="huong-dan/p-dien.png" alt="Mặt bằng chiếu sáng E-105 với tuyến dây thi công màu xanh nối công tắc và đèn từng phòng"><figcaption>Nét xanh đậm là tuyến thi công. Phòng P503 và P504 có thêm một đèn.</figcaption></figure>
+<p class="soat"><b>Kiểm lại:</b> Tuyến thi công là đề xuất máy vẽ, phải duyệt trước khi dùng. Trả lời cao độ ở <code>dien\index.html</code> để có mét dây lên xuống.</p>
+<h3>11. Sổ Excel</h3>
+<pre>Xuất Excel toàn bộ thay đổi. Cho tôi biết sheet nào chứa: danh sách tờ, thay đổi chữ, loại căn theo tầng, khối lượng ống, khối lượng CAD, điện.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> <code>thay-doi.xlsx</code> có các sheet SO_BAN_VE, THAY_DOI_CHU, CAN_THEO_TANG, KHOI_LUONG, CAD_KHOI_LUONG, DIEN_KHOI_LUONG và các sheet khác.</div>
+<p class="soat"><b>Kiểm lại:</b> Sheet NGUON cho biết sổ đã lấy được những tệp dữ liệu nào, tệp nào chưa có. Muốn biết một số lấy từ tờ nào thì hỏi thẳng Claude. Sửa trên trang khối lượng thì xuất CSV từ trang đó, Excel không tự lấy phần sửa.</p>
+
+<h3>12. Bản shop điện dạng DWG</h3>
+<pre>Xuất bộ shop điện dạng DWG theo mẫu của nhà thầu. Lập bảng: mỗi bộ có những tờ nào, khổ giấy, tỉ lệ, số kích thước. Tờ nào phải đổi khổ hoặc tỉ lệ so với thiết kế, vì sao? Tờ điện nào không có bộ shop?</pre>
+<p class="soat"><b>Kết quả trên hồ sơ mẫu:</b> 2 bộ shop (bộ cũ và bộ mới của tờ E-105), mỗi bộ 17 tờ khổ A3: bìa, 01 danh mục, 02 ký hiệu, 03 bảng mạch, 04 bố trí thiết bị; hệ chiếu sáng 05 phân line, 06 ống + kéo dây, 07 đến 10 bốn phần ở 1:50; hệ cấp nguồn 11 đến 16 tương tự. Tờ tổng thể 1:100. Hai bộ có 128 kích thước; không tờ nào đổi khổ. Ba tờ CS-05, CS-06, CS-07 không có bộ shop vì chương trình không đọc được thiết bị nào trên đó.</p>
+<figure><img src="huong-dan/shop-cad.png" alt="Tờ ống + kéo dây chiếu sáng, phần 1 của bộ shop điện tờ E-105, khổ A3 tỉ lệ 1:50, in từ AutoCAD"><figcaption>Tờ "Ống + kéo dây chiếu sáng, phần 1" của bộ shop tờ E-105, in từ AutoCAD ở 1:50.</figcaption></figure>
+<pre>Điền khung tên cho mọi bản shop: dự án …, chủ đầu tư …, nhà thầu …, người vẽ …. Riêng tờ E-105 bộ mới: số hiệu SD-E-105, lần hiệu chỉnh 01, ngày 24/12/2026. Dựng lại bản shop rồi in thử tờ đó ra PDF.</pre>
+<p class="soat"><b>Kiểm lại:</b> Mở tệp <code>.dwg</code> bằng AutoCAD, vào layout, bấm đúp khung tên xem các ô đã đúng chưa. Máy không có AutoCAD thì chỉ có <code>.dxf</code> và không in thử được.</p>
+<pre>Tờ E-105 bộ mới in khổ A1, tỉ lệ 1:50. Phần vẽ có lọt khung nhìn không? Nếu không lọt thì báo thiếu bao nhiêu mm, đừng tự đổi.</pre>
+<h3>13. Bộ shop điều hoà thông gió và chữa cháy</h3>
+<pre>Dựng bộ shop điều hoà thông gió dạng DWG cho tờ M-105. Lập bảng mét ống gió và ống nước lạnh theo cỡ, bản cũ, bản mới, chênh lệch và lý do; đếm FCU, van gió, miệng gió. Bộ shop có những tờ nào, tờ điều hoà nào bị bỏ qua và vì sao?</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Một bộ shop cho tờ M-105, 11 tờ khổ A3, 59 kích thước, 19 tuyến, 138,2 m: bìa, 01 danh mục, 02 ký hiệu, 03 bảng thống kê, 04 bố trí thiết bị, 05 tuyến ống gió, 06 và 07 hai phần ở 1:50, 08 tuyến nước lạnh, 09 và 10 hai phần ở 1:50. Ba tờ DH-05, DH-06, DH-07 bị bỏ qua vì không có tuyến ống. Bộ shop chữa cháy của tờ F-105 xem câu kế.</div><table><tr><th>Hệ, cỡ</th><th>Cũ, m</th><th>Mới, m</th><th>Chênh</th><th>Vì sao</th></tr><tr><td>Ống gió 600x300</td><td>25,8</td><td>0</td><td>−25,8</td><td rowspan="2">Ống gió chính đổi cỡ, chiều dài giữ nguyên</td></tr><tr><td>Ống gió 800x300</td><td>0</td><td>25,8</td><td>+25,8</td></tr><tr><td>Ống gió 300x200</td><td>20,75</td><td>22,4</td><td>+1,65</td><td>Thêm nhánh phòng P507 dài 2,35 m; bảy nhánh cũ ngắn đi 0,1 m mỗi nhánh vì ống chính rộng hơn</td></tr><tr><td>Nước lạnh đi CHWS DN25</td><td>16,1</td><td>18,8</td><td>+2,7</td><td rowspan="2">Hai nhánh tới FCU-5-07 mới</td></tr><tr><td>Nước lạnh về CHWR DN25</td><td>15,8</td><td>18,8</td><td>+3,0</td></tr><tr><td>CHWS DN50, CHWR DN50</td><td>26,2 mỗi ống</td><td>26,2 mỗi ống</td><td>0</td><td></td></tr><tr><td>FCU, van gió VCD, miệng gió</td><td>7 mỗi loại</td><td>8 mỗi loại</td><td>+1</td><td>Phòng P507</td></tr></table>
+<figure><img src="huong-dan/shop-acmv-gio.png" alt="Tờ 06 của bộ shop điều hoà thông gió tờ M-105: ống gió hai mép, nhãn cỡ, chuỗi kích thước, van gió, miệng gió"><figcaption>Tờ 06 "Tuyến ống gió và cỡ ống, phần 1" của bộ shop tờ M-105, in từ AutoCAD ở 1:50.</figcaption></figure>
+<pre>Dựng bộ shop chữa cháy và bộ shop điều hoà thông gió dạng DWG cho các mặt bằng đã đo tuyến. Lập bảng: tờ nào dựng được, tờ nào bỏ qua và vì sao, mỗi tờ bao nhiêu mét ống, bao nhiêu đầu phun, bao nhiêu kích thước.</pre>
+<div class="kq"><b>Kết quả trên hồ sơ mẫu.</b> Dựng được hai bộ: tờ chữa cháy F-105 có 8 tờ khổ A3, 26 kích thước, 5 tuyến, 70,2 m, 16 đầu phun; tờ điều hoà M-105 có 11 tờ, 59 kích thước, 19 tuyến, 138,2 m. Bỏ qua DH-05, DH-06, DH-07 vì không có tuyến ống. Tờ F-105 bản cũ sang bản mới: nhánh DN25 từ 38,5 lên 44,0 m, ống chính DN100 giữ 26,2 m, đầu phun từ 14 lên 16, do phòng P507 thêm một nhánh và hai đầu phun.</div>
+<figure><img src="huong-dan/shop-fp-ong.png" alt="Tờ 06 của bộ shop chữa cháy tờ F-105 khổ A3 tỉ lệ 1:50 in từ AutoCAD: ống chính DN100 nét đậm chạy ngang, hai nhánh DN25 chạy dọc mỗi nhánh bốn đầu phun vòng tròn, chuỗi kích thước 3000, 5000, 3000 giữa các đầu phun, kích thước 2500 và 1000 ra mặt tường, khung tên bên phải có mặt bằng vị trí"><figcaption>Tờ 06 "Ống và cỡ ống chữa cháy, phần 1", khổ A3, in từ AutoCAD ở 1:50. Ống chính DN100 nét đậm, nhánh DN25, đầu phun vòng tròn có tâm trên ống, chuỗi kích thước giữa các đầu phun, kích thước ra mặt tường, nhãn cỡ dọc ống.</figcaption></figure>
+<pre>Dựng lại bộ shop chữa cháy riêng tờ …, rồi cho tôi biết các lớp trong tệp và tờ nào trong bộ là tờ ống.</pre>
+<p class="soat"><b>Kiểm lại:</b> Tệp nằm ở <code>shop\fp</code> và <code>shop\acmv</code>. Kích thước và nhãn do máy đặt theo luật; mở bằng AutoCAD và soát từng tờ PHẦN trước khi phát hành.</p>
+<h2 class="trang">Các việc hồ sơ mẫu không có ví dụ</h2>
+<p>Những câu này cần bản vẽ có ghi chú, bảng thiết bị hoặc tờ căn điển hình, nên không kèm số mẫu.</p>
+<h3>Ghi chú và mây của thiết kế</h3>
+<pre>Bản mới có ghi chú hoặc mây hiệu chỉnh nào của đơn vị thiết kế? Đối chiếu từng mây với thay đổi anh tìm được: mây nào không có thay đổi bên trong, thay đổi nào không có mây?</pre>
+<h3>Kiểm soát thiết kế kiến trúc</h3>
+<pre>So hai bộ kiến trúc này, mỗi tờ đặt cũ và mới hai bên, khoanh mây và ghi nội dung cũ, mới ở cả hai bên. Báo theo đúng thứ tự:
+1. Mặt bằng, mặt đứng, mặt cắt
+2. Cấu tạo sàn, tường, trần
+3. Chi tiết vệ sinh, thang bộ, thang máy
+4. Định vị cửa, ký hiệu cửa, vách kính
+5. Vị trí và chi tiết chống thấm
+Mỗi thay đổi ghi kèm số bản vẽ và mã điểm.</pre>
+<p class="soat"><b>Kết quả:</b> <code>kiem-soat-kien-truc.html</code>, sổ Excel cùng tên và <code>kiem-soat-thiet-ke.pdf</code> gộp mọi tờ. Mã điểm, ví dụ <code>A101-04</code>, giống nhau trên mây, trong Excel và trên trang. Mỗi điểm có một số tròn đỏ; màu khung cho biết loại: xanh dương là sửa, xanh lá là thêm, đỏ là bỏ.</p>
+<pre>Điểm A101-04 nằm ở đâu trên bản cũ và bản mới? Cho tôi vùng nhìn của điểm đó ở hai bản và nói ngắn gọn đổi gì.</pre>
+<p class="soat"><b>Kiểm lại:</b> Trên <code>kiem-soat-kien-truc.html</code>, bấm vào dòng của điểm trong bảng: hai khung bản cũ và bản mới cùng phóng tới chỗ đó, mây của điểm được chọn ở cả hai bên. Nút <b>Toàn tờ</b> trả về nhìn cả tờ.</p>
+<h3>Gửi kết quả cho người khác xem</h3>
+<pre>Thư mục kết quả của lần so này nặng bao nhiêu, gồm những gì? Tạo gói xem chỉ có trang HTML để tôi gửi qua Zalo, và cho biết tệp nào không kèm.</pre>
+<pre>Tạo gói xem có kèm PDF bản nhẹ. Báo dung lượng gói so với thư mục gốc.</pre>
+<p class="soat"><b>Kiểm lại:</b> Gói nằm ở <code>So-sanh-ban-ve\_goi-xem\</code>, kèm một tệp <code>.zip</code>. Giải nén ra một thư mục khác rồi mở tệp <code>.html</code> để chắc trang mở được khi không còn thư mục gốc. Liên kết tới tệp không kèm dẫn sang trang <code>khong-kem.html</code>.</p>
+<h3>Số lượng cửa</h3>
+<pre>Đếm số bộ cửa theo tầng và theo ký hiệu, cũ, mới, chênh. Ký hiệu nào mới, ký hiệu nào bỏ hẳn? Tách cửa chống cháy theo cấp EI.</pre>
+<p class="soat"><b>Kiểm lại:</b> Đây là số bộ đếm theo ký hiệu trên mặt bằng định vị cửa. Chương trình chưa tính mét vuông cửa.</p>
+<h3>Điều cần hỏi thiết kế</h3>
+<pre>Bộ mới còn chỗ nào mâu thuẫn hoặc bỏ dở: tham chiếu tới tờ không còn, trùng mã phòng, bảng diện tích lệch mặt bằng, chữ ghi dấu hỏi? Kèm số bản vẽ.</pre>
+<h3>Thiết bị theo mã</h3>
+<pre>Quạt, FCU, tủ điện nào thêm, bỏ hoặc đổi thông số? Lập bảng: mã, tờ, thông số cũ, thông số mới. Tách riêng mã nằm trên tờ mới phát hành.</pre>
+<h3>Loại căn gốc và loại chi tiết</h3>
+<pre>Bộ cũ có các loại căn điển hình trên tờ số …. Mỗi loại cũ tương ứng loại nào ở bộ mới, ở tầng nào, bao nhiêu căn? Loại nào chưa chắc thì ghi chưa chắc.</pre>
+<h3>Bộ mới thiếu hoặc thừa tờ nào</h3>
+<pre>Tờ nào bộ cũ có mà bộ mới không còn, tờ nào mới phát hành? Tờ nào trùng số, đổi số, không đọc được số bản vẽ hoặc in hỏng? Ghi rõ tên tệp.</pre>
+
+<h2>Sửa câu hỏi cho rõ</h2>
+<table><tr><th>Thay vì</th><th>Gõ</th></tr>
+<tr><td>So sánh giúp tôi hai bản vẽ</td><td>So hai thư mục này, tóm tắt theo bộ môn, liệt kê tờ đổi</td></tr>
+<tr><td>Ống có đổi không?</td><td>Hệ thoát nước tầng 5 đổi cỡ ống nào, thêm nhánh ở phòng nào?</td></tr>
+<tr><td>Khối lượng tăng bao nhiêu?</td><td>Mét ống thoát nước theo từng cỡ của tờ P-105, cũ, mới, chênh, và lý do</td></tr>
+<tr><td>Có bao nhiêu loại căn?</td><td>Số căn mỗi loại theo từng tầng, cũ và mới. Căn nào đổi loại?</td></tr>
+<tr><td>Vẽ lại dây điện</td><td>Vẽ tuyến dây thi công tờ E-105 vuông góc theo hướng nhà, xuất DXF, chỗ thiếu cao độ thì hỏi</td></tr></table>
+
+<h2>Khi câu trả lời có vẻ sai</h2>
+<table><tr><th>Thấy</th><th>Gõ tiếp</th></tr>
+<tr><td>Một con số lạ</td><td>Số này lấy từ tệp nào, tờ nào? Mở thẻ của điểm đó cho tôi xem</td></tr>
+<tr><td>Thiếu một chỗ đổi</td><td>Tờ P-105, gần trục 4, phòng P507 có thay đổi mà chưa thấy. Kiểm lại hai bản PDF ở vùng đó</td></tr>
+<tr><td>Báo quá nhiều điểm</td><td>Tách riêng điểm chỉ đổi nét vẽ hoặc dời chữ, còn lại xếp theo hệ</td></tr>
+<tr><td>Hai tờ ghép nhầm</td><td>Tờ A-01 cũ ứng với tờ A-02 mới. Ép ghép cặp A-01=A-02 rồi chạy lại</td></tr>
+<tr><td>Bước bị bỏ qua</td><td>Bước nào bị bỏ qua, thiếu dữ liệu gì, tôi cần đưa thêm tệp nào?</td></tr></table>
+<p>Chương trình đọc chữ và nét trên bản vẽ. Claude chọn bước chạy và đọc kết quả để trả lời. Trước khi gửi số liệu cho bên khác, mở PDF có mây hoặc trang khối lượng để đối chiếu với bản vẽ.</p>
+<p>Nội dung Claude đọc để trả lời đi qua dịch vụ AI. Hồ sơ không được phép đưa ra ngoài thì dùng biểu tượng <b>So sánh bản vẽ cũ mới</b>, cách đó không cần AI.</p>
+</main></body></html>

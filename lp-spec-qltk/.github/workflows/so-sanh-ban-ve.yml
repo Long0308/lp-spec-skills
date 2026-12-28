@@ -1,0 +1,68 @@
+# So sánh hình hai bộ PDF trên CI bằng nowsprinting/diff-pdf-action (bọc vslavik/diff-pdf).
+# Dùng khi bộ bản vẽ được đưa vào kho git: mỗi lần đẩy bộ mới, CI so từng tờ trùng tên với bộ gốc
+# và đính kèm PDF chồng lệch. Phân tích sâu (chữ, hệ thống, sơ đồ nguyên lý) vẫn chạy bằng lõi lpspec.
+name: so-sanh-ban-ve
+
+on:
+  workflow_dispatch:
+    inputs:
+      cu:
+        description: Thư mục bộ cũ trong kho
+        required: true
+        default: ban-ve/cu
+      moi:
+        description: Thư mục bộ mới trong kho
+        required: true
+        default: ban-ve/moi
+
+jobs:
+  liet-ke:
+    runs-on: ubuntu-latest
+    outputs:
+      cap: ${{ steps.cap.outputs.cap }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cap
+        # Chỉ lấy tờ có CÙNG tên file ở hai bộ; ghép theo số hiệu và đổi số do lõi lpspec đảm nhận.
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, pathlib
+          cu = pathlib.Path(os.environ["CU"]); moi = pathlib.Path(os.environ["MOI"])
+          ten = sorted({p.name for p in cu.rglob("*.pdf")} & {p.name for p in moi.rglob("*.pdf")})
+          print("cap=" + json.dumps(ten[:256]))
+          PY
+        env:
+          CU: ${{ inputs.cu }}
+          MOI: ${{ inputs.moi }}
+
+  so-hinh:
+    needs: liet-ke
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ten: ${{ fromJson(needs.liet-ke.outputs.cap) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tìm đường dẫn hai tờ
+        id: duong
+        run: |
+          echo "cu=$(find "$CU" -name "$TEN" | head -1)" >> "$GITHUB_OUTPUT"
+          echo "moi=$(find "$MOI" -name "$TEN" | head -1)" >> "$GITHUB_OUTPUT"
+        env:
+          CU: ${{ inputs.cu }}
+          MOI: ${{ inputs.moi }}
+          TEN: ${{ matrix.ten }}
+      - uses: nowsprinting/diff-pdf-action@v1
+        id: diff
+        continue-on-error: true          # tờ có thay đổi không làm hỏng cả lượt chạy
+        with:
+          file1: ${{ steps.duong.outputs.cu }}
+          file2: ${{ steps.duong.outputs.moi }}
+          output-diff: diff-${{ matrix.ten }}
+          options: --mark-differences --dpi=150
+      - uses: actions/upload-artifact@v4
+        if: steps.diff.outcome == 'failure'
+        with:
+          name: diff-${{ matrix.ten }}
+          path: diff-${{ matrix.ten }}

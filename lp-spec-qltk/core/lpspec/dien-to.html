@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bốc điện trên bản vẽ</title>
+<style>
+:root{--paper:#F7FAFD;--ink:#0A2540;--mute:#5C6795;--accent:#0B4FD9;--line:#D9E3F0;--bad:#D00000}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#FFFFFF;color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+body{display:grid;grid-template-columns:410px 1fr;overflow:hidden}
+aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--paper)}
+header{padding:12px 16px 10px;border-bottom:1px solid var(--line);background:#fff}
+h1{font-size:17px;margin:0 0 2px}h2{font-size:14px;margin:16px 0 4px}
+.sub{color:var(--mute);font-size:12.5px}p.sub{margin:4px 0 8px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,select,input[type=text]{font:inherit;color:var(--ink);background:#fff;border:1px solid #C5D3E8;border-radius:6px;padding:5px 10px;min-height:32px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+a{color:var(--accent)}
+#pane{flex:1;overflow:auto;padding:10px 14px 20px}
+.item{display:grid;grid-template-columns:20px 44px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid transparent;border-top-color:#E8EEF6;border-radius:0;background:none;padding:6px 4px;min-height:52px}
+.item:hover{background:#EAF1FD}.item.on{background:#EAF1FD;border-color:var(--accent);border-radius:6px}
+.item svg{width:44px;height:36px}.item b{font-variant-numeric:tabular-nums}
+.need{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:right;font-weight:600;color:var(--mute);font-size:12px;padding:6px 4px}
+td{padding:5px 4px;text-align:right;border-top:1px solid #E8EEF6;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+tr.pick{cursor:pointer}tr.pick:hover td,tr.on td{background:#EAF1FD}
+#sel{border-top:1px solid var(--line);background:#fff;padding:10px 16px 12px;min-height:112px}
+#sel b{display:block}
+.cond{display:grid;grid-template-columns:1fr auto 32px;gap:8px;align-items:center;margin:6px 0}.cond button:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis}.cond svg{vertical-align:-3px}.cond .v{font-weight:600;font-variant-numeric:tabular-nums}.cond button:last-child{padding:0}
+main{position:relative;min-width:0;background:#fff;overflow:hidden}
+#svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+#svg.drag{cursor:grabbing}#svg.measure{cursor:crosshair}#svg.measure #marks{pointer-events:none}
+.dev{fill-opacity:.14;stroke-width:1.3;cursor:pointer}.dev:hover{fill-opacity:.4}.dev.wait{stroke-dasharray:3 2;stroke-width:1.8}.dev.on{fill-opacity:.5;stroke-width:2.6}.dev.off{fill:#5C6795!important;stroke:#5C6795!important;stroke-dasharray:2 3;fill-opacity:.08}
+.ln{fill:none;cursor:pointer;stroke-linejoin:round}
+.wire{stroke-width:5;stroke-opacity:.45}.shop{stroke-width:2;stroke-opacity:.95}.new{stroke-width:2;stroke-dasharray:6 4}.home{stroke-width:1.6;stroke-dasharray:10 3 2 3}
+.ln:hover{stroke-opacity:1}.ln.on{stroke-opacity:1;stroke-width:6}.dim{opacity:.13}.ln.off{stroke:#5C6795!important;stroke-opacity:.3}
+#tools{position:absolute;right:14px;top:12px;max-width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;box-shadow:0 2px 8px rgba(10,37,64,.10)}
+label.t{display:inline-flex;gap:6px;margin-right:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.key{width:22px;height:0;border-top:3px solid;display:inline-block}
+#tip{position:absolute;pointer-events:none;background:#0A2540;color:#fff;border-radius:6px;padding:5px 9px;font-size:12.5px;display:none;max-width:340px;z-index:2}
+#help{position:absolute;left:14px;bottom:12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mute);font-size:12.5px}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:52vh 1fr}main{order:-1}aside{border-right:0;border-top:1px solid var(--line)}#help{display:none}}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1 id="no"></h1><div class="sub" id="name"></div>
+    <div class="row" style="margin-top:8px"><span id="sides" class="row"></span><span class="sub" id="scale"></span></div>
+    <div class="row" role="tablist" id="tabs" style="margin-top:8px"></div>
+  </header>
+  <div id="pane"></div>
+  <section id="sel" aria-live="polite"></section>
+</aside>
+<main>
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"><image id="img"/><g id="marks"></g></svg>
+  <div id="tools" class="row"></div>
+  <div id="tip"></div>
+  <div id="help">Bấm thiết bị hoặc dây: xem mạch, nguồn cấp · Lăn chuột: phóng · Kéo: di chuyển · Esc: bỏ chọn</div>
+</main>
+<script>
+"use strict";
+/*DO-TAY*/
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", VI = {new: "mới", old: "cũ"};
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
+const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+const m1 = v => v.toLocaleString("vi-VN", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const sides = ["old", "new"].filter(s => D.sides[s]), waiting = it => it.by === "chờ chọn" || it.by === "chưa có tên";
+const color = g => D.kindColor[D.items[g].kind] || D.grey, title = it => it.name || "Chưa có tên";
+let side = D.sides.new ? "new" : sides[0], tab = "Thiết bị", view = null, sel = null, filter = "all", nodes = [], hand = null;
+const show = {dev: true, wire: true, shop: true, new: true, home: true}, hiddenG = new Set(), KEY = "lpspec-dien:" + Object.values(D.sides).map(s => s.uid).join(":") + ":" + D.key;
+const S = () => D.sides[side];
+/* Phần đã bỏ nhớ theo chỗ của thiết bị và chỗ sợi dây đầu tiên của mạch, không theo thứ tự: đặt tên hay bỏ ký hiệu ở trang thiết lập không làm lệch chỗ. */
+const dk = (s, i) => D.sides[s].devices[i].box.join(), ck = (s, c) => c.wires.length ? "w" + D.sides[s].wires[Math.min(...c.wires)].pts[0].join() : c.devices.length ? "d" + dk(s, c.devices[0]) : c.id;
+const SKIP = D.head.skip, noDev = (s, i) => !!off[s].d[dk(s, i)] || SKIP.off.includes(D.sides[s].devices[i].g);
+let off = {old: {d: {}, c: {}}, new: {d: {}, c: {}}};
+try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.off) off = j.off; } catch (e) { /* chưa sửa gì */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({off})); } catch (e) { /* trình duyệt chặn lưu */ } };
+const circuitOf = (k, i) => S().circuits.find(c => c[k].includes(i));
+
+function thumb(t, c) { const s = sv("svg", {viewBox: `-1.5 -1.5 ${t.w + 3} ${t.h + 3}`}); s.append(sv("path", {d: t.d, fill: "none", stroke: c, "stroke-width": Math.max(t.w, t.h) / 26})); return s; }
+
+/* ---------- lớp hình trên bản vẽ */
+function marks() {
+  const s = S(), out = []; nodes = [];
+  const line = (cls, q, col, ref) => { const e = sv("path", {d: "M" + q.pts.map(p => p.join(" ")).join("L"), class: "ln " + cls, stroke: col}); out.push(e); nodes.push({e, cls, ref, q}); };
+  s.wires.forEach((w, i) => line("wire", w, D.route.wire[1], {t: "c", id: circuitOf("wires", i).id, w: i}));
+  s.shop.forEach(q => line(q.new ? "new" : "shop", q, D.route[q.new ? "new" : "shop"][1], {t: "c", id: q.circuit}));
+  s.homes.forEach(q => line("home", q, D.route.home[1], {t: "c", id: q.circuit}));
+  s.devices.forEach((d, i) => { const [a, b, c, f] = d.box, e = sv("rect", {x: a - 1.5, y: b - 1.5, width: c - a + 3, height: f - b + 3, rx: 1.5, class: "dev" + (waiting(D.items[d.g]) ? " wait" : ""), stroke: waiting(D.items[d.g]) ? "#D00000" : color(d.g), fill: color(d.g)}); out.push(e); nodes.push({e, cls: "dev", ref: {t: "d", i}, g: d.g}); });
+  nodes.forEach((n, i) => { n.e.dataset.i = i; }); $("marks").replaceChildren(...out); paint();
+}
+function chosen() {
+  if (!sel) return null; const s = S(); if (sel.t === "g") return {g: sel.g};
+  const c = sel.t === "d" ? circuitOf("devices", sel.i) : s.circuits.find(x => x.id === sel.id); return {c, d: sel.t === "d" ? sel.i : -1};
+}
+function paint() {
+  const k = chosen();
+  for (const n of nodes) {
+    const dev = n.cls === "dev", mine = !k ? false : k.g ? n.g === k.g : dev ? k.c.devices.includes(n.ref.i) : n.ref.id === k.c.id;
+    n.e.style.display = show[n.cls] && !(dev && hiddenG.has(n.g)) ? "" : "none"; n.e.classList.toggle("dim", !!k && !mine);
+    n.e.classList.toggle("on", mine && (dev ? !!k.g || n.ref.i === k.d : n.cls !== "wire"));
+    n.e.classList.toggle("off", dev ? noDev(side, n.ref.i) : !!off[side].c[ck(side, S().circuits.find(c => c.id === n.ref.id))]);
+  }
+  detail(k);
+}
+function detail(k) {
+  const box = $("sel"), s = S();
+  if (!k) { box.replaceChildren(el("span", {className: "sub"}, "Bấm một thiết bị, một sợi dây, hoặc một dòng trong bảng để xem chi tiết.")); return; }
+  if (k.g) { const it = D.items[k.g]; box.replaceChildren(el("b", {}, title(it)), el("div", {className: "sub"}, about(it)), ...ask(it)); return; }
+  const c = k.c, it = k.d >= 0 ? D.items[s.devices[k.d].g] : null, up = Object.entries(c.vertical_unknown), out = [];
+  if (it) { out.push(el("b", {}, title(it)), el("div", {className: "sub"}, about(it) + (s.devices[k.d].tags.length ? " · nhãn cạnh ký hiệu: " + s.devices[k.d].tags.join(", ") : ""))); out.push(...ask(it)); }
+  out.push(el("div", {style: "margin-top:6px"}, `Mạch ${c.id} · ${c.topology} · ${c.devices.length} thiết bị · ` + (c.panels.length ? "cấp từ " + c.panels.join(", ") : c.tray ? "vào máng cáp" : "chưa thấy nguồn cấp")),
+    el("div", {className: "sub"}, `Dây trên bản vẽ ${m1(c.m)} m${c.codes.length ? " (" + c.codes.join(", ") + ")" : ""} · tuyến thi công ${m1(c.shop_m)} m · ${extra(c)}` + (up.length ? "lên xuống chưa tính vì thiếu cao độ: " + up.map(([n, v]) => `${n} ${v} đầu`).join(", ") : `lên xuống ${m1(c.vertical_m)} m`)));
+  const row = el("div", {className: "row", style: "margin-top:8px"});
+  if (it) row.append(el("button", {id: "offDev", onclick: () => { const x = dk(side, k.d); off[side].d[x] ? delete off[side].d[x] : off[side].d[x] = 1; save(); paint(); render(); }}, off[side].d[dk(side, k.d)] ? "Tính lại thiết bị" : "Bỏ thiết bị khỏi tổng"));
+  row.append(el("button", {id: "offCir", onclick: () => { const x = ck(side, c); off[side].c[x] ? delete off[side].c[x] : off[side].c[x] = 1; save(); paint(); render(); }}, off[side].c[ck(side, c)] ? "Tính lại mạch này" : "Bỏ dây và tuyến của mạch"));
+  out.push(row); box.replaceChildren(...out);
+}
+const extra = c => { const s = S(), h = s.homes.filter(q => q.circuit === c.id).reduce((a, q) => a + q.m, 0), p = s.shop.filter(q => q.new && q.circuit === c.id).reduce((a, q) => a + q.m, 0); return (h ? `về tủ ${m1(h)} m · ` : "") + (p ? `đề xuất nối thêm ${m1(p)} m · ` : ""); };
+const about = it => [it.kind, it.mount || "kiểu lắp không ghi trên bản vẽ", it.height_mm != null ? `cao ${it.height_mm} mm` : "", it.no ? `dòng ${it.no} bảng ký hiệu` : "", waiting(it) ? "" : "tên theo " + it.by].filter(Boolean).join(" · ");
+const ask = it => waiting(it) ? [el("div", {className: "need"}, it.by === "chờ chọn" ? "Hình khớp nhiều dòng của bảng ký hiệu. " : "Hình không có trong bảng ký hiệu. ", el("a", {href: "index.html#hoi=" + it.id}, "Chọn tên cho mọi tờ"))] : [];
+
+/* ---------- các ngăn bên trái */
+function count() { const n = {}; S().devices.forEach((d, i) => { if (!off[side].d[dk(side, i)]) n[d.g] = (n[d.g] || 0) + 1; }); return n; }
+function paneDevices() {
+  const n = count(), all = [...new Set(S().devices.map(d => d.g))], need = all.filter(g => waiting(D.items[g]));
+  const tabs = el("div", {className: "row"}, ...[["all", `Tất cả (${all.length})`], ["need", `Cần trả lời (${need.length})`]].map(([k, t]) => el("button", {ariaPressed: String(filter === k), onclick: () => { filter = k; render(); }}, t)));
+  const list = (filter === "need" ? need : all).sort((a, b) => (D.items[a].kind || "~").localeCompare(D.items[b].kind || "~", "vi") || (n[b] || 0) - (n[a] || 0));
+  return [tabs, ...list.map(g => {
+    const it = D.items[g], c = el("input", {type: "checkbox", checked: !hiddenG.has(g), ariaLabel: "Hiện " + title(it), onclick: e => e.stopPropagation(), onchange: e => { e.target.checked ? hiddenG.delete(g) : hiddenG.add(g); paint(); }});
+    const pick = () => { sel = sel && sel.g === g ? null : {t: "g", g}; render(); paint(); if (sel) zoomTo(S().devices.filter(d => d.g === g).map(d => d.box)); };
+    return el("div", {className: "item" + (sel && sel.g === g ? " on" : ""), role: "button", tabIndex: 0, onclick: pick, onkeydown: e => { if (e.key === "Enter" && e.target === e.currentTarget) pick(); }}, c, thumb(it.thumb, color(g)),
+      el("span", {}, title(it), el("div", {className: waiting(it) ? "need" : "sub"}, waiting(it) ? (it.by === "chờ chọn" ? "cần chọn đúng dòng ký hiệu" : "chưa có trong bảng ký hiệu") : [it.kind, it.mount].filter(Boolean).join(" · "))), el("b", {}, String(n[g] || 0)));
+  })];
+}
+function paneCircuits() {
+  const laid = new Set([...S().shop, ...S().homes].map(q => q.circuit)), rows = S().circuits.filter(c => c.wires.length || c.panels.length || laid.has(c.id)).sort((a, b) => b.m - a.m);
+  const t = el("table", {}, el("thead", {}, el("tr", {}, ...["Mạch, nguồn cấp", "Thiết bị", "Bản vẽ, m", "Thi công, m"].map(x => el("th", {}, x)))));
+  t.append(el("tbody", {}, ...rows.map(c => el("tr", {className: "pick" + (sel && sel.id === c.id ? " on" : ""), tabIndex: 0, onclick: () => { sel = {t: "c", id: c.id}; render(); paint(); zoomTo([...c.devices.map(i => S().devices[i].box), ...c.wires.map(i => bounds(S().wires[i].pts))]); }, onkeydown: e => { if (e.key === "Enter") e.currentTarget.click(); }},
+    el("td", {}, `${c.id} · ${c.topology}`, el("div", {className: c.panels.length || c.tray ? "sub" : "need"}, c.panels.join(", ") || (c.tray ? "vào máng cáp" : "chưa thấy nguồn cấp"), c.open_ends ? ` · ${c.open_ends} đầu hở` : "")), el("td", {}, String(c.devices.length)), el("td", {}, m1(c.m)), el("td", {}, m1(c.shop_m))))));
+  return [el("p", {className: "sub"}, "Nối tiếp: dây đi từ thiết bị này sang thiết bị kế. Mạch vòng: hai đầu cùng về một chỗ. Phân nhánh: có điểm rẽ."), t];
+}
+function sums(s) {
+  const d = D.sides[s], n = {}, wire = {}, keep = c => !off[s].c[ck(s, c)], has = k => !SKIP.off_route.includes(k); let shop = 0, prop = 0, home = 0, up = 0, unknown = 0;
+  const climb = (i, t) => { if (noDev(s, i) || !has("vertical_m")) return; const m = d.climb[d.devices[i].g]; if (m == null) unknown += t; else up += t * m; };
+  d.devices.forEach((x, i) => { if (!noDev(s, i)) n[x.g] = (n[x.g] || 0) + 1; });
+  for (const c of d.circuits) if (keep(c)) { for (const [i, t] of c.ends_at) climb(i, t); for (const i of c.wires) { const k = d.wires[i].code || (c.codes.length === 1 ? c.codes[0] : "") || "không ghi mã"; if (!SKIP.off_wire.includes(k)) wire[k] = (wire[k] || 0) + d.wires[i].m; } }
+  const bad = new Set(d.circuits.filter(c => !keep(c)).map(c => c.id));
+  d.shop.forEach(q => { if (!bad.has(q.circuit)) { if (q.new) prop += has("proposed_m") ? q.m : 0; else shop += has("shop_m") ? q.m : 0; } }); if (has("home_m")) d.homes.forEach(q => { if (!bad.has(q.circuit)) { home += q.m; climb(q.panel, 1); } });
+  return {n, wire, shop, prop, home, up, unknown};
+}
+function totalRows() {
+  const T = Object.fromEntries(sides.map(s => [s, sums(s)])), out = [], gs = [...new Set(sides.flatMap(s => Object.keys(T[s].n)))], names = new Map();
+  for (const g of gs) { const it = D.items[g], k = waiting(it) ? "Chờ anh gọi tên" : title(it); if (!names.has(k)) names.set(k, []); names.get(k).push(g); }
+  for (const [k, v] of names) out.push(["Thiết bị", k, "cái", ...sides.map(s => v.reduce((a, g) => a + (T[s].n[g] || 0), 0))]);
+  for (const c of [...new Set(sides.flatMap(s => Object.keys(T[s].wire)))].sort()) out.push(["Dây trên bản vẽ", "Mã " + c, "m", ...sides.map(s => T[s].wire[c] || 0)]);
+  for (const [k, t] of [["shop", "Tuyến thi công theo dây đã vẽ"], ["prop", "Đề xuất nối thêm"], ["home", "Về tủ trên mặt bằng"], ["up", "Lên xuống"]]) out.push(["Tuyến thi công", t, "m", ...sides.map(s => T[s][k])]);
+  return {rows: out, T};
+}
+function paneTotals() {
+  const {rows, T} = totalRows(), out = [];
+  for (const part of ["Thiết bị", "Dây trên bản vẽ", "Tuyến thi công"]) {
+    const t = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, part), ...sides.map(s => el("th", {}, "Bộ " + VI[s])))), el("tbody", {}, ...rows.filter(r => r[0] === part).map(r => el("tr", {}, el("td", {}, r[1]), ...r.slice(3).map(v => el("td", {}, r[2] === "m" ? m1(v) + " m" : String(v)))))));
+    out.push(t);
+  }
+  const u = sides.filter(s => T[s].unknown).map(s => `bộ ${VI[s]} còn ${T[s].unknown} đầu dây`);
+  if (u.length) out.push(el("p", {className: "need"}, `Đoạn lên xuống chưa đủ: ${u.join(", ")} chưa biết cao độ. `, el("a", {href: "index.html#buoc=3"}, "Nhập cao độ")));
+  const cut = Object.values(SKIP).reduce((a, v) => a + v.length, 0);
+  if (cut) out.push(el("p", {id: "skip", className: "sub"}, `Đã trừ ${cut} mục bỏ tích ở `, el("a", {href: "index.html#buoc=2"}, "Hạng mục bốc"), "."));
+  out.push(el("p", {className: "sub"}, "Số của MỘT tờ, chưa nhân số tầng. Tổng cả hồ sơ ở trang thiết lập."), el("div", {className: "row"}, el("button", {id: "csv", onclick: csv}, "Xuất CSV"), el("a", {href: D.key + ".pdf"}, "PDF có lớp"), ...sides.flatMap(s => {
+    const c = D.sides[s].cad;                                          // bản shop CAD của tờ: khổ, tỉ lệ, layout đã chốt
+    if (!c) return [];
+    const tip = `Bản shop theo mẫu CAD: khổ ${c.paper}, tỉ lệ 1:${c.scale}, layout ${c.layout}` + (c.notes.length ? ". " + c.notes.join("; ") : "");
+    return [...(D.head.dwg ? [el("a", {href: `${D.key}-${s}.dwg`, title: tip}, `DWG bộ ${VI[s]} · ${c.paper} · 1:${c.scale}`)] : []), el("a", {href: `${D.key}-${s}.dxf`, title: tip}, "DXF bộ " + VI[s])];
+  })));
+  return out;
+}
+function csv() {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`, rows = [["Phần", "Mục", "Đơn vị", ...sides.map(s => "Bộ " + VI[s])], ...totalRows().rows.map(r => [...r.slice(0, 3), ...r.slice(3).map(v => String(Math.round(v * 100) / 100).replace(".", ","))])];
+  el("a", {href: URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], {type: "text/csv"})), download: D.key + "-dien.csv"}).click();
+}
+function render() {
+  $("tabs").replaceChildren(...["Thiết bị", "Mạch", "Đo tay", "Tổng"].map(t => el("button", {role: "tab", ariaSelected: String(t === tab), onclick: () => { tab = t; render(); }}, t)));
+  const p = $("pane"), top = p.scrollTop, same = p.dataset.tab === tab; p.dataset.tab = tab;
+  if (tab === "Đo tay") { p.replaceChildren(handHost); hand.draw(); } else p.replaceChildren(...(tab === "Thiết bị" ? paneDevices() : tab === "Mạch" ? paneCircuits() : paneTotals()));
+  p.scrollTop = same ? top : 0;
+}
+
+/* ---------- khung nhìn */
+const svg = $("svg"), handHost = el("div", {}), setView = () => { svg.setAttribute("viewBox", view.join(" ")); if (hand && hand.busy()) hand.draw(); };
+const fit = () => { view = [0, 0, S().w, S().h]; setView(); }, at = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+const bounds = p => [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))];
+function zoom(f, x, y) { const w = view[2] * f, h = view[3] * f; if (w < 20 || w > 20000) return; view = [x - (x - view[0]) * f, y - (y - view[1]) * f, w, h]; setView(); }
+function zoomTo(b) { if (!b.length) return; const x0 = Math.min(...b.map(q => q[0])), y0 = Math.min(...b.map(q => q[1])), x1 = Math.max(...b.map(q => q[2])), y1 = Math.max(...b.map(q => q[3])), pad = Math.max(60, .08 * (x1 - x0)); view = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad]; setView(); }
+svg.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, ...at(e.clientX, e.clientY)); }, {passive: false});
+let press = null; const hit = t => t && t.dataset && t.dataset.i !== undefined ? nodes[+t.dataset.i] : null;
+hand = HandMeasure({svg, at, host: handHost, key: () => `${S().uid.split(":").slice(0, 2).join(":")}:${D.key}:${side}`, name: () => `${D.key} bộ ${VI[side]}`, scale: () => S().k, view: () => view ? view[2] : 2384, release: () => { press = null; svg.classList.remove("drag"); }});
+svg.addEventListener("pointerdown", e => { if (!e.button) press = {x: e.clientX, y: e.clientY, p: at(e.clientX, e.clientY), n: hit(e.target), moved: false, id: e.pointerId}; });
+svg.addEventListener("pointermove", e => {
+  if (press && (press.moved || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4)) { if (!press.moved) { press.moved = true; svg.setPointerCapture(press.id); svg.classList.add("drag"); } $("tip").style.display = "none"; const [x, y] = at(e.clientX, e.clientY); view[0] += press.p[0] - x; view[1] += press.p[1] - y; setView(); return; }
+  const n = hit(e.target), t = $("tip"); if (!n || hand.busy()) { t.style.display = "none"; return; }
+  const o = svg.getBoundingClientRect(); t.textContent = n.cls === "dev" ? title(D.items[n.g]) : `${D.route[n.cls][0]} · ${n.ref.id} · ${n.q.m.toFixed(2).replace(".", ",")} m${n.q.code ? " · mã " + n.q.code : ""}${n.q.to ? " · " + n.q.to : ""}`;
+  t.style.display = "block"; t.style.left = Math.min(e.clientX - o.left + 14, o.width - 280) + "px"; t.style.top = e.clientY - o.top + 14 + "px";
+});
+svg.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+svg.addEventListener("pointerup", () => { if (!press) return; const p = press; press = null; svg.classList.remove("drag"); if (!p.moved && !hand.busy()) { sel = p.n ? {...p.n.ref} : null; render(); paint(); } });
+svg.addEventListener("pointercancel", () => { press = null; svg.classList.remove("drag"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !/INPUT|SELECT/.test(e.target.tagName)) { sel = null; render(); paint(); } });
+
+function open(s) {
+  side = s; sel = null; const d = S();
+  $("no").textContent = D.head.no[s] || D.key; $("name").textContent = D.head.title[s] || ""; $("img").setAttribute("width", d.w); $("img").setAttribute("height", d.h); $("img").setAttribute("href", d.img);
+  $("scale").replaceChildren(`1/${d.scale} `, d.scale_source === "kich_thuoc" ? "đo từ kích thước" : el("span", {className: "need"}, "theo khung tên, chưa kiểm"), d.run_mm ? ` · dây đi cao ${d.run_mm} mm` : " · chưa có cao độ đi dây");
+  $("sides").replaceChildren(...sides.map(x => el("button", {ariaPressed: String(x === s), onclick: () => open(x)}, "Bộ " + VI[x])), el("a", {href: "index.html"}, "Thiết lập"));
+  if (!view) fit(); marks(); hand.load(); render();
+}
+$("tools").append(el("button", {ariaLabel: "Phóng to", onclick: () => zoom(1 / 1.4, view[0] + view[2] / 2, view[1] + view[3] / 2)}, "+"), el("button", {ariaLabel: "Thu nhỏ", onclick: () => zoom(1.4, view[0] + view[2] / 2, view[1] + view[3] / 2)}, "−"), el("button", {onclick: fit}, "Vừa màn hình"),
+  ...[["dev", "Thiết bị", "#0B4FD9"], ...Object.entries({wire: 0, shop: 0, new: 0, home: 0}).map(([k]) => [k, ...D.route[k]])].map(([k, t, c]) => el("label", {className: "t"}, el("input", {type: "checkbox", id: "show-" + k, checked: true, onchange: e => { show[k] = e.target.checked; paint(); }}), el("span", {className: "key", style: "border-color:" + c}), t)),
+  el("label", {className: "t sub"}, "Nền ", el("input", {type: "range", min: 0, max: 1, step: .05, value: .55, oninput: e => $("img").setAttribute("opacity", e.target.value)})));
+$("img").setAttribute("opacity", .55);
+open(side);
+const want = /g=(K\w+)/.exec(location.hash); if (want && D.items[want[1]]) { sel = {t: "g", g: want[1]}; render(); paint(); zoomTo(S().devices.filter(d => d.g === want[1]).map(d => d.box)); }
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "nguon": "Tháp A khách sạn tầng 26, anh Long giao 24/12/2026; số phòng và trục đọc từ bản vẽ H - LEVEL 26-30 FLOOR PLAN và PRJ-M-10110",
+  "stt_khoi": "II.3",
+  "tieu_de_can": "Bản vẽ combine Phòng TYPE tầng 26 (theo thiết kế 30/11)",
+  "tieu_de_truc": "Combine trục riser Phòng TYPE tầng 26 (theo thiết kế 30/11)",
+  "ngay_bat_dau": "2026-12-28",
+  "so_ngay_cap": 4,
+  "so_ngay_truc": 2,
+  "nghi_chu_nhat": true,
+  "ghi_chu": {
+    "ngay_bat_dau": "Thứ hai, theo yêu cầu",
+    "so_ngay_cap": "Theo yêu cầu: 4 ngày một cặp",
+    "so_ngay_truc": "TẠM TÍNH, cần xác nhận"
+  },
+  "ngay_nghi": [
+    ["2027-01-01", "Tết Dương lịch", "Bộ luật Lao động 2019, Điều 112"],
+    ["2027-02-04", "Tết Nguyên đán", "Lịch khối công chức, theo báo; công ty nghỉ khác thì sửa"],
+    ["2027-02-05", "Tết Nguyên đán", "nt"],
+    ["2027-02-06", "Tết Nguyên đán", "nt"],
+    ["2027-02-07", "Tết Nguyên đán", "nt"],
+    ["2027-02-08", "Tết Nguyên đán", "nt"],
+    ["2027-02-09", "Tết Nguyên đán", "nt"],
+    ["2027-02-10", "Tết Nguyên đán", "nt"]
+  ],
+  "phan_tram": {"CH05-DK2": 0.3, "CH06-K": 0.3, "CH08-K": 0.3, "CH08A-K1": 0.3, "CH10-D'": 0.3, "CH09-DDA": 0.1, "CH11-K3": 0.3, "CH12-DK1": 0.1, "CH01-DK3": 0.1, "CH02-D1": 0.1, "CH03-K2": 0.1, "CH05A-DD": 0.3},
+  "cap": [
+    {"can": ["CH05-DK2", "CH06-K"], "truc": "H9"},
+    {"can": ["CH08-K", "CH08A-K1"], "truc": "H8"},
+    {"can": ["CH10-D'", "CH09-DDA"], "truc": "H6"},
+    {"can": ["CH11-K3", "CH12-DK1"], "truc": "H4"},
+    {"can": ["CH01-DK3", "CH02-D1"], "truc": "H2"},
+    {"can": ["CH03-K2", "CH05A-DD"], "truc": ["H5", "H10"]}
+  ]
+}

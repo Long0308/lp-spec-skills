@@ -1,0 +1,52 @@
+{
+  "discipline": "WD",
+  "note": "Aliases preserve source drawing labels. Revit System Types pending guideline confirmation.",
+  "aliases": {
+    "WP": {
+      "code": "WP",
+      "system_type": null
+    },
+    "VP": {
+      "code": "VP",
+      "system_type": null
+    },
+    "SP": {
+      "code": "SP",
+      "system_type": null
+    },
+    "EX-RP": {
+      "code": "EX-RP",
+      "system_type": null
+    },
+    "FW": {
+      "code": "FW",
+      "system_type": null
+    },
+    "FD": {
+      "code": "FD",
+      "system_type": null
+    }
+  },
+  "label_rules": [
+    {
+      "name": "wd-dn",
+      "pattern": "\\b(EX-RP|WP|VP|SP|FW|FD)\\s*-?\\s*DN\\s*(\\d{2,3})",
+      "size": "DN{1}"
+    },
+    {
+      "name": "wd-drain",
+      "pattern": "\\b(FW|FD)\\s*(\\d{2,3})\\b",
+      "size": "DN{1}"
+    }
+  ],
+  "dwg_layers": {
+    "P-PIPE": {
+      "code": "WD",
+      "rgb": [
+        15,
+        130,
+        170
+      ]
+    }
+  }
+}
