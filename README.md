@@ -106,7 +106,7 @@ Gắn xong thì thoát hẳn ứng dụng rồi mở lại. Chi tiết từng b�
 | Dòng lệnh | `python -m lpspec chay --old <thư mục cũ> --new <thư mục mới>` |
 | Trang web trên máy | `MO-TRANG-WEB.cmd`, kèm REST `/v1` |
 | Trong Claude, Codex, Cursor | gõ `/lp-spec-qltk` rồi đưa hai đường dẫn thư mục |
-| Làm xref căn hộ, hành lang | gõ `/lp-xref-mep`, hoặc `python -m lpspec xref --help` |
+| Làm xref căn hộ, hành lang | gõ `/lp-xref-mep` hoặc `python -m lpspec xref --help`. Xem [sơ đồ dữ liệu xref, AutoCAD và vai trò của Rust](lp-spec-qltk/references/kien-truc-loi.md#xref-dataflow) |
 | Đọc mặt bằng cơ điện một căn | `python -m lpspec mat-bang doc-can --help` |
 
 Kết quả của bộ hồ sơ mẫu, mở xem ngay trên trình duyệt: [báo cáo so sánh](https://long0308.github.io/lp-spec-skills/vi-du/bao-cao.html), [thẻ từng điểm](https://long0308.github.io/lp-spec-skills/vi-du/so-sanh-tung-diem.html), [so sánh CAD](https://long0308.github.io/lp-spec-skills/vi-du/so-sanh-cad.html), [khối lượng](https://long0308.github.io/lp-spec-skills/vi-du/khoi-luong.html), [bốc điện và bản shop](https://long0308.github.io/lp-spec-skills/vi-du/dien/index.html).

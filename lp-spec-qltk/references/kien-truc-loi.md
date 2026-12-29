@@ -249,6 +249,79 @@ Hồ sơ JSON (`project`) → vùng cắt (`zones`) → chọn đối tượng t
 
 Cách dùng, hồ sơ, bài học: [skill con lp-xref-mep](../skill-con/lp-xref-mep/SKILL.md).
 
+<a id="xref-dataflow"></a>
+
+### Đường thực thi của xref 1.1.1
+
+**Python điều phối, AutoCAD ghép DWG và in PDF.** Khi mở nhiều bộ môn, mỗi đối tượng vẫn phải truy được về tệp nguồn và handle của nó. Lõi kiểm lại cả bộ sau khi ghép. Xem [bảng lệnh, REST và MCP](../skill-con/lp-xref-mep/references/core-api.md) và [mã của gói xref](../core/lpspec/xref).
+
+```mermaid
+flowchart TD
+    CLI["Dòng lệnh xref"] --> S["XrefMep"]
+    API["REST /v1/xref và MCP qltk_xref_*"] --> S
+    P["Hồ sơ JSON, ranh và hệ"] --> J["Project và zones"]
+    S --> J
+    D["DWG kiến trúc và MEP"] --> C["catalog · bản sao, SHA-256, DXF"]
+    J --> C
+    C --> A["arch · cắt kiến trúc"]
+    C --> G["grid · đọc trục và gốc"]
+    C --> K["pick và names · chọn handle và xử lý trùng tên"]
+    K --> M["parts · tách mảnh từng hệ"]
+    A --> B["build · ghép khung và in thử"]
+    G --> B
+    M --> B
+    B --> O["DWG, xref kiến trúc, PDF và sổ cái"]
+    O --> Q{"check · đọc lại và so với nguồn"}
+    C --> Q
+    Q -->|Lệch| X["Dừng và đối chiếu đối tượng"]
+    Q -->|Đạt| V["Xem PDF, rà ghi chú và điểm gốc"]
+    V --> T["giao --thu · xem danh sách tệp"]
+    T -->|Chủ hồ sơ đồng ý từng bộ| Y["deliver · kiểm dấu và chép"]
+```
+
+| Khâu | Chạy bằng gì | Bằng chứng cần kiểm |
+|---|---|---|
+| Đọc | [catalog](../core/lpspec/xref/catalog.py) chép DWG, [cad](../core/lpspec/xref/cad.py) chạy AutoCAD Core Console xuất DXF. Python đọc hình học bằng ezdxf | Đúng bản phát hành, mã băm và danh sách khối cần tách |
+| Chọn và cắt | [pick](../core/lpspec/xref/pick.py), [geom](../core/lpspec/xref/geom.py) dùng hình học Python, NumPy và Shapely. [parts](../core/lpspec/xref/parts.py) dùng AutoCAD `-WBLOCK` | Handle, nét bị cắt, độ dời, lớp, phông và tên khối |
+| Ghép | [build](../core/lpspec/xref/build.py) gọi AutoCAD để chèn mảnh, gắn xref, kiểm DWG và in bằng `-PLOT` | Khung từng hệ, đường dẫn xref, PDF trong `tam` và sổ cái |
+| Kiểm | [check](../core/lpspec/xref/check.py) đọc lại thành phẩm và đối chiếu với nguồn | Sai số lớn nhất, đối tượng thiếu hoặc thừa, nhãn mũi tên, trục và ghi chú bị loại |
+
+**Rust nằm ở đâu?** [fastpdf](../core/lpspec/fastpdf.py) có thể dùng `lpfast` để đọc nét PDF. [cad_shopdrawing_sheet](../core/lpspec/cad_shopdrawing_sheet.py) có lựa chọn in bằng Rust cho luồng khác. Đường dựng xref này dùng [host](../core/lpspec/xref/host.py) để tìm AutoCAD và điều phối tài nguyên. Không có lời gọi trực tiếp tới hai bộ xử lý Rust trên trong đường dựng và kiểm xref.
+
+### Hiệu năng và giới hạn của bộ nhớ đệm
+
+| Dữ liệu dùng lại | Điều kiện hiện có | Khi thay quy tắc |
+|---|---|---|
+| Danh mục nguồn | SHA-256 của DWG, danh sách khối cần tách và phiên bản định dạng. Nếu chỉ đổi định dạng, có thể đọc lại DXF hiện có | Đo riêng lúc tạo danh mục và lúc dùng lại |
+| [Mảnh MEP](../core/lpspec/xref/parts.py) | Nguồn, handle, nét cắt, độ dời, bảng đổi tên, tỉ lệ nét và phiên bản xref. Tối đa 30 mảnh cùng nguồn trong một lượt AutoCAD | `font_alias` chưa có trường riêng trong khóa. Nếu đổi ánh xạ phông, kiểm lại với thư mục làm việc mới |
+| [Kiến trúc](../core/lpspec/xref/arch.py) | Mã băm nguồn, ranh đã làm tròn, lớp bỏ hoặc tắt và số hiệu thuật toán riêng | Khi đổi thuật toán, xét cả số hiệu này |
+| [Lưới trục](../core/lpspec/xref/grid.py) | Tên tệp đệm dùng tiền tố mã băm nguồn | Đổi `grid_layers`, `grid_min` hoặc `grid_label` mà giữ DWG có thể dùng lại lưới cũ. Đối chiếu trên thư mục làm việc mới |
+
+Để đo thời gian, dùng cùng một bộ nguồn và một mục thử trong thư mục làm việc riêng. Ghi thời gian `ho-so`, `dung`, `kiem` từng bước. Đo lại trên cùng dữ liệu để tách chi phí tạo danh mục và mảnh lần đầu. Khâu ghép và in vẫn chạy khi dùng lại mảnh. Giữ nguyên thư mục có mốc phát hành, sổ cái và bộ đã giao.
+
+**Ưu tiên khi tối ưu tiếp**
+
+1. Kiểm thử việc đổi phông và quy tắc trục trên cùng tệp nguồn. Đưa đủ các tham số ảnh hưởng kết quả vào khóa trước khi mở rộng bộ nhớ đệm.
+2. Đo số phiên AutoCAD đồng thời trên cả cây tiến trình. `cad.many` giới hạn theo nhóm, còn `arch.cut_plans` có thể chia tiếp trong từng tiến trình. Giữ một lượt dựng mỗi dự án.
+3. Đo riêng thời gian mở DWG, đọc DXF, lọc hình học, ghép và in. Nếu lọc chiếm phần lớn, thử loại đối tượng theo hộp bao trước khi tạo hình học chi tiết. Giữ biên cho mũi tên và đối chiếu từng handle trên bộ thử cũ trước khi cân nhắc Rust.
+
+### Tự kiểm sau khi gắn skill
+
+Chạy từ thư mục `lp-spec-qltk`. Dùng Python mà `scripts/lpspec.ps1` chọn và AutoCAD bản đầy đủ. Chạy từng lệnh, dừng nếu có lỗi.
+
+```powershell
+. .\scripts\_moi_truong.ps1
+if ($notReady) { throw $notReady }
+$env:PYTHONUTF8 = "1"
+$env:PYTHONPATH = "core"
+& $py -P tests/test_core.py
+if ($LASTEXITCODE -ne 0) { throw "Bộ thử lõi chưa đạt" }
+& $py -P cong/gauntlet_xref.py
+if ($LASTEXITCODE -ne 0) { throw "Bộ thử xref chưa đạt" }
+```
+
+Mốc kiểm lại ngày 29/12/2026 trên một máy có AutoCAD 2026 là **237/237** kiểm thử lõi và **61/61** mục xref trong **175 giây** cho riêng bộ xref, gồm 15 lỗi cấy đều bị phát hiện. Thời gian này phụ thuộc máy và dữ liệu thử. Kiểm một bộ thực tế vẫn cần mở PDF, rà ghi chú, rồi đối chiếu điểm gốc với Grid trong Revit trước khi làm hàng loạt.
+
 ## 5e. Đọc mặt bằng cơ điện theo căn (`mep_plan`, lệnh `mat-bang`)
 
 Không gắn với job so sánh: kho riêng theo dự án và căn. Bản vẽ -> `plan_source` (thực thể mm, tách khung, dời về một gốc) -> `plan_symbols` (ký hiệu theo hình) -> `plan_network` (mạng, trục, hướng, mã tuyến, vai, cỡ) -> `plan_clearance` (trùng làn, giao cắt, sát nhau) và `plan_space` (phòng, tường, hướng về trục) -> `plan_graph` (nút + cạnh, JSON Schema) -> `plan_view` (SVG), `plan_store` (kho, cả dự án). Luật, mô hình dữ liệu, bảng lõi cũ được gọi ở đâu: [mat-bang-co-dien.md](mat-bang-co-dien.md).

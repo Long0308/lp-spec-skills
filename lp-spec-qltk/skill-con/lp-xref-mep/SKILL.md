@@ -9,6 +9,8 @@ Mọi đối tượng trong bộ giao đi ra từ bản vẽ nguồn bằng lệ
 
 Đây là **skill con** của `lp-spec-qltk`: mã nằm trong lõi của skill đó (`core\lpspec\xref`), thư mục này chỉ có hướng dẫn và lệnh gọi. Người dùng nói tới xref CAD thì dùng ngay các lệnh dưới đây, không viết script AutoCAD hay ezdxf mới. Muốn **so hai bộ phát hành để tìm thay đổi thiết kế** thì dùng `/lp-spec-qltk`; skill này **làm ra** bản vẽ và giữ chúng khớp với bản phát hành mới.
 
+Xem [luồng dữ liệu, vai trò của Rust, bộ nhớ đệm và cách kiểm](../../references/kien-truc-loi.md#xref-dataflow) khi cần giải thích kiến trúc hoặc đo thời gian dựng.
+
 ## Khi người dùng gọi
 
 1. Chạy `kiem-may`: thấy AutoCAD chưa, có sẵn hồ sơ dự án nào.
