@@ -1,0 +1,11 @@
+{
+  "name": "DI LOIN MEP — NHÁP (tên Pset chưa đối chiếu trên IFC thật)",
+  "description": "Dùng với vendor/check_completeness.py. Tên Pset/thuộc tính phụ thuộc bộ xuất IFC của Revit (Export Revit property sets / bảng ánh xạ). Chạy một IFC thật, liệt kê Pset rồi sửa danh sách này. Gắn với việc đổi tham số OLD_ → DI_ và các cột bóc khối lượng (công cụ bóc khối lượng không kèm trong kho).",
+  "requirements": [
+    {"ifc_class": "IfcPipeSegment", "attributes": ["Name", "ObjectType"], "properties": [{"pset": "Pset_PipeSegmentTypeCommon", "name": "Reference"}]},
+    {"ifc_class": "IfcDuctSegment", "attributes": ["Name", "ObjectType"], "properties": [{"pset": "Pset_DuctSegmentTypeCommon", "name": "Reference"}]},
+    {"ifc_class": "IfcFlowTerminal", "attributes": ["Name", "ObjectType"], "properties": []},
+    {"ifc_class": "IfcDistributionSystem", "attributes": ["Name", "PredefinedType"], "properties": []},
+    {"ifc_class": "IfcBuildingStorey", "attributes": ["Name", "Elevation"], "properties": []}
+  ]
+}

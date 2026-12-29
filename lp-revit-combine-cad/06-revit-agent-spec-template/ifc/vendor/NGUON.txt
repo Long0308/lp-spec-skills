@@ -1,0 +1,2 @@
+Nguồn: https://github.com/chuongmep/bim-skills commit eddbf9c1620c (17/12/2026), giấy phép MIT (xem LICENSE-bim-skills-MIT.txt).
+Chép nguyên văn, KHÔNG sửa. Cấu hình DI nằm ở ../ (di-*.json). Đã đọc toàn bộ mã: chỉ đọc IFC/ghi báo cáo, không gọi mạng.

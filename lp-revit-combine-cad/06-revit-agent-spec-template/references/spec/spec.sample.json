@@ -1,0 +1,57 @@
+{
+  "$comment": "MẪU TỰ ĐẶT cho tham số spec_json của thao tác systems_audit (module 06). Tên hệ, mã, màu, vật liệu dưới đây là số BỊA để minh hoạ cấu trúc; không phải dữ liệu của template hay dự án nào. Bản spec đầy đủ sinh từ các trang hướng dẫn của template KHÔNG kèm trong kho. Ý nghĩa từng khoá: CAU-TRUC-SPEC.md cùng thư mục.",
+  "systems": {
+    "duct": {
+      "label": "Ống gió (ví dụ)",
+      "count": 2,
+      "rows": [
+        {
+          "abbreviation": "SA",
+          "system_type": "M-Supply Air Sample",
+          "description": "Ống gió cấp (ví dụ)",
+          "rgb": "17,102,204",
+          "hex": "#1166CC",
+          "material": "DI_MAT_M-Supply Air Sample",
+          "view_templates": ["DI_M_DUCT_COORD"],
+          "filters": ["DI_VT_DUCT_SA"]
+        },
+        {
+          "abbreviation": "EA",
+          "system_type": "M-Exhaust Air Sample",
+          "description": "Ống gió thải (ví dụ)",
+          "rgb": "204,102,0",
+          "hex": "#CC6600",
+          "material": "DI_MAT_M-Exhaust Air Sample",
+          "view_templates": ["DI_M_DUCT_COORD"],
+          "filters": ["DI_VT_DUCT_EA"]
+        }
+      ]
+    },
+    "pipe": {
+      "label": "Ống nước (ví dụ)",
+      "count": 2,
+      "rows": [
+        {
+          "abbreviation": "CW",
+          "system_type": "P-Cold Water Sample",
+          "description": "Ống cấp nước lạnh (ví dụ)",
+          "rgb": "0,153,204",
+          "hex": "#0099CC",
+          "material": "DI_MAT_P-Cold Water Sample",
+          "view_templates": ["DI_P_PIPE_WATER_SUPPLY_COORD"],
+          "filters": ["DI_VT_PIPE_CW"]
+        },
+        {
+          "abbreviation": "FP",
+          "system_type": "F-Sprinkler Sample",
+          "description": "Ống sprinkler chữa cháy (ví dụ)",
+          "rgb": "204,0,0",
+          "hex": "#CC0000",
+          "material": "DI_MAT_F-Sprinkler Sample",
+          "view_templates": ["DI_F_PIPE_COORD"],
+          "filters": ["DI_VT_PIPE_FP"]
+        }
+      ]
+    }
+  }
+}

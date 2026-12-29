@@ -1,0 +1,15 @@
+{
+  "$comment": "Luật tên tệp DI theo Guide_02 (ISO 19650-2 / TCVN 14177-2 Phụ lục B) — cùng luật với khối <TEN_TEP> trong scripts/audit_di_naming.cs. Template (.rte, trường 2 = TPL) theo CO-TPL-RO-RVT{năm}-R{xx}: KHÔNG kiểm ở đây (5 trường), dùng audit_di_naming.cs.",
+  "delimiter": "-",
+  "strip_extension": true,
+  "extensions": ["rvt", "ifc", "ifczip", "nwc", "nwd", "dwg", "pdf", "rte"],
+  "fields": [
+    {"name": "project", "required": true, "pattern": "^[A-Z0-9]{3,}$", "description": "Mã dự án + gói thầu, VD PRJA01"},
+    {"name": "originator", "required": true, "pattern": "^[A-Z]{2}$", "description": "Mã công ty / bên khởi tạo 2 chữ, VD DI · XX (không dùng mã 3 chữ)"},
+    {"name": "volume", "required": true, "pattern": "^[A-Z0-9]{2,3}$", "description": "Khu: T01 · T02 · ZZ"},
+    {"name": "level", "required": true, "pattern": "^(?:[LB][0-9]{2}|GRF|RF|ZZ|MZ[0-9]{0,2})$", "description": "Tầng: L25 · B01 · GRF · RF · ZZ"},
+    {"name": "type", "required": true, "codes": {"M3": "Tệp mô hình 3D"}, "description": "Tệp mô hình = M3"},
+    {"name": "role", "required": true, "codes": {"ARC": "Kiến trúc", "STR": "Kết cấu", "MEP": "Cơ điện", "CIV": "Hạ tầng"}, "description": "Bộ môn — không có MEPF"},
+    {"name": "number", "required": true, "pattern": "^[0-9]{3}$", "description": "STT 3 số"}
+  ]
+}

@@ -9,12 +9,12 @@ Nhóm công cụ để agent (Claude, Codex, Cursor, Jev, computer use) điều 
 | 03 | [`revit-agent-drainage`](03-revit-agent-drainage/) | Dựng thoát nước và thông hơi: cỡ ống và độ dốc từ bản vẽ, lơi 45°, Y 45°, bẫy, thông tắc, trục đứng | Skill cho agent, cùng khung với 02 | **Đã có.** Skill: bốn vai vẽ, luật vẽ, bẫy Revit. Đã dựng trọn một căn hộ mẫu (71 ống, 60 phụ kiện, dốc nhỏ nhất 0,97%); chưa có lõi gọi bằng lệnh |
 | 04 | [`revit-agent-fp`](04-revit-agent-fp/) | Dựng hệ sprinkler: nhãn và cỡ ống, đối chiếu đầu phun, cổ cò lấy từ đỉnh ống chính | Skill cho agent, cùng khung với 02 | **Đã có.** Skill và bộ quy tắc phân loại đầu phun có test. Bước dựng trong Revit chưa có biên nhận |
 | **05** | [`revit-gauntlet-loop`](05-revit-gauntlet-loop/) | Vòng nghiệm thu: người làm và giám khảo tách biệt, soi sản phẩm thật, mỗi vòng sửa một lỗi lớn nhất | Skill cho agent | Đã có |
-| 06 | `revit-agent-spec-template` (trước là `revit-browser-tree-audit`) | Spec template Revit: cây Project Browser, quy cách đặt tên, bảng màu hệ, legend và filter; audit, xem trước và dựng lại cây Views | Lõi 0.2.0 (11 thao tác) + lệnh gốc `lp_spec_template` | Chưa phát hành. Thao tác đọc đã chạy trong Revit; thao tác ghi chưa chạy |
+| 06 | `revit-agent-spec-template` (trước là `revit-browser-tree-audit`) | Spec template Revit: cây Project Browser, quy cách đặt tên, bảng màu hệ, legend và filter; audit, xem trước và dựng lại cây Views | Lõi 0.2.0 (11 thao tác) + lệnh gốc `lp_spec_template` | Mã nguồn lõi có trong kho. Thao tác đọc đã chạy trong Revit; thao tác ghi chưa chạy |
 | 07 | [`revit-mcp-copy-duplicate-sheet`](07-revit-mcp-copy-duplicate-sheet/) | Bê bộ chi tiết giữa hai sheet, hai tệp hoặc hai phiên bản Revit; đặt khung nhìn đúng vị trí; giữ bộ tờ của căn hộ mẫu mà 02, 03, 04 đọc trước khi dựng | Skill cho agent | **Đã có.** Skill, đã chạy thật |
 | 08 | [`revit-mcp-legend-standardize`](08-revit-mcp-legend-standardize/) | Chuẩn hoá bảng chú giải MEP: năm cột, màu và nét theo hệ. Là phần ghi của chuẩn màu; phần kiểm nằm ở 06 | Skill cho agent | **Đã có.** Skill và một script tạo bảng chú giải, đã chạy thật |
 | 09 | [`cad-revit-bridge`](09-cad-revit-bridge/) | Cầu nối AutoCAD / ZWCAD với Revit trên cùng máy: đẩy tên layer và block sang Revit, tạo ống theo layer | HTTP trên máy + plugin CAD | **Đã có.** Mô tả kiến trúc và giao thức; mã plugin không kèm |
 
-Module 06 chưa có trong kho: nó được viết trong lúc làm dự án thật, đang được lược dữ liệu dự án và soát lại.
+Module 06 nằm ở [06-revit-agent-spec-template](06-revit-agent-spec-template/SKILL.md): mã nguồn lõi, lệnh gốc, script audit và một tệp spec mẫu số tự đặt. Nội dung các trang hướng dẫn của template và bảng spec đầy đủ không kèm.
 
 Thứ tự một lượt dựng căn hộ: 06 kiểm template và màu hệ → 07 lấy bộ tờ và khung căn → 01 chỉ giữ hệ cần nhìn, crop đúng tầng → 03 thoát nước → 02 điều hòa và thông gió → 04 chữa cháy → 05 chấm → 08 bảng chú giải, 07 xuất tờ. Module 02, 03, 04 dùng chung một khung: đọc bản vẽ, chốt tuyến ngoài Revit, ghi vào Revit, đọc lại.
 
@@ -84,7 +84,7 @@ flowchart LR
   G -. một lỗi lớn nhất mỗi vòng .-> D
 ```
 
-Module 01 và 06 có lõi gọi được bằng lệnh. Module 02–04 là skill: agent đọc hướng dẫn rồi gửi mã vào Revit, nên mỗi lượt gọi chịu chi phí biên dịch của đường `send_code`. Mã nguồn module 06 chưa nằm trong kho này: `build.ps1` tự bỏ qua tệp nguồn không có và `command.json` chỉ khai lệnh `lp_selection`. Client ở `01-selection` đã biết gọi `spec_template.*`, lệnh đó chỉ chạy khi bộ lệnh được build kèm module 06. Bộ lệnh build cho Revit 2022–2024; lõi Selection build sạch cho 2022–2026.
+Module 01 và 06 có lõi gọi được bằng lệnh. Module 02–04 là skill: agent đọc hướng dẫn rồi gửi mã vào Revit, nên mỗi lượt gọi chịu chi phí biên dịch của đường `send_code`. Mã nguồn module 06 nằm ở `06-revit-agent-spec-template/core/`, tách khỏi cây build của `01-selection`: `build.ps1` ở đó tự bỏ qua tệp nguồn không có và `command.json` chỉ khai lệnh `lp_selection`. Muốn có lệnh `lp_spec_template` thì chép `core/modules/spec-template/` và `core/commandset/LpSpecTemplateCommand.cs` vào cây build rồi khai thêm lệnh trong `command.json`; cả hai module đều cần Revit API và lõi Selection mà kho không kèm. Bộ lệnh build cho Revit 2022–2024; lõi Selection build sạch cho 2022–2026.
 
 ## Công nghệ
 
