@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lp-spec-qltk/mat-bang/1.1.0",
+  "title": "Mặt bằng cơ điện của một căn: nút và cạnh có kiểu",
+  "description": "Người đọc phải bỏ qua loại nút, loại cạnh và trường không biết. Thêm loại mới: tăng số giữa của schema_version. Đổi nghĩa hoặc bỏ trường: tăng số đầu. Độ dài mm, toạ độ đã dời về mặt bằng TOP của căn.",
+  "type": "object",
+  "required": ["schema", "schema_version", "key", "path_used", "ho_so", "nodes", "edges", "canh_bao", "he_da_nap", "he_thieu", "khoang_ho"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {"const": "lp-spec-qltk/mat-bang"},
+    "schema_version": {"type": "string", "pattern": "^1\\.\\d+\\.\\d+$"},
+    "key": {"type": "object", "required": ["du_an", "can", "tang"], "properties": {"can": {"type": "string", "minLength": 1}, "tang": {"type": ["integer", "null"]}}},
+    "path_used": {"enum": ["cad-khong-mo-autocad", "pdf"]},
+    "he_da_nap": {"type": "array", "items": {"type": "string"}},
+    "he_thieu": {"type": "array", "items": {"type": "string"}},
+    "canh_bao": {"type": "array", "items": {"type": "object", "required": ["ma", "chu"]}},
+    "khoang_ho": {"type": "object", "required": ["co_cao_do", "gia_dinh", "tuyen", "trung_lan", "giao_cat", "sat"], "properties": {"co_cao_do": {"const": false}}},
+    "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nut"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/canh"}}
+  },
+  "$defs": {
+    "diem": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "nut": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z_]+-[0-9a-f]{12}(\\.\\d+)?$"},
+        "type": {"type": "string", "description": "can, tep_nguon, khung, he, doan_tuyen, doan_tuyen_can_ben, ky_hieu_can_ben, nhan, pheu, dau_ong, truc_riser, ky_hieu, thiet_bi, phu_kien, cho_de, tuong, cot_be_tong, phong, vung_tran, cua, hop_truc, cho_xuyen_tuong, truc_so_do; truc_dung_chung nằm ở chi-muc.json"}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "doan_tuyen"}}}, "then": {"required": ["he", "bo_mon", "a", "b", "dai_mm", "dn_thiet_ke", "dn_goi_y", "vai", "co_dung", "tang_phuc_vu", "khoang_tran", "thuoc_can", "ve_tren_ban"], "properties": {"thuoc_can": {"type": ["string", "null"], "description": "căn dựng đoạn này; null = chưa rõ, có câu hỏi kèm. Nhận nước của nhiều căn thì có thêm chung_cua"}, "do_chac": {"const": "suy", "description": "chỉ có ở đoạn khuất dưới ký hiệu ngắt nét, net_ve = null"}, "a": {"$ref": "#/$defs/diem"}, "b": {"$ref": "#/$defs/diem"}, "dn_thiet_ke": {"type": ["integer", "null"]}, "dn_goi_y": {"type": ["object", "null"], "required": ["dn", "nguon", "do_chac"], "properties": {"do_chac": {"const": "suy"}}}}}},
+        {"if": {"properties": {"type": {"const": "doan_tuyen_can_ben"}}}, "then": {"description": "ống có trên bản vẽ này nhưng căn khác dựng: KHÔNG dựng ở căn này", "required": ["he", "a", "b", "dai_mm", "thuoc_can", "ve_tren_ban"]}},
+        {"if": {"properties": {"type": {"const": "pheu"}}}, "then": {"required": ["xy", "he", "kieu", "co_bay", "nguon"], "properties": {"co_bay": {"type": "boolean"}, "nguon": {"enum": ["hinh", "ca_hai"]}}}},
+        {"if": {"properties": {"type": {"const": "ky_hieu"}}}, "then": {"required": ["xy", "loai", "nguon"], "properties": {"nguon": {"enum": ["hinh", "chu", "ca_hai"]}}}},
+        {"if": {"properties": {"type": {"const": "truc_riser"}}}, "then": {"required": ["xy", "he", "cum", "ly_do", "do_chac"], "properties": {"do_chac": {"enum": ["do", "suy"]}, "ly_do": {"type": "array", "minItems": 1}}}},
+        {"if": {"properties": {"type": {"const": "dau_ong"}}}, "then": {"required": ["xy", "he", "cua", "ly_do"]}},
+        {"if": {"properties": {"type": {"const": "thiet_bi"}}}, "then": {"required": ["loai", "ten", "xy", "nguon"]}},
+        {"if": {"properties": {"type": {"const": "cho_de"}}}, "then": {"required": ["cap", "cach_mm", "dai_mm", "a", "b"]}},
+        {"if": {"properties": {"type": {"const": "tep_nguon"}}}, "then": {"required": ["vai", "ten", "sha256"]}},
+        {"if": {"properties": {"type": {"const": "tuong"}}}, "then": {"required": ["hinh", "be_day_mm", "nguon"], "properties": {"nguon": {"enum": ["hatch", "cap_net"]}}}},
+        {"if": {"properties": {"type": {"const": "vung_tran"}}}, "then": {"required": ["tran_z", "day_san_z", "day_dam_z", "ly_do"]}}
+      ]
+    },
+    "canh": {
+      "type": "object",
+      "required": ["id", "type", "from", "to"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {"type": "string"},
+        "type": {"type": "string", "description": "doc_tu, doi_ve_goc, thuoc_khung, thuoc_he, nhan_gan_doan, doan_noi_doan, chay_ve, keo_ve_riser, do_vao_pheu, pheu_do_ra, nuoc_tu, dau_ong_noi_doan, thiet_bi_noi_dau_ong, thong_hoi_trich_tu, thong_hoi_ve, ky_hieu_tren_doan, phu_kien_tren_doan, de_voi, xuyen_tuong, cho_xuyen_cua_tuong, di_qua_be_tong, truc_trong_hop, thiet_bi_thuoc_phong, thiet_bi_ap_tuong, phong_ke_phong, cua_cua_phong, tran_cua_phong, huong_ve_truc, riser_ghep_so_do; can_dung_truc nằm ở chi-muc.json"},
+        "from": {"type": "string"},
+        "to": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "nhan_gan_doan"}}}, "then": {"required": ["cach_mm", "do_chac"], "properties": {"do_chac": {"enum": ["do", "suy"]}}}},
+        {"if": {"properties": {"type": {"const": "doan_noi_doan"}}}, "then": {"required": ["qua", "do_chac"]}},
+        {"if": {"properties": {"type": {"const": "huong_ve_truc"}}}, "then": {"required": ["vecto", "thang_mm", "tuong_chan"]}},
+        {"if": {"properties": {"type": {"const": "riser_ghep_so_do"}}}, "then": {"required": ["trang_thai"], "properties": {"trang_thai": {"enum": ["khop", "nhieu_ung_vien", "khong_thay"]}}}}
+      ]
+    }
+  }
+}

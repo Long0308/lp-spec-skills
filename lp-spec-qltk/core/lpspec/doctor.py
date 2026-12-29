@@ -13,7 +13,7 @@ from .config import OUT_DIR
 
 NEED = {"pymupdf": "đọc và ghi PDF", "cv2": "so nét vẽ", "numpy": "so nét vẽ", "PIL": "ảnh cắt", "openpyxl": "sổ Excel"}
 MAYBE = {"rapidocr": "đọc danh mục bản vẽ dạng ảnh", "onnxruntime": "đọc danh mục bản vẽ dạng ảnh", "fastapi": "trang web và REST API", "uvicorn": "trang web và REST API",
-         "pyarrow": "bảng dữ liệu dạng Parquet", "mcp": "nối với trợ lý AI qua MCP", "ezdxf": "xuất DXF của bước điện", "pdf_diff": "đối chứng chữ", "reportlab": "đo khối lượng tuyến bằng opentakeoff"}
+         "pyarrow": "bảng dữ liệu dạng Parquet", "mcp": "nối với trợ lý AI qua MCP", "ezdxf": "xuất DXF của bước điện, đọc bản vẽ cho lệnh xref", "shapely": "vùng cắt của lệnh xref", "pdf_diff": "đối chứng chữ", "reportlab": "đo khối lượng tuyến bằng opentakeoff"}
 
 
 def _fonts() -> bool:

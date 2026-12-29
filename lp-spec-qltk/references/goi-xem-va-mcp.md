@@ -51,7 +51,7 @@ Máy chủ MCP của skill chạy qua stdio: `python -X utf8 -m lpspec.mcp_serve
 
 Bộ cài không tự đăng ký. Lúc gỡ chương trình, `gan_skill.ps1 -Go` gọi `gan_mcp.py --go`.
 
-Kiểm: ca thử `test_mcp_registration_adds_only_its_own_entry_and_removal_restores_every_file` dùng thư mục người dùng giả; đã bắt được 4 trên 4 lỗi cấy. Khởi động máy chủ bằng đúng lệnh đăng ký rồi bắt tay MCP: 21 công cụ.
+Kiểm: ca thử `test_mcp_registration_adds_only_its_own_entry_and_removal_restores_every_file` dùng thư mục người dùng giả; đã bắt được 4 trên 4 lỗi cấy. Khởi động máy chủ bằng đúng lệnh đăng ký rồi bắt tay MCP: 21 công cụ lúc đó (29/12/2026: 47, đếm trong `mcp_server.py`).
 
 Chưa kiểm trên chương trình thật: chưa mở Claude Desktop, Codex, Cursor… để xem công cụ hiện lên, vì máy phát triển không đăng ký máy chủ này vào cấu hình thật. Định dạng tệp của Antigravity, Kiro, OpenCode lấy theo tài liệu của từng chương trình, chưa chạy thử.
 

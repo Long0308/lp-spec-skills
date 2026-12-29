@@ -12,6 +12,7 @@ Mọi kết luận lấy từ chữ có toạ độ, nét vector và công cụ 
 |---|---|
 | Bấm biểu tượng | Cài tệp `.msi`, bấm **So sánh bản vẽ cũ mới**, chọn thư mục cũ rồi thư mục mới |
 | Qua Claude, Codex, Cursor | Gõ `/lp-spec-qltk`, đưa hai đường dẫn thư mục. Câu lệnh mẫu ở `HUONG-DAN-PROMPT.html` |
+| Làm xref căn hộ, hành lang | Gõ `/lp-xref-mep` (skill con, cần AutoCAD bản đầy đủ), hoặc `python -m lpspec xref --help` |
 | Dòng lệnh | `python -m lpspec chay --old <thư mục cũ> --new <thư mục mới>` |
 | Trang web trên máy | `MO-TRANG-WEB.cmd`, kèm REST `/v1` |
 | Claude Desktop và chương trình AI khác | `GAN-MCP.cmd` đăng ký máy chủ MCP (công cụ `qltk_…`); gỡ bằng `GAN-MCP.cmd -Go` |

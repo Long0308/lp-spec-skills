@@ -1,0 +1,63 @@
+{
+  "_ghi_chu": "Mặc định của bước mat-bang. Hồ sơ dự án (tệp JSON ngoài kho) trộn đè lên tệp này: khối lồng nhau trộn sâu, danh sách thay cả danh sách. Mọi độ dài là mm thật.",
+  "ten": "mac-dinh",
+  "khung": {
+    "lop_khung": "",
+    "lop_tieu_de": "",
+    "lop_goc": "",
+    "bo_mon": [],
+    "ma_can_rx": "(?:CĂN|UNIT|APT)\\s+(?P<can>.+?)\\s*(?:\\(|$)",
+    "tang_rx": "(?:TẦNG|LEVEL|FLOOR)\\s*(?P<tang>\\d+)",
+    "doi_rx": "X\\s*=\\s*(?P<x>-?\\d+(?:\\.\\d+)?)\\s*,\\s*Y\\s*=\\s*(?P<y>-?\\d+(?:\\.\\d+)?)",
+    "khong_doi_rx": "KHÔNG CẦN DỜI|NO SHIFT"
+  },
+  "he": [],
+  "nhan": {
+    "mau": [
+      "^DN\\s*(?P<dn>\\d{2,4})(?:\\s*mm)?(?:\\s*[-–]\\s*(?P<he>(?:EX-)?[A-Z]{1,5}(?:-[A-Z])?))?$",
+      "^(?P<he>[A-Z]{1,5})\\s*[-–]?\\s*DN\\s*(?P<dn>\\d{2,4})(?:\\s*mm)?\\b"
+    ],
+    "doi_ma": {},
+    "nhom_tu_dien": "Cấp thoát nước"
+  },
+  "ky_hieu": [],
+  "thiet_bi": [],
+  "kien_truc": {"lop_tuong_rx": "", "vung_hatch": [], "bo_lop_rx": "", "lop_cua_rx": "", "ten_phong": []},
+  "pdf": {"mm_moi_pt": null, "net_ngan_nhat_pt": 1.0},
+  "mang": {"bo_mon": [], "he_vao_pheu": ["WP"], "he_thong_hoi": ["VP"]},
+  "nguong": {
+    "_nguon": "Đặt theo cách vẽ thoát nước căn hộ thông dụng, kiểm bằng cong/gauntlet_mat_bang.py. Bản vẽ khác cỡ ký hiệu thì ghi đè trong hồ sơ dự án.",
+    "nut_mm": 5.0,
+    "_nut_mm": "hai đầu mút là một nút; đầu ống chạm thân ống cũng dùng mức này",
+    "tam_pheu_mm": 40.0,
+    "_tam_pheu_mm": "đầu ống đổ vào nằm trong mức này quanh tâm lưới; phải nhỏ hơn hẳn khoảng cách từ tâm lưới tới đuôi bẫy",
+    "duoi_bay_mm": 60.0,
+    "_duoi_bay_mm": "đầu ống ra nằm trong mức này quanh tâm cung bẫy",
+    "dau_ong_mm": 10.0,
+    "_dau_ong_mm": "cộng thêm vào bán kính vòng tròn ký hiệu",
+    "thong_tac_mm": 80.0,
+    "ngat_net_gan_mm": 80.0,
+    "ngat_net_xa_mm": 1500.0,
+    "ngat_net_lech_mm": 30.0,
+    "_ngat_net": "kéo dài ống qua ký hiệu ngắt tới đầu hở hoặc tâm phễu cùng hướng, không nối vào nút gần nhất",
+    "khe_thang_mm": 0.0,
+    "_khe_thang_mm": "0 = tắt: chỉ nối khe có ký hiệu ngắt. Bật khi bản vẽ chừa khe trắng ở chỗ ống chui",
+    "cum_truc_mm": 800.0,
+    "cum_truc_so_he": 3,
+    "_cum_truc": "trục đứng trong một hộc đứng sát nhau và đủ nhiều hệ; đầu ống của thiết bị thì không",
+    "thiet_bi_mm": 450.0,
+    "nhan_xa_mm": 600.0,
+    "nhan_chac_mm": 250.0,
+    "_nhan_chac_mm": "chữ song song với ống trong mức này thì cỡ là đọc được; xa hơn thì chỉ là gợi ý",
+    "nhan_song_song_do": 20.0,
+    "duong_dong_mm": 300.0,
+    "chu_ky_hieu_mm": 450.0,
+    "mui_ten_mm": 40.0,
+    "de_cach_mm": 100.0,
+    "de_dai_mm": 100.0,
+    "de_goc_do": 3.0,
+    "_de": "chỗ hai tim khác hệ gần trùng, luôn kèm số đo để lọc lại; phân loại trùng làn, giao cắt theo đường kính ngoài nằm ở khoá chong_he",
+    "tuong_ngan_nhat_mm": 100.0,
+    "sen_gan_pheu_mm": 1200.0
+  }
+}

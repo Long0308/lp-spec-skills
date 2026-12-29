@@ -12,6 +12,10 @@
   truc-dung trục đứng trên sơ đồ nguyên lý: tên trục, mã hệ, cỡ theo từng khoảng tầng (--only KHOÁ…) -> <job>/truc-dung.json
   khoi-luong khối lượng sơ bộ: opentakeoff đo tuyến trên mặt bằng (--only KHOÁ…) -> <job>/quantity.json, boq_so_bo.json
   tuyen      tô tuyến đã đo lên bản vẽ (--only KHOÁ…) -> <job>/tuyen/<khoá>.html tích chọn từng ống, <khoá>.pdf có chú thích
+  mat-bang  đọc mặt bằng cơ điện theo căn (DWG, DXF không mở AutoCAD, hoặc PDF): mat-bang doc-can | doc-du-an | doc-lai | liet-ke | cho-de | truc | ghep-so-do | hoc-ky-hieu;
+            tham số cùng tên với service.plan_*, REST /v1/mat-bang/<thao tác> và MCP qltk_plan_* (xem references/mat-bang-co-dien.md)
+  xref      dựng xref căn hộ nhiều hệ, hành lang, mặt bằng tổng thể từ bản vẽ cả tầng (cần AutoCAD bản đầy đủ): xref kiem-may | tao-ho-so | ho-so | liet-ke | xem | khung-cat | dung | kiem | giao | mat-bang | so-sanh | moc | cap-nhat;
+            `xref <lệnh> --help` để xem tham số; cùng lõi với service.xref_*, REST /v1/xref/<tên> và MCP qltk_xref_* (xem skill-con/lp-xref-mep/SKILL.md)
   dien-cad  dựng lại bản shop điện dạng CAD theo thiết lập của hồ sơ (<job>/cad-shop.json: khổ, tỉ lệ, khung tên), không bốc điện lại -> dien/cad.json
   dien      bốc điện: thiết bị, mạch, về tủ, tuyến thi công, lên xuống -> <job>/dien/index.html (thiết lập, duyệt), dien/<khoá>.html|pdf|dxf|dwg (bản shop theo mẫu CAD của nhà thầu), dien.json
   shop-chua-chay  bộ shop chữa cháy dạng CAD từ tuyến đã đo (--only KHOÁ…) -> <job>/shop/fp/<khoá>.dxf|dwg, shop/fp.json
@@ -114,7 +118,48 @@ def cmd_inventory(a) -> int:
     return 0
 
 
+def _plan_parsers(parent) -> None:
+    """Mỗi thao tác của service.PLAN_OPS một lệnh con; tham số sinh từ chính chữ ký hàm nên không thể lệch tên với REST và MCP."""
+    import inspect
+
+    from . import service
+    sub = parent.add_subparsers(dest="op", required=True)
+    for op, name in service.PLAN_OPS.items():
+        fn = getattr(service, name)
+        p = sub.add_parser(op, help=(fn.__doc__ or "").strip().splitlines()[0], description=fn.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+        for arg in inspect.signature(fn).parameters.values():
+            flag, kind = "--" + arg.name.replace("_", "-"), str(arg.annotation)
+            if arg.default is inspect.Parameter.empty:
+                p.add_argument(flag, dest=arg.name, required=True)
+            elif kind == "bool":
+                p.add_argument(flag, dest=arg.name, action="store_true")
+            elif kind.startswith("list"):
+                p.add_argument(flag, dest=arg.name, nargs="*", default=arg.default)
+            else:
+                p.add_argument(flag, dest=arg.name, type=int if kind == "int" else float if kind.startswith("float") else str, default=arg.default)
+
+
+def _plan_run(a) -> int:
+    from . import service
+    given = {k: v for k, v in vars(a).items() if k not in ("job", "cmd", "op")}
+    if a.op == "ghep-so-do":
+        given["job"] = a.job                                              # --job của lệnh con: hồ sơ đã chạy truc-dung
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        info = getattr(service, service.PLAN_OPS[a.op])(**given)
+    except service.ServiceError as exc:
+        print(f"LỖI ({exc.code}): {exc.message}")
+        return 2
+    print(json.dumps(info, ensure_ascii=False, indent=1))
+    return 2 if a.op == "doc-du-an" and info["hong"] else 0
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["xref"]:                    # có bộ lệnh con riêng, không dùng --job
+        from .xref import cli as xref
+        return xref.main(argv[1:])
     ap = argparse.ArgumentParser(prog="lpspec", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--job", default="so-sanh", help="tên thư mục kết quả trong LPSPEC_OUT")
@@ -146,11 +191,15 @@ def main(argv=None) -> int:
     p.add_argument("--pdf", choices=("khong", "nhe", "day-du"), default="khong"); p.add_argument("--cad", action="store_true")
     p.add_argument("--max-mb", type=float, default=25.0); p.add_argument("--trang", nargs="*", default=[], help="chỉ gói các trang này")
     p.add_argument("--thu", action="store_true", help="chỉ tính số tệp và dung lượng, không chép")
+    _plan_parsers(sub.add_parser("mat-bang", help="đọc mặt bằng cơ điện theo căn"))
+    sub.add_parser("xref", help="dựng xref căn hộ, hành lang, mặt bằng tổng thể: xref --help")
     p = sub.add_parser("chay"); common(p)
     p.add_argument("--dpi", type=int, default=144); p.add_argument("--no-external", action="store_true")
     p.add_argument("--no-products", action="store_true", help="không dựng PDF hai bên, thẻ từng điểm và mây (tuyen, hai-ben, the, may)")
 
     a = ap.parse_args(argv)
+    if a.cmd == "xref":                         # chỉ tới đây khi có --job đứng trước
+        ap.error("lệnh xref không gắn với job: gõ xref ngay sau lpspec, bỏ --job")
     if a.cmd == "kiem-may":
         from . import doctor
         return doctor.main()
@@ -165,6 +214,8 @@ def main(argv=None) -> int:
             return 2
         print(json.dumps(info, ensure_ascii=False, indent=1))
         return 0
+    if a.cmd == "mat-bang":
+        return _plan_run(a)
     if a.cmd == "truc-dung":
         from . import service
         try:

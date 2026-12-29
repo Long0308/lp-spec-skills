@@ -1,0 +1,42 @@
+{
+  "_ghi_chu": "Hồ sơ của bản vẽ MẪU TỔNG HỢP (scripts/tao_mau_mat_bang.py). Làm hồ sơ cho dự án thật: chép ra ngoài kho, sửa theo lớp và ký hiệu của bản vẽ đó, đừng ghi vào kho này. Mẫu chữ là biểu thức chính quy.",
+  "ten": "mau-tong-hop",
+  "khung": {
+    "lop_khung": "^KHUNG-BM$", "lop_tieu_de": "^TEN-KHUNG$", "lop_goc": "^GOC-TRUC$",
+    "bo_mon": [{"ma": "THOAT", "rx": "THOÁT"}, {"ma": "CAP", "rx": "CẤP NƯỚC"}, {"ma": "GIO", "rx": "ĐIỀU HOÀ"}, {"ma": "CHAY", "rx": "CHỮA CHÁY"}]
+  },
+  "he": [
+    {"ma": "WP", "bo_mon": "THOAT", "mo_ta": "WASTE PIPE / ỐNG THOÁT NƯỚC", "mau": "#2F5D8A", "vai": "theo_mang", "luat": [{"lop_rx": "^ONG-THAI$"}, {"mau_rgb": ["#0000FF"]}]},
+    {"ma": "SP", "bo_mon": "THOAT", "mo_ta": "SOIL PIPE / ỐNG THOÁT PHÂN", "mau": "#A61C3C", "vai": "ong_sp", "luat": [{"lop_rx": "^ONG-PHAN$"}, {"mau_rgb": ["#FF0000"]}]},
+    {"ma": "VP", "bo_mon": "THOAT", "mo_ta": "VENT PIPE / ỐNG THÔNG HƠI", "mau": "#3E8914", "vai": "thong_hoi", "luat": [{"lop_rx": "^ONG-HOI$"}, {"mau_rgb": ["#009900"]}]},
+    {"ma": "RP", "bo_mon": "THOAT", "mo_ta": "RAINWATER PIPE / ỐNG THOÁT NƯỚC MƯA", "mau": "#7A3FC2", "luat": [{"lop_rx": "^ONG-MUA$"}]},
+    {"ma": "LANH", "bo_mon": "CAP", "mo_ta": "COLD WATER PIPE / ỐNG NƯỚC LẠNH", "mau": "#1B9AAA", "dn_lop_rx": "-(\\d+)$", "luat": [{"lop_rx": "^CAP-LANH-"}]},
+    {"ma": "CHAY", "bo_mon": "CHAY", "mo_ta": "SPRINKLER PIPE / ỐNG CHỮA CHÁY", "luong": "Chữa cháy", "mau": "#D00000", "dn_lop_rx": "-(\\d+)$", "luat": [{"lop_rx": "^CHAY-"}]}
+  ],
+  "ky_hieu": [
+    {"ma": "pheu-a", "loai": "pheu", "ten": "phễu không bẫy", "kieu": "FD", "co_bay": false, "khop": "khoi", "dem": {"LWPOLYLINE": 2, "ARC": 12, "LINE": 12}, "chu": ["FD"]},
+    {"ma": "pheu-b", "loai": "pheu", "ten": "phễu có bẫy", "kieu": "FT", "co_bay": true, "khop": "khoi", "dem": {"LWPOLYLINE": 2, "ARC": 13, "LINE": 13}, "chu": ["FT"]},
+    {"ma": "ong-dung", "loai": "dau_ong", "ten": "đầu ống đứng", "khop": "khoi", "dem": {"CIRCLE": 1, "ARC": 2, "HATCH": 1}},
+    {"ma": "mui-ten", "loai": "mui_ten", "ten": "mũi tên hướng chảy", "khop": "khoi", "dem": {"LWPOLYLINE": 1, "HATCH": 1}},
+    {"ma": "thong-tac", "loai": "thong_tac", "ten": "thông tắc", "khop": "net_roi", "dai_mm": [90, 130], "cach_mm": 45, "sai_so_mm": 3, "goc_do": 3, "chu": ["CO"]},
+    {"ma": "trich-thong-hoi", "loai": "thong_hoi", "ten": "điểm trích thông hơi", "khop": "vong_tron", "ban_kinh_mm": [20, 35], "lop_rx": "^PHU-KIEN$"},
+    {"ma": "ngat-net", "loai": "ngat_net", "ten": "ký hiệu ngắt nét", "khop": "duong_cong", "etype": "SPLINE", "dai_max_mm": 300}
+  ],
+  "thiet_bi": [
+    {"loai": "bon_cau", "ten": "bồn cầu", "rx": "BONCAU", "he": ["SP"]},
+    {"loai": "bon_tam", "ten": "bồn tắm", "rx": "BONTAM", "he": ["WP"]},
+    {"loai": "lavabo", "ten": "lavabo", "rx": "LAVABO", "he": ["WP"]},
+    {"loai": "sen", "ten": "sen tắm", "rx": "SEN", "gom_mm": 1500}
+  ],
+  "mang": {"bo_mon": ["THOAT"], "he_vao_pheu": ["WP"], "he_thong_hoi": ["VP"], "doc": 0.01},
+  "kien_truc": {
+    "lop_nen_rx": "^NEN-", "cua_rx": "^CUA-",
+    "vung_hatch": [{"lop_rx": "^NEN-COT$", "nghia": "be_tong"}, {"lop_rx": "^NEN-TUONG$", "nghia": "tuong"}],
+    "ten_phong": [{"co": ["bon_tam"], "ten": "phòng tắm"}, {"co": ["bon_cau"], "ten": "ngăn vệ sinh"}]
+  },
+  "khoang_tran": {"bo_mon_tang_tren": ["THOAT"], "ghi_chu_tren_san_rx": "TRÊN SÀN", "am_nen_day_ong_mm": 50},
+  "tang_dien_hinh": [{"tang": [12, 13], "nguon": "bản vẽ mẫu: hai tầng khai giống nhau"}],
+  "chong_he": {"vat_lieu": "pp", "bao_mm": 120, "khe_mm": 25, "od_mm": {"CAP": {"20": 25}}},
+  "vat_the": [{"ma": "GIO-HOI", "ten": "ống gió hồi", "bo_mon": "GIO", "lop_rx": "^GIO-HOI$", "hinh": "da_giac", "nua_cao_mm": 100, "mau": "#6C8EBF"},
+             {"ma": "GIO-THAI", "ten": "ống gió thải", "bo_mon": "GIO", "lop_rx": "^GIO-THAI$", "hinh": "hop_cheo", "mau": "#76A5AF"}]
+}

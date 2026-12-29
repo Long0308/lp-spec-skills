@@ -5,6 +5,7 @@
 **So sánh bản vẽ, bốc khối lượng, bản shop CAD và báo giá BIM: bộ skill cho Claude, Codex, Cursor**
 
 ![lp-spec-qltk 0.6.2](https://img.shields.io/badge/lp--spec--qltk-0.6.2-0B4FD9)
+![lp-xref-mep 1.1.1](https://img.shields.io/badge/lp--xref--mep-1.1.1-0B4FD9)
 ![lp-spec-baogia](https://img.shields.io/badge/lp--spec--baogia-b%C3%A1o%20gi%C3%A1%20BIM-3E8914)
 ![python 3.11 đến 3.13](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.13-3776AB)
 ![pdf PyMuPDF 1.27](https://img.shields.io/badge/pdf-PyMuPDF%201.27-0B4FD9)
@@ -37,6 +38,7 @@ Hai nhóm skill, dùng trong Claude, Codex, Cursor hoặc chạy thẳng bằng 
 | Skill | Làm gì |
 |---|---|
 | [`lp-spec-qltk`](lp-spec-qltk/) | So sánh hai bộ phát hành bản vẽ (PDF, DWG, DXF), đánh dấu chỗ thay đổi, bốc khối lượng sơ bộ trên bản vẽ, dựng bản shop điện dạng CAD, kiểm soát thiết kế kiến trúc |
+| [`lp-xref-mep`](lp-spec-qltk/skill-con/lp-xref-mep/SKILL.md), skill con của `lp-spec-qltk` | Từ bản vẽ CAD cả tầng dựng xref từng căn hộ (nhiều hệ trong một DWG) và hành lang; kiểm từng đối tượng với bản nguồn; có bản phát hành mới thì chỉ ra đúng những bộ phải dựng lại. Cần AutoCAD bản đầy đủ |
 | [`lp-spec-baogia`](lp-spec-baogia/) | Từ gói hồ sơ bản vẽ lập file Excel báo giá công tác BIM: phạm vi theo LOD, điều khoản, lộ trình, thanh toán theo đợt, kèm trang web tương tác cùng số |
 | [`pdf-drawing-extract`](pdf-drawing-extract/) | Trích chữ, nhãn và nét có toạ độ từ PDF bản vẽ mà không dùng AI; đưa PDF vector về toạ độ CAD (DXF), OCR theo ô chạy trên máy, kiểm chồng với DWG |
 
@@ -104,6 +106,8 @@ Gắn xong thì thoát hẳn ứng dụng rồi mở lại. Chi tiết từng b�
 | Dòng lệnh | `python -m lpspec chay --old <thư mục cũ> --new <thư mục mới>` |
 | Trang web trên máy | `MO-TRANG-WEB.cmd`, kèm REST `/v1` |
 | Trong Claude, Codex, Cursor | gõ `/lp-spec-qltk` rồi đưa hai đường dẫn thư mục |
+| Làm xref căn hộ, hành lang | gõ `/lp-xref-mep`, hoặc `python -m lpspec xref --help` |
+| Đọc mặt bằng cơ điện một căn | `python -m lpspec mat-bang doc-can --help` |
 
 Kết quả của bộ hồ sơ mẫu, mở xem ngay trên trình duyệt: [báo cáo so sánh](https://long0308.github.io/lp-spec-skills/vi-du/bao-cao.html), [thẻ từng điểm](https://long0308.github.io/lp-spec-skills/vi-du/so-sanh-tung-diem.html), [so sánh CAD](https://long0308.github.io/lp-spec-skills/vi-du/so-sanh-cad.html), [khối lượng](https://long0308.github.io/lp-spec-skills/vi-du/khoi-luong.html), [bốc điện và bản shop](https://long0308.github.io/lp-spec-skills/vi-du/dien/index.html).
 
@@ -134,6 +138,7 @@ Vài câu lệnh mẫu, bản đủ ở [docs/HUONG-DAN-PROMPT.pdf](docs/HUONG-D
 - `/lp-spec-qltk so sánh bộ cũ ở D:\HoSo\Cu với bộ mới ở D:\HoSo\Moi, liệt kê tờ đổi nhiều nhất`
 - `/lp-spec-qltk bốc mét ống chữa cháy tầng 5 của bộ mới`
 - `/lp-spec-qltk dựng bản shop điện cho tờ E-105`
+- `/lp-xref-mep lập hồ sơ cho dự án ở D:\HoSo\CAD, rồi dựng thử một căn tầng 5`
 - `/lp-spec-baogia lập báo giá BIM cho gói hồ sơ ở D:\HoSo\Moi theo dự án mẫu`
 
 ## Kiến trúc
@@ -178,6 +183,8 @@ flowchart LR
     P --> S4[điện<br/>thiết bị, mạch, tuyến]
     S4 --> S6[bản shop CAD<br/>Model, layout, khung tên]
     P --> S5[kiểm soát kiến trúc]
+    XC[CAD kiến trúc và MEP cả tầng] --> XR[xref<br/>chọn, cắt, ghép, kiểm, giao]
+    XR --> XO[(DWG từng căn, hành lang<br/>kèm xref kiến trúc)]
     F[lpfast · Rust<br/>đọc nét nhanh] --> K
     PR[(profiles/<br/>quy định theo dự án)] --> P
     PR --> S6
@@ -251,11 +258,13 @@ Cả hai không nằm trong kho này; `CAI-DAT.cmd` tải đúng bản đã ghim
 
 ## Đã đo được gì
 
-Số dưới đây đo trên chính bản trong kho này, ngày 28/12/2026.
+Số dưới đây đo trên chính bản trong kho này, ngày 28 và 29/12/2026.
 
 | Hạng mục | Kết quả |
 |---|---|
-| Bộ thử lõi `lp-spec-qltk` | 234/234 ca đạt |
+| Bộ thử lõi `lp-spec-qltk` | 237/237 ca đạt |
+| Cổng xref (`cong/gauntlet_xref.py`, dự án mẫu tự tạo, cần AutoCAD) | 61/61 mục đạt, gồm 15 lỗi cấy đều bị bắt |
+| Cổng đọc mặt bằng cơ điện (`cong/gauntlet_mat_bang.py`, bản vẽ mẫu tự tạo) | 67/67 lỗi cấy bị bắt |
 | Bộ thử `lp-spec-baogia` | 438 ca đạt, 5 bỏ qua; 202 ca không chạy được vì cần số liệu dự án thật không có trong kho |
 | Bộ thử `pdf-drawing-extract` | 17/17 ca đạt (phần đối chiếu tên hệ); lệnh `pdf_to_cad.py` chưa chạy lại trên bản trong kho |
 | Quét khoá và tên riêng trước khi đưa lên | không thấy khoá nào |
@@ -268,6 +277,7 @@ Chưa đo: cài từ kho này trên một máy sạch, chạy trên Linux và ma
 - Kho không kèm số liệu của dự án thật. `lp-spec-baogia` chỉ có hai dự án mẫu (`mau`, `mau2`); ba tệp thử dựa trên số liệu dự án thật đã được bỏ ra.
 - Bảng đơn giá, điều khoản tham chiếu và nội dung sổ tay BIM của đơn vị không có trong kho. Bạn tự nhập đơn giá của mình vào `du_an/<mã>.py`.
 - Mẫu tên lớp, tiền tố mã thiết bị và mẫu khung tên trong `lp-spec-qltk/profiles/` đo trên một dự án. Hồ sơ mới cần dò lại.
+- `lp-xref-mep`: độ dời để link vào Revit được tính và in sẵn trong từng khung, nhưng chưa thử link trên Revit thật. Thử một căn trước khi làm cả loạt.
 - Khối lượng chỉ gồm tuyến nằm ngang trên mặt bằng, chưa có ống đứng, chưa nhân số tầng.
 - Bước `truc-dung` (đọc sơ đồ trục đứng theo từng khoảng tầng) còn thử nghiệm: mới kiểm trên PDF tự dựng, chưa đối chiếu với bản vẽ thật, và chưa nằm trong lệnh `chay`.
 - Bản shop điện: nhãn về tủ và đọc sơ đồ nguyên lý chưa làm; mặt cắt tường cần người dùng cho chiều cao tầng.

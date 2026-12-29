@@ -352,6 +352,191 @@ def riser_stacks(job: str, key: str = "", side: str = "", system: str = "") -> d
     return {"reason": reason, "n_sheets": len(sheets), "n_stacks": len(stacks), "sheets": sheets, "stacks": stacks}
 
 
+# ------------------------------------------------------------------ đọc mặt bằng cơ điện theo căn (bước mat-bang; không gắn với hồ sơ so sánh)
+
+PLAN_OPS = {"doc-can": "plan_read", "doc-du-an": "plan_project", "doc-lai": "plan_load", "liet-ke": "plan_list", "cho-de": "plan_overlaps", "truc": "plan_risers",
+            "ghep-so-do": "plan_link_schematic", "hoc-ky-hieu": "plan_learn_symbol"}      # tên thao tác (dòng lệnh mat-bang <tên>, REST /v1/mat-bang/<tên>) -> hàm; MCP là qltk_<tên hàm>
+
+
+def _plan(fn, *args, **kwargs):
+    """Gọi plan_store, đổi lỗi thường gặp sang mã lỗi của lớp dịch vụ."""
+    try:
+        return fn(*args, **kwargs)
+    except FileNotFoundError as exc:
+        raise ServiceError("not_found", str(exc)) from exc
+    except (ValueError, KeyError, TypeError) as exc:                     # JSONDecodeError và lỗi mẫu chữ (re.error không phải ValueError) xem dưới
+        raise ServiceError("bad_request", f"{exc}" if isinstance(exc, ValueError) else f"{type(exc).__name__}: {exc}") from exc
+    except re.error as exc:
+        raise ServiceError("bad_request", f"mẫu chữ trong hồ sơ sai: {exc}") from exc
+    except (RuntimeError, OSError) as exc:
+        raise ServiceError("failed", f"{type(exc).__name__}: {exc}") from exc
+
+
+def plan_read(source: str, profile: str, project: str = "du-an", unit: str = "", store: str = "", page: int = 1, mm_pt: float | None = None, material: str = "", size_table: str = "",
+              colour_table: str = "", force: bool = False) -> dict:
+    """Đọc mặt bằng cơ điện của MỘT căn (.dwg, .dxf không mở AutoCAD, hoặc .pdf) thành JSON nút + cạnh, ba bản vẽ SVG, cất vào kho theo dự án.
+
+    profile: hồ sơ dự án (lớp → hệ, ký hiệu, nền), mẫu ở profiles/mat-bang/mau.json. material + size_table: bảng cỡ theo vật liệu; bỏ trống thì cỡ dựng để trống.
+    mm_pt: số mm thật của một điểm PDF. Trả tóm tắt, cảnh báo và đường dẫn tệp; nội dung đầy đủ lấy bằng plan_load."""
+    from . import plan_store
+    paths = [local_path(v, k) for v, k in ((source, "source"), (profile, "profile"), (store, "store"), (size_table, "size_table"), (colour_table, "colour_table"))]
+    return _plan(plan_store.read, paths[0], paths[1], project, unit, paths[2], page, mm_pt, material, paths[3], paths[4], force)
+
+
+def plan_project(schedule: str, only: list | None = None, force: bool = False, workers: int = 3) -> dict:
+    """Đọc mọi căn của một dự án theo tệp tiến độ (mã căn, thư mục, thứ tự, ngày, trục dùng chung), rồi đối chiếu các căn chung trục, ghi chỉ mục và bảng tầng.
+    Căn đọc hỏng được ghi nguyên văn lỗi, các căn khác vẫn chạy. only: chỉ các mã căn này."""
+    from . import plan_store
+    return _plan(plan_store.run_project, local_path(schedule, "schedule"), only or None, force, workers)
+
+
+def plan_load(project: str, unit: str, store: str = "", system: str = "", kind: str = "", full: bool = False) -> dict:
+    """Đọc lại một căn đã cất, không đọc lại CAD. system: chỉ hệ này; kind: chỉ loại nút này (doan_tuyen, pheu, truc_riser, thiet_bi, phong, tuong…); full: cả tài liệu.
+    Không chọn gì thì trả tóm tắt. Luôn có nguon_da_doi: true nghĩa là bản vẽ đã khác lần đọc, phải đọc lại trước khi dùng để dựng."""
+    from . import plan_store
+    doc = _plan(plan_store.load, project, unit, local_path(store, "store"))
+    if full or system or kind:
+        return plan_store.pick(doc, system, kind)
+    return {**plan_store.brief(doc, plan_store.folder(project, store)), "nguon_da_doi": doc["nguon_da_doi"], "cho_nguoi_quyet": doc["cho_nguoi_quyet"], "chieu_dai_ve_truc": doc["chieu_dai_ve_truc"]}
+
+
+def plan_list(project: str, store: str = "") -> list:
+    """Các căn đã đọc của một dự án: tầng, số nét từng hệ, số trục, số chỗ đè, bản vẽ đã đổi hay chưa."""
+    from . import plan_store
+    return _plan(plan_store.units, project, local_path(store, "store"))
+
+
+def plan_overlaps(project: str, unit: str, store: str = "", limit_mm: float | None = None) -> dict:
+    """Bản chồng các hệ của một căn trong khoang trần đang xét, ba loại: trung_lan (song song chồng lên nhau: lỗi, kể cả khác cao độ), giao_cat (được phép, chờ cao độ,
+    kèm chênh tim tối thiểu), sat (song song khác làn nhưng gần: cảnh báo). limit_mm: chỉ giữ cặp sát nhau có mép–mép dưới mức này. Chưa có cao độ, phải nói rõ khi trả lời."""
+    from . import plan_store
+    doc = _plan(plan_store.load, project, unit, local_path(store, "store"))
+    k = doc["khoang_ho"]
+    near = [t for t in k["sat"] if limit_mm is None or (t["mep_mep"] is not None and t["mep_mep"] < limit_mm)]
+    return {"can": doc["key"]["can"], "nguon_da_doi": doc["nguon_da_doi"], **{x: k[x] for x in ("khoang_tran_xet", "thoat_dung_chung", "gia_dinh", "vat_lieu_gia_dinh", "co_cao_do", "canh_bao_cao_do", "trung_lan", "giao_cat")}, "sat": near,
+            "de_tim_tim": [n for n in doc["nodes"] if n["type"] == "cho_de"]}
+
+
+def plan_risers(project: str, unit: str, store: str = "") -> dict:
+    """Trục đứng của một căn kèm lý do nhận, hộp trục, tuyến kéo về từng trục, hướng từ từng điểm đấu về trục, và mạng nào không về trục."""
+    from . import plan_store
+    doc = _plan(plan_store.load, project, unit, local_path(store, "store"))
+    by = {n["id"]: n for n in doc["nodes"]}
+    pulls = Counter(e["to"] for e in doc["edges"] if e["type"] == "keo_ve_riser")
+    return {"can": doc["key"]["can"], "nguon_da_doi": doc["nguon_da_doi"], "truc": [{**n, "so_doan_keo_ve": pulls[n["id"]]} for n in doc["nodes"] if n["type"] == "truc_riser"], "hop_truc": [n for n in doc["nodes"] if n["type"] == "hop_truc"],
+            "huong_ve_truc": [{"tu": by[e["from"]]["type"], "xy": by[e["from"]]["xy"], "he": by[e["from"]]["he"], **{k: e[k] for k in ("to", "vecto", "thang_mm", "theo_ong_mm", "tuong_chan")}} for e in doc["edges"] if e["type"] == "huong_ve_truc"],
+            "khong_ve_truc": [w["chu"] for w in doc["canh_bao"] if w["ma"] == "khong_ve_truc"], "so_do": doc.get("so_do") or {"trang_thai": "chưa ghép sơ đồ nguyên lý (plan_link_schematic)"}}
+
+
+def plan_link_schematic(project: str, unit: str, pdf: str = "", job: str = "", shaft: str = "", store: str = "") -> dict:
+    """Ghép trục đứng của một căn với trục trên sơ đồ nguyên lý, theo hệ, tầng và tên trục. Đầu vào: pdf (tệp sơ đồ) hoặc job (hồ sơ đã chạy bước truc-dung).
+    Nhiều trục cùng hợp thì ghi hết ở trạng thái nhieu_ung_vien, không chọn hộ."""
+    from . import plan_store
+    if job:
+        job_dir(job)
+    return _plan(plan_store.link_schematic, project, unit, local_path(pdf, "pdf"), job, shaft, local_path(store, "store"))
+
+
+def plan_learn_symbol(source: str, profile: str, kind: str, handle: str = "", x: float | None = None, y: float | None = None, code: str = "", words: list | None = None, page: int = 1,
+                      mm_pt: float | None = None) -> dict:
+    """Học dấu hiệu hình của một ký hiệu mẫu người dùng chỉ (handle, hoặc toạ độ x, y trên bản vẽ). kind: pheu | dau_ong | thong_tac | thong_hoi | ngat_net | mui_ten.
+    Trả dòng để dán vào ky_hieu của hồ sơ và số chỗ trên bản vẽ khớp dấu hiệu đó. Không tự ghi vào hồ sơ."""
+    from . import plan_store
+    return _plan(plan_store.learn, local_path(source, "source"), local_path(profile, "profile"), kind, handle, x, y, code, words, page, mm_pt)
+
+
+# ------------------------------------------------------------------ dựng xref căn hộ, hành lang (gói con lpspec.xref; không gắn với hồ sơ so sánh)
+
+XREF_OPS = {"kiem-may": "xref_health", "tao-ho-so": "xref_new_profile", "ho-so": "xref_info", "liet-ke": "xref_items", "xem": "xref_scan", "khung-cat": "xref_clips", "dung": "xref_build", "kiem": "xref_check",
+            "giao": "xref_deliver", "mat-bang": "xref_floor", "so-sanh": "xref_compare", "moc": "xref_baseline", "cap-nhat": "xref_review", "chap-nhan": "xref_accept"}      # REST /v1/xref/<tên> -> hàm; MCP là qltk_<tên hàm>; dòng lệnh `xref <tên>`
+_xref_lock = threading.Lock()             # kho mảnh cắt và thư mục tạm của một dự án dùng chung: trong một tiến trình chỉ một việc xref chạy tại một lúc
+
+
+def _xref(profile: str, call, root: str = ""):
+    """Mở hồ sơ dự án rồi gọi XrefMep; lỗi hồ sơ -> bad_request, AutoCAD hỏng -> failed."""
+    where, base = local_path(profile, "profile"), local_path(root, "root")
+
+    def run():
+        from .xref.service import XrefMep
+        with _xref_lock:
+            return call(XrefMep(where, base or None))
+    return _plan(run)
+
+
+def xref_health() -> dict:
+    """Máy này đủ AutoCAD (bản đầy đủ) và thư viện để dựng xref chưa, có sẵn những hồ sơ dự án nào."""
+    from .xref.service import XrefMep
+    return XrefMep.health()
+
+
+def xref_new_profile(name: str, root: str) -> dict:
+    """Tạo hồ sơ dự án trống cho thư mục CAD `root`, đặt trong thư mục hồ sơ xref (ngoài skill). Không ghi đè hồ sơ đã có."""
+    from .xref import service as xref
+    return {"profile": _plan(xref.new_profile, name, local_path(root, "root"))}
+
+
+def xref_info(profile: str, root: str = "") -> dict:
+    """Thông tin hồ sơ dự án và kết quả soát: tệp nguồn, vùng cắt, gốc toạ độ, tệp thành phẩm trùng nhau. Đọc hết `problems`, `warnings` trước khi dựng."""
+    return _xref(profile, lambda x: {**x.info(), **x.validate()}, root)
+
+
+def xref_items(profile: str, set_name: str, only: list | None = None) -> list:
+    """Các mục của một bộ (can-ho, hanh-lang…), mục nào đã giao, mục nào không được đụng. only: mã hoặc mẫu có dấu *, ví dụ "31-33/*"."""
+    return _xref(profile, lambda x: x.items(set_name, only or None))
+
+
+def xref_scan(profile: str, file: str, plan: str = "") -> dict:
+    """Đọc một bản DWG trong hồ sơ: xref, điểm chèn, lớp, khối lớn; có `plan` thì tìm gốc của mặt bằng đó trong bản vẽ. Dùng khi lập hồ sơ dự án mới."""
+    return _xref(profile, lambda x: x.scan(file, plan or None))
+
+
+def xref_clips(profile: str, source: str) -> list:
+    """Khung XCLIP trong một nguồn đã khai: ranh từng căn của bản vẽ điển hình."""
+    return _xref(profile, lambda x: x.clips(source))
+
+
+def xref_build(profile: str, set_name: str, only: list) -> list:
+    """Dựng các mục vào thư mục làm việc: mỗi mục một DWG nhiều khung hệ và một xref kiến trúc đã cắt. Chưa ghi gì vào hồ sơ dự án. Phải nêu mục; tất cả thì ["*"]."""
+    if not only:
+        raise ServiceError("bad_request", 'nêu mục cần dựng trong only, ví dụ ["37/*"]; dựng hết thì ["*"]')
+    return _xref(profile, lambda x: x.build(set_name, only))
+
+
+def xref_check(profile: str, set_name: str, only: list | None = None, delivered: bool = False) -> list:
+    """Kiểm độc lập: đọc lại thành phẩm, so từng đối tượng với bản nguồn. delivered: kiểm bộ đang nằm trong hồ sơ dự án. Đạt mới giao được."""
+    return _xref(profile, lambda x: x.check(set_name, only or None, delivered))
+
+
+def xref_deliver(profile: str, set_name: str, only: list | None = None, replace: bool = False, confirm: bool = False) -> dict:
+    """Chép bộ đã kiểm đạt vào hồ sơ dự án. confirm=False chỉ liệt kê tệp sẽ chép. replace=True cho thay tệp đã có, bản cũ được cất trước."""
+    return _xref(profile, lambda x: x.deliver(set_name, only or None, replace, not confirm))
+
+
+def xref_floor(profile: str, plan: str, set_name: str = "", bind: bool = False) -> dict:
+    """Bản vẽ mặt bằng tổng thể một tầng: link xref sống, hoặc bản độc lập (bind). set_name: thêm một layout cho từng vùng của bộ đó."""
+    return _xref(profile, lambda x: x.floor(plan, set_name or None, bind))
+
+
+def xref_compare(profile: str, set_name: str, only: list | None = None, ref: str = "", title: str = "") -> dict:
+    """So một khu vực giữa các tầng theo từng hệ, xuất Excel và PDF. Các mục phải được dựng trước. ref: mục làm nền."""
+    return _xref(profile, lambda x: x.compare(set_name, only or None, ref or None, title or None))
+
+
+def xref_baseline(profile: str, replace: bool = False) -> dict:
+    """Ghi mốc nội dung hồ sơ hiện tại để lần phát hành sau biết đổi gì. Đã có mốc thì từ chối, trừ khi replace=True."""
+    return _xref(profile, lambda x: x.baseline(None, replace))
+
+
+def xref_review(profile: str, root: str = "") -> dict:
+    """So bản phát hành mới (thư mục CAD `root`) với mốc: tệp nguồn đổi, ĐÚNG những bộ phải dựng lại (`rebuild`), trang báo cáo HTML."""
+    return _xref(profile, lambda x: x.review(), root)
+
+
+def xref_accept(profile: str, root: str = "") -> dict:
+    """Sau khi đã dựng, kiểm, giao xong bản mới: lấy lần rà gần nhất làm mốc. Mốc cũ được cất lại."""
+    return _xref(profile, lambda x: x.accept(), root)
+
+
 def electrical_answers(job: str) -> dict:
     """Câu trả lời của người cho bước dien (tên ký hiệu, cao độ, số tầng, quy cách dây, hạng mục không bốc)."""
     from . import electrical_job

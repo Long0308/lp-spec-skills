@@ -37,6 +37,22 @@ Cửa vào CHUẨN HOÁ /v1 (bọc `lpspec.service`, cùng lõi với MCP và d�
   GET  /v1/jobs/{job}/chay                        lượt so sánh đang ở đâu: running | done | failed | ended | unknown, mã thoát, đoạn cuối nhật ký
   GET  /v1/jobs/{job}/phu-kien?key=&side=         phụ kiện suy từ mạng tuyến (co, tê, côn, chữ thập), ống mềm, bảo ôn, ống đứng: bảng tổng, hoặc từng cái của một tờ
   GET  /v1/jobs/{job}/truc-dung?key=&side=&system=  trục đứng trên sơ đồ nguyên lý: tên trục, mã hệ, cỡ theo từng khoảng tầng (dựng bằng bước truc-dung)
+  Đọc mặt bằng cơ điện theo căn (không gắn với job), tham số cùng tên với service.plan_* và dòng lệnh `mat-bang`:
+  POST /v1/mat-bang/doc-can {source, profile, project, unit, store, page, mm_pt, material, size_table, colour_table, force}   đọc một căn .dwg | .dxf | .pdf
+  POST /v1/mat-bang/doc-du-an {schedule, only, force, workers}     đọc cả dự án theo tệp tiến độ, đối chiếu trục dùng chung, ghi bảng tầng
+  GET  /v1/mat-bang/doc-lai?project=&unit=&store=&system=&kind=&full=   đọc lại một căn đã cất: tóm tắt, một hệ, một loại nút, hoặc cả tài liệu
+  GET  /v1/mat-bang/liet-ke?project=&store=       các căn đã đọc của dự án
+  GET  /v1/mat-bang/cho-de?project=&unit=&store=&limit_mm=   trùng làn (lỗi), giao cắt (chờ cao độ), cặp sát nhau trong khoang trần
+  GET  /v1/mat-bang/truc?project=&unit=&store=    trục đứng, hộp trục, hướng về trục, mạng không về trục
+  POST /v1/mat-bang/ghep-so-do {project, unit, pdf | job, shaft, store}   ghép trục với sơ đồ nguyên lý
+  POST /v1/mat-bang/hoc-ky-hieu {source, profile, kind, handle | x, y, code, words, page, mm_pt}   học dấu hiệu hình của một ký hiệu mẫu
+  Dựng xref căn hộ, hành lang (không gắn với job, cần AutoCAD bản đầy đủ), tham số cùng tên với service.xref_*:
+  GET  /v1/xref/kiem-may · POST /v1/xref/tao-ho-so {name, root} · GET /v1/xref/ho-so?profile=&root=
+  GET  /v1/xref/liet-ke?profile=&set_name=&only=   · GET /v1/xref/xem?profile=&file=&plan= · GET /v1/xref/khung-cat?profile=&source=
+  POST /v1/xref/dung {profile, set_name, only}     dựng vào thư mục làm việc · POST /v1/xref/kiem {…, delivered} so từng đối tượng với nguồn
+  POST /v1/xref/giao {profile, set_name, only, replace, confirm}   confirm=false chỉ liệt kê tệp sẽ chép
+  POST /v1/xref/mat-bang {profile, plan, set_name, bind} · POST /v1/xref/so-sanh {profile, set_name, only, ref, title}
+  POST /v1/xref/moc {profile, replace} · POST /v1/xref/cap-nhat {profile, root} · POST /v1/xref/chap-nhan {profile, root}
   GET  /v1/jobs/{job}/goi-xem?pdf=&cad=&max_mb=   gói xem nhẹ sẽ gồm gì: số tệp, dung lượng, tệp không kèm (chưa chép gì)
   POST /v1/jobs/{job}/goi-xem?pdf=&cad=&max_mb=&pages=  dựng gói xem nhẹ (trang HTML + ảnh, PDF tuỳ chọn: khong | nhe | day-du) và tệp zip
   GET  /v1/jobs/{job}/goi-xem/tai                 tải tệp zip của gói xem đã dựng
@@ -615,6 +631,224 @@ def v1_fittings(job: str, key: str = "", side: str = "new"):
 @v1.get("/jobs/{job}/truc-dung")
 def v1_riser_stacks(job: str, key: str = "", side: str = "", system: str = ""):
     return _v1_call(service.riser_stacks, job, key, side, system)
+
+
+class PlanReadBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    source: str
+    profile: str
+    project: str = "du-an"
+    unit: str = ""
+    store: str = ""
+    page: int = Field(1, ge=1)
+    mm_pt: float | None = Field(None, gt=0)
+    material: str = ""
+    size_table: str = ""
+    colour_table: str = ""
+    force: bool = False
+
+
+class PlanProjectBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    schedule: str
+    only: list[str] | None = None
+    force: bool = False
+    workers: int = Field(3, ge=1, le=16)
+
+
+class PlanSchematicBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    project: str
+    unit: str
+    pdf: str = ""
+    job: str = ""
+    shaft: str = ""
+    store: str = ""
+
+
+class PlanLearnBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    source: str
+    profile: str
+    kind: str
+    handle: str = ""
+    x: float | None = None
+    y: float | None = None
+    code: str = ""
+    words: list[str] | None = None
+    page: int = Field(1, ge=1)
+    mm_pt: float | None = Field(None, gt=0)
+
+
+@v1.post("/mat-bang/doc-can")
+def v1_plan_read(body: PlanReadBody):
+    return _v1_call(service.plan_read, **body.model_dump())
+
+
+@v1.post("/mat-bang/doc-du-an")
+def v1_plan_project(body: PlanProjectBody):
+    """Đợi xong mới trả: mười hai căn mất dưới một phút."""
+    return _v1_call(service.plan_project, **body.model_dump())
+
+
+@v1.get("/mat-bang/doc-lai")
+def v1_plan_load(project: str, unit: str, store: str = "", system: str = "", kind: str = "", full: bool = False):
+    return _v1_call(service.plan_load, project, unit, store, system, kind, full)
+
+
+@v1.get("/mat-bang/liet-ke")
+def v1_plan_list(project: str, store: str = ""):
+    return _v1_call(service.plan_list, project, store)
+
+
+@v1.get("/mat-bang/cho-de")
+def v1_plan_overlaps(project: str, unit: str, store: str = "", limit_mm: float | None = None):
+    return _v1_call(service.plan_overlaps, project, unit, store, limit_mm)
+
+
+@v1.get("/mat-bang/truc")
+def v1_plan_risers(project: str, unit: str, store: str = ""):
+    return _v1_call(service.plan_risers, project, unit, store)
+
+
+@v1.post("/mat-bang/ghep-so-do")
+def v1_plan_link_schematic(body: PlanSchematicBody):
+    return _v1_call(service.plan_link_schematic, **body.model_dump())
+
+
+@v1.post("/mat-bang/hoc-ky-hieu")
+def v1_plan_learn_symbol(body: PlanLearnBody):
+    return _v1_call(service.plan_learn_symbol, **body.model_dump())
+
+
+class XrefProfileBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    name: str = Field(min_length=1)
+    root: str = Field(min_length=1)
+
+
+class XrefItemsBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    set_name: str
+    only: list[str] = Field(min_length=1)
+
+
+class XrefCheckBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    set_name: str
+    only: list[str] | None = None
+    delivered: bool = False
+
+
+class XrefDeliverBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    set_name: str
+    only: list[str] | None = None
+    replace: bool = False
+    confirm: bool = False
+
+
+class XrefFloorBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    plan: str
+    set_name: str = ""
+    bind: bool = False
+
+
+class XrefCompareBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    set_name: str
+    only: list[str] | None = None
+    ref: str = ""
+    title: str = ""
+
+
+class XrefBaselineBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    replace: bool = False
+
+
+class XrefReleaseBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    profile: str
+    root: str = ""
+
+
+@v1.get("/xref/kiem-may")
+def v1_xref_health():
+    return _v1_call(service.xref_health)
+
+
+@v1.post("/xref/tao-ho-so")
+def v1_xref_new_profile(body: XrefProfileBody):
+    return _v1_call(service.xref_new_profile, **body.model_dump())
+
+
+@v1.get("/xref/ho-so")
+def v1_xref_info(profile: str, root: str = ""):
+    return _v1_call(service.xref_info, profile, root)
+
+
+@v1.get("/xref/liet-ke")
+def v1_xref_items(profile: str, set_name: str, only: str = ""):
+    return _v1_call(service.xref_items, profile, set_name, [only] if only else None)
+
+
+@v1.get("/xref/xem")
+def v1_xref_scan(profile: str, file: str, plan: str = ""):
+    return _v1_call(service.xref_scan, profile, file, plan)
+
+
+@v1.get("/xref/khung-cat")
+def v1_xref_clips(profile: str, source: str):
+    return _v1_call(service.xref_clips, profile, source)
+
+
+@v1.post("/xref/dung")
+def v1_xref_build(body: XrefItemsBody):
+    """Đợi xong mới trả. Làm cả loạt thì gọi từng nhóm tầng."""
+    return _v1_call(service.xref_build, **body.model_dump())
+
+
+@v1.post("/xref/kiem")
+def v1_xref_check(body: XrefCheckBody):
+    return _v1_call(service.xref_check, **body.model_dump())
+
+
+@v1.post("/xref/giao")
+def v1_xref_deliver(body: XrefDeliverBody):
+    return _v1_call(service.xref_deliver, **body.model_dump())
+
+
+@v1.post("/xref/mat-bang")
+def v1_xref_floor(body: XrefFloorBody):
+    return _v1_call(service.xref_floor, **body.model_dump())
+
+
+@v1.post("/xref/so-sanh")
+def v1_xref_compare(body: XrefCompareBody):
+    return _v1_call(service.xref_compare, **body.model_dump())
+
+
+@v1.post("/xref/moc")
+def v1_xref_baseline(body: XrefBaselineBody):
+    return _v1_call(service.xref_baseline, **body.model_dump())
+
+
+@v1.post("/xref/cap-nhat")
+def v1_xref_review(body: XrefReleaseBody):
+    return _v1_call(service.xref_review, **body.model_dump())
+
+
+@v1.post("/xref/chap-nhan")
+def v1_xref_accept(body: XrefReleaseBody):
+    return _v1_call(service.xref_accept, **body.model_dump())
 
 
 @v1.get("/jobs/{job}/goi-xem")

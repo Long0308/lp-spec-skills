@@ -151,6 +151,162 @@ def qltk_riser_stacks(job: str, key: str = "", side: str = "", system: str = "")
 
 
 @mcp.tool()
+def qltk_plan_read(source: str, profile: str, project: str = "du-an", unit: str = "", store: str = "", page: int = 1, mm_pt: float | None = None, material: str = "",
+                   size_table: str = "", colour_table: str = "", force: bool = False) -> dict:
+    """Đọc MỘT mặt bằng cơ điện của căn hộ (.dwg, .dxf không cần mở AutoCAD, hoặc .pdf): tuyến từng hệ, nhãn cỡ, phễu, thông tắc, thiết bị, trục đứng, hướng chảy, mã tuyến, chỗ đè, phòng và tường.
+    profile là hồ sơ dự án (JSON: lớp nào là hệ nào, dấu hiệu ký hiệu); chưa có thì hỏi người dùng, mẫu ở profiles/mat-bang/mau.json. Chưa chọn vật liệu thì để trống material: KHÔNG tự chọn hộ.
+    Trả tóm tắt, cảnh báo và đường dẫn JSON, SVG. Số có do_chac = "suy" là suy ra, phải nói rõ khi trả lời."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.plan_read, source, profile, project, unit, store, page, mm_pt, material, size_table, colour_table, force)
+
+
+@mcp.tool()
+def qltk_plan_project(schedule: str, only: list[str] | None = None, force: bool = False, workers: int = 3) -> dict:
+    """Đọc mọi căn của một dự án theo tệp tiến độ (JSON: mã căn, thư mục, thứ tự, ngày, trục dùng chung), đối chiếu các căn chung trục, ghi bảng tầng. Căn hỏng nằm ở `hong` kèm lỗi nguyên văn."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.plan_project, schedule, only, force, workers)
+
+
+@mcp.tool()
+def qltk_plan_load(project: str, unit: str, store: str = "", system: str = "", kind: str = "", full: bool = False) -> dict:
+    """Đọc lại một căn đã cất. Để trống system, kind: tóm tắt và chiều dài ống về trục. system = mã hệ (WP, SP…), kind = loại nút (doan_tuyen, pheu, thiet_bi, truc_riser, phong, tuong, cho_xuyen_tuong…).
+    full=True trả cả tài liệu, có thể vài MB. nguon_da_doi = true: bản vẽ đã khác lần đọc, đọc lại trước khi dùng."""
+    return _call(service.plan_load, project, unit, store, system, kind, full)
+
+
+@mcp.tool()
+def qltk_plan_list(project: str, store: str = "") -> dict:
+    """Các căn đã đọc của một dự án: tầng, số nét từng hệ, số trục, số chỗ đè, bản vẽ đã đổi chưa. Gọi trước qltk_plan_load để biết mã căn."""
+    return _call(service.plan_list, project, store)
+
+
+@mcp.tool()
+def qltk_plan_overlaps(project: str, unit: str, store: str = "", limit_mm: float | None = None) -> dict:
+    """Bản chồng các hệ trong khoang trần đang xét: trung_lan (hai tuyến song song trục X hoặc Y chồng lên nhau: LỖI kể cả khác cao độ), giao_cat (cắt nhau: được phép, chờ cao độ,
+    kèm chenh_tim_toi_thieu_mm), sat (song song gần nhau: cảnh báo). limit_mm lọc cặp sát. CHƯA có cao độ; đọc `gia_dinh` (ống thoát trong trần tầng N là của tầng N+1) và nói lại cho người dùng."""
+    return _call(service.plan_overlaps, project, unit, store, limit_mm)
+
+
+@mcp.tool()
+def qltk_plan_risers(project: str, unit: str, store: str = "") -> dict:
+    """Trục đứng của một căn kèm lý do nhận, hộp trục, hướng từ từng điểm đấu ống về trục cùng hệ, các tường chắn, và mạng nào không về trục trong căn."""
+    return _call(service.plan_risers, project, unit, store)
+
+
+@mcp.tool()
+def qltk_plan_link_schematic(project: str, unit: str, pdf: str = "", job: str = "", shaft: str = "", store: str = "") -> dict:
+    """Ghép trục đứng của căn với trục trên sơ đồ nguyên lý theo hệ, tầng, tên trục. Đưa đúng một nguồn: pdf (tệp sơ đồ) hoặc job (hồ sơ đã chạy truc-dung).
+    trang_thai: khop | nhieu_ung_vien | khong_thay. nhieu_ung_vien thì nêu hết cho người dùng chọn, đừng chọn hộ."""
+    return _call(service.plan_link_schematic, project, unit, pdf, job, shaft, store)
+
+
+@mcp.tool()
+def qltk_plan_learn_symbol(source: str, profile: str, kind: str, handle: str = "", x: float | None = None, y: float | None = None, code: str = "", words: list[str] | None = None,
+                           page: int = 1, mm_pt: float | None = None) -> dict:
+    """Học dấu hiệu hình của một ký hiệu mẫu người dùng chỉ bằng handle hoặc toạ độ x, y trên bản vẽ. kind: pheu | dau_ong | thong_tac | thong_hoi | ngat_net | mui_ten.
+    Trả dòng dấu hiệu để thêm vào ky_hieu của hồ sơ và số chỗ khớp trên bản vẽ; so số đó với số người dùng đếm trước khi dùng."""
+    return _call(service.plan_learn_symbol, source, profile, kind, handle, x, y, code, words, page, mm_pt)
+
+
+@mcp.tool()
+def qltk_xref_health() -> dict:
+    """Máy này đủ AutoCAD bản đầy đủ và thư viện để dựng xref căn hộ, hành lang chưa; kèm tên các hồ sơ dự án có sẵn. Gọi đầu tiên trong nhóm qltk_xref_*."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_health)
+
+
+@mcp.tool()
+def qltk_xref_new_profile(name: str, root: str) -> dict:
+    """Tạo hồ sơ dự án xref trống cho thư mục CAD root. Sau đó phải khai mặt bằng, nguồn, vùng cắt theo skill-con/lp-xref-mep/references/ho-so-du-an.md; không đoán gốc toạ độ hay ranh căn."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_new_profile, name, root)
+
+
+@mcp.tool()
+def qltk_xref_info(profile: str, root: str = "") -> dict:
+    """Hồ sơ dự án xref có những bộ nào, và kết quả soát. Có `problems` thì chưa dựng được; `warnings` phải nói lại cho người dùng."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_info, profile, root)
+
+
+@mcp.tool()
+def qltk_xref_items(profile: str, set_name: str, only: list[str] | None = None) -> dict:
+    """Các mục của một bộ (can-ho, hanh-lang), mục nào đã giao, mục nào không được đụng. only nhận mẫu có dấu *, ví dụ "31-33/*"."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_items, profile, set_name, only)
+
+
+@mcp.tool()
+def qltk_xref_scan(profile: str, file: str, plan: str = "") -> dict:
+    """Đọc một bản DWG trong hồ sơ: xref, điểm chèn, lớp, khối lớn; có plan thì tìm gốc của mặt bằng đó. Dùng khi lập hồ sơ dự án mới."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_scan, profile, file, plan)
+
+
+@mcp.tool()
+def qltk_xref_clips(profile: str, source: str) -> dict:
+    """Khung XCLIP trong một nguồn đã khai: ranh từng căn của bản vẽ điển hình."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_clips, profile, source)
+
+
+@mcp.tool()
+def qltk_xref_build(profile: str, set_name: str, only: list[str]) -> dict:
+    """Dựng các mục vào thư mục làm việc, CHƯA ghi vào hồ sơ dự án. Làm thử một mục và cho người dùng xem PDF in thử trước khi dựng cả loạt. `notes` phải đọc lại cho người dùng."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_build, profile, set_name, only)
+
+
+@mcp.tool()
+def qltk_xref_check(profile: str, set_name: str, only: list[str] | None = None, delivered: bool = False) -> dict:
+    """Kiểm độc lập từng đối tượng của thành phẩm với bản nguồn. `missed` là ghi chú trong vùng chưa khung nào lấy: phải giải thích được từng cái. Đạt mới giao được."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_check, profile, set_name, only, delivered)
+
+
+@mcp.tool()
+def qltk_xref_deliver(profile: str, set_name: str, only: list[str] | None = None, replace: bool = False, confirm: bool = False) -> dict:
+    """Chép bộ đã kiểm đạt vào hồ sơ dự án. confirm=False chỉ liệt kê: luôn gọi vậy trước, cho người dùng xem danh sách. Chỉ đặt confirm=True, và replace=True (thay tệp đã giao, bản cũ được cất), khi người dùng đã đồng ý."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_deliver, profile, set_name, only, replace, confirm)
+
+
+@mcp.tool()
+def qltk_xref_floor(profile: str, plan: str, set_name: str = "", bind: bool = False) -> dict:
+    """Bản vẽ mặt bằng tổng thể một tầng, link xref sống hoặc bản độc lập (bind). Có set_name thì thêm một layout cho từng vùng của bộ đó."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_floor, profile, plan, set_name, bind)
+
+
+@mcp.tool()
+def qltk_xref_compare(profile: str, set_name: str, only: list[str] | None = None, ref: str = "", title: str = "") -> dict:
+    """So một khu vực (thường là hành lang) giữa các tầng theo từng hệ, xuất Excel và PDF. Các mục phải được dựng trước."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_compare, profile, set_name, only, ref, title)
+
+
+@mcp.tool()
+def qltk_xref_baseline(profile: str, replace: bool = False) -> dict:
+    """Ghi mốc nội dung hồ sơ hiện tại, làm TRƯỚC khi có bản phát hành mới. Đã có mốc thì từ chối; replace=True chỉ khi người dùng đồng ý bỏ mốc cũ."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_baseline, profile, replace)
+
+
+@mcp.tool()
+def qltk_xref_review(profile: str, root: str = "") -> dict:
+    """So bản phát hành mới (thư mục CAD root) với mốc: tệp nguồn đổi, đúng những bộ phải dựng lại, đường dẫn trang báo cáo."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_review, profile, root)
+
+
+@mcp.tool()
+def qltk_xref_accept(profile: str, root: str = "") -> dict:
+    """Lấy lần rà gần nhất làm mốc mới, mốc cũ được cất. Chỉ gọi khi bản mới đã dựng, kiểm, giao xong."""
+    with contextlib.redirect_stdout(sys.stderr):
+        return _call(service.xref_accept, profile, root)
+
+
+@mcp.tool()
 def qltk_view_pack(job: str, pdf: str = "khong", cad: bool = False, max_mb: float = 25.0, dry_run: bool = False) -> dict:
     """Gói xem nhẹ của một hồ sơ để gửi người khác mở xem: chỉ trang HTML và tệp trang cần, bỏ tệp trung gian.
     pdf: "khong" chỉ xem trang (nhẹ nhất) | "nhe" kèm bản PDF nhẹ | "day-du" kèm PDF đầy đủ. dry_run=True: chỉ báo số tệp, dung lượng, tệp không kèm.

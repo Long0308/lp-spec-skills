@@ -24,7 +24,7 @@ from lpspec import __version__, quantity  # noqa: E402
 
 import xuat_huong_dan_pdf  # noqa: E402
 
-TAKE = ("SKILL.md", "requirements.txt", "CAI-DAT.cmd", "SO-SANH.cmd", "MO-TRANG-WEB.cmd", "GAN-SKILL.cmd", "GAN-MCP.cmd", "HUONG-DAN-CAI-DAT.md", "HUONG-DAN.html", "HUONG-DAN.pdf", "HUONG-DAN-PROMPT.html", "HUONG-DAN-PROMPT.pdf", "huong-dan/*", "ho-so-mau/**/*", "core/**/*", "scripts/*", "cong/*", "native/lpfast/*", "native/lpfast/src/*", "tests/*", "profiles/**/*", "references/*", "vendor/vni.py", "vendor/gsap/*")
+TAKE = ("SKILL.md", "requirements.txt", "CAI-DAT.cmd", "SO-SANH.cmd", "MO-TRANG-WEB.cmd", "GAN-SKILL.cmd", "GAN-MCP.cmd", "HUONG-DAN-CAI-DAT.md", "HUONG-DAN.html", "HUONG-DAN.pdf", "HUONG-DAN-PROMPT.html", "HUONG-DAN-PROMPT.pdf", "huong-dan/*", "ho-so-mau/**/*", "core/**/*", "scripts/*", "cong/*", "native/lpfast/*", "native/lpfast/src/*", "tests/*", "profiles/**/*", "references/*", "skill-con/**/*", "vendor/vni.py", "vendor/gsap/*")
 TOOLS = ("vendor/maiyulao-cad/bin/**/*", "vendor/maiyulao-cad/LICENSE*", "vendor/opentakeoff/backend/**/*", "vendor/opentakeoff/_pydeps/**/*", "vendor/opentakeoff/docs/**/*", "vendor/opentakeoff/LICENSE", "vendor/opentakeoff/NOTICE")
 CASE_DATA = re.compile(r"^(references/ca-|cong/(moc_|gauntlet_))")       # nhật ký, mốc DWG và cổng chỉ chạy được với mốc đó: có tên tờ, số liệu của khách hàng
 LEAVE = re.compile(r"(^|/)(__pycache__|\.git|\.pytest_cache|_tai)(/|$)|\.(pyc|tmp|log|zip)$")
@@ -59,7 +59,7 @@ def main() -> int:
     if old := xuat_huong_dan_pdf.stale():
         print("DỪNG,", ", ".join(old), "thiếu hoặc cũ hơn trang .html: chạy python scripts/xuat_huong_dan_pdf.py")
         return 1
-    for must in ("core/lpspec/cli.py", "core/lpspec/native/lpfast.dll", "vendor/vni.py", "requirements.txt", "HUONG-DAN-CAI-DAT.md", "HUONG-DAN.html", "HUONG-DAN.pdf", "HUONG-DAN-PROMPT.pdf", "ho-so-mau/Cu/CAD", "ho-so-mau/Moi/CAD") + (() if a.gon else ("vendor/maiyulao-cad/LICENSE", "vendor/opentakeoff/LICENSE")):
+    for must in ("core/lpspec/cli.py", "core/lpspec/xref/service.py", "skill-con/lp-xref-mep/SKILL.md", "profiles/xref/ho-so-trong.json", "core/lpspec/native/lpfast.dll", "vendor/vni.py", "requirements.txt", "HUONG-DAN-CAI-DAT.md", "HUONG-DAN.html", "HUONG-DAN.pdf", "HUONG-DAN-PROMPT.pdf", "ho-so-mau/Cu/CAD", "ho-so-mau/Moi/CAD") + (() if a.gon else ("vendor/maiyulao-cad/LICENSE", "vendor/opentakeoff/LICENSE")):
         if not any(r == must or r.startswith(must + "/") for r in files):
             print("DỪNG, thiếu", must)
             return 1

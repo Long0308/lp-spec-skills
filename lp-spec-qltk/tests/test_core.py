@@ -5753,6 +5753,95 @@ def test_riser_labels_beyond_the_first_and_last_floor_mark_become_foot_and_head_
     assert [(b["from_level"], b["to_level"], b["size"]) for b in st["bands"]] == [("L1", "L3", "DN80"), ("L3", "L4", "DN65"), ("L4", "L6", "DN50")]
 
 
+def test_xref_package_opens_through_service_rest_mcp_and_command_line_with_error_codes():
+    """Gói con xref đi cùng bốn cửa: hồ sơ thiếu, bộ lạ, đường dẫn mạng đều ra lỗi có mã; dựng phải nêu mục; giao mặc định chỉ liệt kê. Không cần AutoCAD."""
+    import contextlib
+    import io
+    import tempfile
+    from unittest import mock
+
+    from fastapi.testclient import TestClient
+
+    from lpspec import api, cli, mcp_server, service
+    from lpspec.xref.service import XrefMep
+    ops = {n for n in vars(service) if n.startswith("xref_") and callable(getattr(service, n))}
+    assert ops == set(service.XREF_OPS.values()) and {f"/v1/xref/{k}" for k in service.XREF_OPS} <= {getattr(r, "path", "") for r in api.app.routes}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "CAD"
+        root.mkdir()
+        with mock.patch.dict(os.environ, {"LPXREF_PROFILES": str(Path(tmp) / "ho-so"), "LPXREF_WORK": str(Path(tmp) / "lam-viec")}):
+            made = Path(service.xref_new_profile("Dự án Đo thử", str(root))["profile"])
+            assert made.name == "du-an-do-thu.json" and made.parent == Path(tmp) / "ho-so"
+            info = service.xref_info("du-an-do-thu")
+            assert info["ok"] and info["sets"]["can-ho"]["items"] == 0 and info["work"].startswith(str(Path(tmp) / "lam-viec"))
+            for call, code in ((lambda: service.xref_new_profile("Dự án Đo thử", str(root)), "bad_request"), (lambda: service.xref_info("khong-co"), "bad_request"), (lambda: service.xref_items("du-an-do-thu", "la"), "bad_request"),
+                               (lambda: service.xref_build("du-an-do-thu", "can-ho", []), "bad_request"), (lambda: service.xref_info("\\\\may\\x.json"), "bad_request"), (lambda: service.xref_review("du-an-do-thu", "//may/cad"), "bad_request")):
+                try:
+                    call()
+                    raise AssertionError("phải báo lỗi")
+                except service.ServiceError as exc:
+                    assert exc.code == code and exc.message, (exc.code, exc.message)
+            seen = []
+            with mock.patch.object(XrefMep, "deliver", lambda self, *a: seen.append(a) or {"ok": True}):
+                web = TestClient(api.app, base_url="http://127.0.0.1")
+                assert web.post("/v1/xref/giao", json={"profile": "du-an-do-thu", "set_name": "can-ho"}).status_code == 200
+                assert mcp_server.qltk_xref_deliver("du-an-do-thu", "can-ho", replace=True)["ok"] and mcp_server.qltk_xref_deliver("du-an-do-thu", "can-ho", confirm=True)["ok"]
+            assert [a[-1] for a in seen] == [True, True, False], seen                                       # dry: chỉ confirm=True mới chép
+            assert web.post("/v1/xref/dung", json={"profile": "du-an-do-thu", "set_name": "can-ho", "only": []}).status_code == 400
+            assert mcp_server.qltk_xref_info("khong-co")["error"]["code"] == "bad_request"
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                assert cli.main(["xref", "ho-so", "-p", "du-an-do-thu"]) == 0 and cli.main(["xref", "liet-ke", "-p", "khong-co", "can-ho"]) == 2
+            assert "Hồ sơ hợp lệ" in out.getvalue() and "DỪNG" in out.getvalue()
+
+
+def test_xref_delivery_survives_an_autocad_session_that_hangs():
+    """Mở lại tệp đã giao để soát: phiên treo lúc thoát (nhật ký đủ) thì nhận, treo giữa chừng thì mở lại một lần, hai lần đều treo thì báo đúng tệp chứ không văng lỗi."""
+    import subprocess
+    import tempfile
+    from types import SimpleNamespace
+    from unittest import mock
+
+    from lpspec.xref import deliver, host
+    good = "\nXR 36\nINS 4\nLPX-DONE\n"
+    for logs, want, runs in (([good], "", 1), (["", good], "", 2), (["", ""], "không mở được", 2)):
+        seen = []
+
+        def run(cmd, stdout, **kw):
+            stdout.write(logs[len(seen)].encode("utf-16-le"))
+            seen.append(cmd)
+            raise subprocess.TimeoutExpired(cmd, kw["timeout"])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(subprocess, "run", run), mock.patch.object(host, "accoreconsole", lambda: Path("acc.exe")):
+            (Path(tmp) / "tam").mkdir()
+            got = deliver._open(SimpleNamespace(root=Path(tmp), work=Path(tmp)), Path("a.dwg"), 4)
+        assert (got.startswith(want) if want else got == "") and len(seen) == runs, (got, len(seen))
+
+
+def test_child_skills_have_their_own_name_point_at_real_commands_and_carry_no_project_data():
+    """Skill con phải gọi được bằng tên riêng, chỉ nhắc tới lệnh có thật, liên kết không gãy, có trong danh sách đóng gói; hồ sơ dự án thật không nằm trong skill."""
+    import argparse
+    import re
+    from unittest import mock
+
+    from lpspec.xref import cli as xref
+    root = Path(__file__).resolve().parents[1]
+    found = {}
+    with mock.patch.object(argparse.ArgumentParser, "parse_args", lambda self, *a: found.update(next(x for x in self._actions if isinstance(x, argparse._SubParsersAction)).choices)):
+        xref._args([])
+    kids = [d for d in (root / "skill-con").iterdir() if d.is_dir()]
+    assert [d.name for d in kids] == ["lp-xref-mep"]
+    for d in kids:
+        text = (d / "SKILL.md").read_text(encoding="utf-8")
+        assert re.match(rf"---\nname: {d.name}\ndescription: .*xref cad.*\n---\n", text)
+        for f in d.rglob("*.md"):
+            for link in re.findall(r"\]\(([^)#]+)\)", f.read_text(encoding="utf-8")):
+                assert link.startswith("http") or (f.parent / link).exists(), (f.name, link)
+        used = set(re.findall(r"`(?:xref )?([a-z]+(?:-[a-z]+)*) -p ", text))
+        assert used and used <= set(found), used - set(found)
+    assert sorted(p.name for p in (root / "profiles/xref").iterdir()) == ["ho-so-trong.json"]
+    assert "skill-con" in (root / "scripts/gan_skill.ps1").read_text(encoding="utf-8-sig") and '"skill-con/**/*"' in (root / "scripts/dong_goi.py").read_text(encoding="utf-8")
+
+
 if __name__ == "__main__":
     tests = {k: v for k, v in globals().items() if k.startswith("test_") and callable(v)}
     chosen = sys.argv[1:] or sorted(tests)

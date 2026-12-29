@@ -1,5 +1,5 @@
 ﻿<#
-  Gắn skill lp-spec-qltk vào các IDE có AI trên máy này, để gõ /lp-spec-qltk là dùng được. Không cần quyền quản trị.
+  Gắn skill lp-spec-qltk và các skill con (skill-con\*) vào các IDE có AI trên máy này, để gõ /lp-spec-qltk, /lp-xref-mep là dùng được. Không cần quyền quản trị.
 
     scripts\gan_skill.ps1          gắn: tạo liên kết thư mục (junction) <IDE>\skills\lp-spec-qltk trỏ về thư mục chương trình
     scripts\gan_skill.ps1 -Go      gỡ: chỉ gỡ liên kết trỏ về đúng bản này; bộ cài tự gọi khi gỡ chương trình
@@ -25,26 +25,29 @@ function Get-LinkTarget([string]$Path) {
 $root = Split-Path -Parent $PSScriptRoot
 $real = Get-LinkTarget $root
 if ($real) { $root = $real }                     # chạy qua liên kết thì vẫn gắn về bản thật
+$skills = @(, @($name, $root)) + @(Get-ChildItem -LiteralPath (Join-Path $root 'skill-con') -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object { , @($_.Name, $_.FullName) })
 $new = 0; $kept = 0; $gone = 0; $bad = 0
 foreach ($ide in $ides) {
     $base = Join-Path $Nha $ide[1]
     if (-not (Test-Path -LiteralPath $base -PathType Container)) { continue }
-    $link = Join-Path $base "skills\$name"
-    $target = Get-LinkTarget $link
-    $exists = ($null -ne $target) -or (Test-Path -LiteralPath $link)
-    try {
-        if ($Go) {
-            if ($target -and $target -eq $root) { [IO.Directory]::Delete($link, $false); $gone++; "  [ĐÃ GỠ]   $($ide[0])" }   # xoá riêng liên kết, không đi vào trong
+    foreach ($s in $skills) {
+        $link = Join-Path $base "skills\$($s[0])"
+        $target = Get-LinkTarget $link
+        $exists = ($null -ne $target) -or (Test-Path -LiteralPath $link)
+        try {
+            if ($Go) {
+                if ($target -and $target -eq $s[1]) { [IO.Directory]::Delete($link, $false); $gone++; "  [ĐÃ GỠ]   $($ide[0]): $($s[0])" }   # xoá riêng liên kết, không đi vào trong
+            }
+            elseif ($target -and $target -eq $s[1]) { $kept++; "  [ĐÃ CÓ]   $($ide[0]): $($s[0])" }
+            elseif ($exists) { $kept++; "  [ĐỂ NGUYÊN] $($ide[0]): đã có $($s[0]) khác ở $link$(if ($target) { " -> $target" })" }
+            else {
+                New-Item -ItemType Directory -Force -Path (Join-Path $base 'skills') | Out-Null
+                New-Item -ItemType Junction -Path $link -Value $s[1] | Out-Null
+                $new++; "  [ĐÃ GẮN]  $($ide[0]): $($s[0])"
+            }
         }
-        elseif ($target -and $target -eq $root) { $kept++; "  [ĐÃ CÓ]   $($ide[0])" }
-        elseif ($exists) { $kept++; "  [ĐỂ NGUYÊN] $($ide[0]): đã có $name khác ở $link$(if ($target) { " -> $target" })" }
-        else {
-            New-Item -ItemType Directory -Force -Path (Join-Path $base 'skills') | Out-Null
-            New-Item -ItemType Junction -Path $link -Value $root | Out-Null
-            $new++; "  [ĐÃ GẮN]  $($ide[0])"
-        }
+        catch { $bad++; "  [LỖI]     $($ide[0]): $($s[0]): $($_.Exception.Message)" }
     }
-    catch { $bad++; "  [LỖI]     $($ide[0]): $($_.Exception.Message)" }
 }
 if ($Go) {
     # AI hay người dùng gọi thẳng python.exe kèm theo thì nó ghi .pyc vào thư mục cài; bộ gỡ của Windows không biết các tệp này
@@ -65,5 +68,5 @@ if ($Go) {
 }
 if ($new + $kept + $bad -eq 0) { "Máy này chưa có IDE nào có AI (Claude Code, Codex, Cursor, Gemini...). Cài IDE rồi bấm lại."; exit 0 }
 "Gắn mới $new, có sẵn $kept, lỗi $bad."
-if ($new) { "Mở lại IDE, gõ /$name rồi điền hai đường dẫn: thư mục bản vẽ cũ, thư mục bản vẽ mới." }
+if ($new) { "Mở lại IDE, gõ /$name rồi điền hai đường dẫn: thư mục bản vẽ cũ, thư mục bản vẽ mới. Làm xref căn hộ, hành lang thì gõ /lp-xref-mep." }
 exit [int]($bad -gt 0)

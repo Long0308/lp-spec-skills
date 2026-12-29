@@ -25,7 +25,7 @@ Muốn dùng trên trình duyệt thì bấm **So sánh bản vẽ - trang web**
 
 ## Dùng qua IDE có AI
 
-Bấm **So sánh bản vẽ - gắn skill vào IDE** (gói zip: `GAN-SKILL.cmd`), mở lại IDE rồi gõ `/lp-spec-qltk`. AI hỏi hai dòng `Đường dẫn thư mục bản vẽ cũ :` và `Đường dẫn thư mục bản vẽ mới :`, điền vào là chạy. Bộ cài không tự gắn. Máy đã có skill `lp-spec-qltk` khác thì giữ nguyên bản đó. Gỡ chương trình thì liên kết được gỡ theo; gói zip thì chạy `GAN-SKILL.cmd -Go` trước khi xoá thư mục.
+Bấm **So sánh bản vẽ - gắn skill vào IDE** (gói zip: `GAN-SKILL.cmd`), mở lại IDE rồi gõ `/lp-spec-qltk`. AI hỏi hai dòng `Đường dẫn thư mục bản vẽ cũ :` và `Đường dẫn thư mục bản vẽ mới :`, điền vào là chạy. Muốn làm xref căn hộ, hành lang từ bản vẽ cả tầng thì gõ `/lp-xref-mep` (cần AutoCAD bản đầy đủ). Bộ cài không tự gắn. Máy đã có skill `lp-spec-qltk` khác thì giữ nguyên bản đó. Gỡ chương trình thì liên kết được gỡ theo; gói zip thì chạy `GAN-SKILL.cmd -Go` trước khi xoá thư mục.
 
 ## Máy chủ MCP cho Claude Desktop và chương trình AI khác
 

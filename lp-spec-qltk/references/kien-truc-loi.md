@@ -19,6 +19,7 @@ Bản vẽ sơ đồ: [kien-truc-so-do.html](kien-truc-so-do.html) (các tầng,
              parallel                                                        chạy song song an toàn: số tiến trình theo bộ nhớ, lỗi tiến trình con còn nguyên tên việc
              mep_shop, mep_shop_view                                         bộ shop chữa cháy và điều hoà thông gió: ống theo cỡ, ống gió hai mép, đầu phun, nhãn cỡ, chuỗi kích thước, bảng thống kê
              fittings                                                        phụ kiện suy từ mạng tuyến: co, tê, côn, chữ thập; ống mềm, bảo ôn, ống đứng, nhân tầng
+             xref/                                                           dựng xref căn hộ, hành lang, mặt bằng tổng thể bằng AutoCAD ngầm; kiểm, giao, rà bản phát hành mới
              viewpack                                                        gói xem nhẹ: chỉ chép tệp mà các trang HTML cần, kể cả tệp nạp bằng tên ghép lúc chạy
              runjob                                                          chạy một lệnh dài ở tiến trình riêng, tự ghi trạng thái và mã thoát ra đĩa
  DỮ LIỆU     dataset                                                         16 bảng phẳng + SQLite + lược đồ + digest
@@ -134,7 +135,7 @@ Ngưỡng ban đầu là 2 % cho TỪNG tờ; 5/29 tờ không đạt nên đã 
 **Giới hạn, phải nói kèm mỗi khi đưa số:**
 - Chỉ ống nằm ngang trên mặt bằng; không ống đứng, không trừ phụ kiện. Tờ điển hình tính cho MỘT tầng (cột `levels`).
 - HVAC của PRJ nằm trong xref, maiyulao-cad không bung qua khung nhìn ⇒ **không có mốc, chưa kiểm**. Điện có mốc riêng, xem mục 5b. Ống gió, thang máng là mét tim nhưng **chưa có mốc độc lập**: mới có ca dựng sẵn trong `tests/test_core.py` và soi ảnh. Không gồm co, tê, côn, ống mềm.
-- Layer gộp nhiều hệ (`MEP-H-N-DRAIN-70GP` có cả KWP, SP, WP) chỉ mang một mã của bảng BOQ.
+- Layer gộp nhiều hệ (ví dụ một layer thoát nước chứa cả KWP, SP, WP) chỉ mang một mã của bảng BOQ.
 - `boq_so_bo.json` không có `elementIds` nên KHÔNG đưa vào `/v1/boq/takeoff/reconcile` được (bắt buộc ID Revit). Khối lượng chính thức vẫn là skill `boq` bóc từ mô hình.
 
 ### Tô và tích chọn trên bản vẽ (`takeoffview`, bước `tuyen`)
@@ -213,6 +214,44 @@ Một mô-đun hàm, không phụ thuộc bộ môn; `electrical_view._dxf` là 
 **Đổi DWG** chạy sau khi dựng xong mọi tờ, bốn tiến trình AutoCAD song song; không có AutoCAD thì chỉ có DXF và `dien/cad.json` ghi `dwg: null`.
 
 Cổng `cong/gauntlet_cad_shop.py`, 24/12/2026, 102 tờ: C1 layout và trang in · C2 khung nhìn · C3 phần vẽ lọt khung · C4 khung tên · C5 số đối tượng theo lớp so với dữ liệu bóc · C6 chữ · C7 tệp DWG qua bộ đọc thứ hai đều 102/102 (hồ sơ mẫu khổ A3: 2/2); C8 bắt 7/7 lỗi cấy. C4 đo thêm chữ tràn ô khung tên. Tờ không có gì để vẽ thì không xuất bản shop.
+
+## 5f. Dựng xref căn hộ, hành lang (gói con `xref`, lệnh `xref`)
+
+Không gắn với job so sánh. Là gói con riêng vì có tên tệp trùng lõi (`arch`, `service`) và có vòng đời riêng: hồ sơ dự án → dựng → kiểm → giao → rà bản mới.
+
+```
+ ĐẦU VÀO       <CAD dự án>/Xref/*.dwg (kiến trúc)   <CAD>/…/*.dwg (MEP cả tầng, điển hình)   _ho-so/<dự án>.json
+                     │ chép bản sao, băm SHA               │                                        │ project, zones
+ ĐỌC           catalog ──► nguon/<khoá>.dxf, danh mục đối tượng (dùng lại khi SHA không đổi) ◄──────┘
+                     │
+ CHỌN          pick (typ | lev | pipe | zone) ──► mỗi hệ: handle lấy nguyên, nét phải cắt, ghi chú
+                     │                 names ──► bảng đổi tên khối, lớp, kiểu chữ trùng tên khác hình
+ CẮT           arch ──► kientruc/ (xref chỉ còn vùng)      parts ──► manh/ (mảnh từng hệ)      grid ──► lưới trục
+                     │
+ GHÉP          build ──► ban-dung/<mục>.dwg + Xref/KT <mục>.dwg, so-cai/<mục>.json, tam/in_*.pdf
+                     │
+ KIỂM          check: đọc lại thành phẩm, so từng đối tượng, nét cắt, lưới, kiến trúc với NGUỒN; đạt thì ghi dấu SHA vào sổ
+                     │ chỉ bản có dấu khớp
+ GIAO          deliver ──► thư mục CAD dự án (không ghi đè, sao lưu khi thay, mở lại để soát), nhat-ky-giao.jsonl
+
+ NHÁNH         floor: mặt bằng tổng thể · compare: so tầng ra Excel, PDF · update: moc → cap-nhat → đúng những bộ phải dựng lại
+```
+
+Hồ sơ JSON (`project`) → vùng cắt (`zones`) → chọn đối tượng từng hệ (`pick`, trên danh mục `catalog` cất theo mã băm tệp nguồn) → đổi tên khối, lớp trùng (`names`) → cắt mảnh hệ (`parts`), cắt kiến trúc (`arch`), lưới trục (`grid`) → ghép khung và tờ in (`build`) → đọc lại, so với nguồn (`check`) → chép vào hồ sơ dự án (`deliver`). `floor` mặt bằng tổng thể, `compare` so tầng, `update` mốc phát hành.
+
+| Luật | Vì sao |
+|---|---|
+| Tìm AutoCAD và số tiến trình qua `xref/host.py`, tức `cad_shopdrawing_sheet.converter` và `parallel` | một máy chỉ có một cách tìm và một cách tính bộ nhớ |
+| Hồ sơ dự án ở `<LPSPEC_OUT>/xref/_ho-so`, `profiles/xref` chỉ có bản mẫu trống; khung A1 do `project.blank_sheet` dựng lúc chạy | gói cài và kho mã không mang dữ liệu dự án |
+| Chỉ `deliver` ghi vào thư mục CAD của dự án; qua service phải có `confirm=True` | mọi bước khác chạy trên bản sao |
+| Đổi cách cắt thì tăng `xref.__version__` | số này nằm trong khoá kho mảnh cắt, không tăng thì dùng lại mảnh cũ |
+| `service.xref_*` giữ một khoá trong tiến trình | kho mảnh và thư mục tạm của một dự án dùng chung |
+
+Cách dùng, hồ sơ, bài học: [skill con lp-xref-mep](../skill-con/lp-xref-mep/SKILL.md).
+
+## 5e. Đọc mặt bằng cơ điện theo căn (`mep_plan`, lệnh `mat-bang`)
+
+Không gắn với job so sánh: kho riêng theo dự án và căn. Bản vẽ -> `plan_source` (thực thể mm, tách khung, dời về một gốc) -> `plan_symbols` (ký hiệu theo hình) -> `plan_network` (mạng, trục, hướng, mã tuyến, vai, cỡ) -> `plan_clearance` (trùng làn, giao cắt, sát nhau) và `plan_space` (phòng, tường, hướng về trục) -> `plan_graph` (nút + cạnh, JSON Schema) -> `plan_view` (SVG), `plan_store` (kho, cả dự án). Luật, mô hình dữ liệu, bảng lõi cũ được gọi ở đâu: [mat-bang-co-dien.md](mat-bang-co-dien.md).
 
 ## 5d. Trục đứng trên sơ đồ nguyên lý (`riser_stack`, bước `truc-dung`)
 

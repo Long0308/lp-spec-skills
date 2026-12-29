@@ -12,8 +12,12 @@ onnxruntime==1.32.0
 fastapi==0.128.0
 uvicorn==0.40.0
 mcp==2.2.0
+# --- bước mat-bang: kiểm tài liệu theo profiles/mat-bang/mat-bang.schema.json trước khi cất (mcp 2.x đã kéo theo đúng bản này, ghi tường minh vì lõi gọi thẳng)
+jsonschema==4.25.1
 # --- opentakeoff chạy trong tiến trình con bằng chính môi trường này, thiếu thì bước khoi-luong hỏng
 reportlab==4.4.4
+# --- lệnh xref: hình học vùng cắt (rapidocr đã kéo theo đúng bản này, ghi tường minh vì lõi gọi thẳng)
+shapely==2.1.2
 # --- bảng dữ liệu, DXF, đối chứng
 pyarrow==25.0.1
 ezdxf==1.4.3

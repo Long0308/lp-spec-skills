@@ -1,0 +1,21 @@
+{
+ "name": "",
+ "root": "",
+ "issue": "",
+ "protected": [],
+ "ltscale": 100,
+ "plans": {},
+ "sources": {},
+ "pipe_layers": {},
+ "rules": {},
+ "zones": {},
+ "sets": {
+  "can-ho": {
+   "folder": "TANG {level}/Căn {unit}", "file": "Căn {unit}", "xref": "KT {unit}", "title": "CĂN {unit} (TẦNG {level})",
+   "systems": [["C", "CẤP NƯỚC"], ["T", "THOÁT NƯỚC"], ["A", "ACMV"], ["F", "CHỮA CHÁY"]],
+   "frame": {"cols": 2, "limits": "auto", "min": [18000, 12000], "strip": 1000, "text": [550, 320, 180], "mark": [150, 160], "layer": "KHUNG-4HE"},
+   "sheet": {"tile": [2, 2], "scales": [50, 75, 100, 125], "border": [15, 10, 826, 584], "strip": 40},
+   "items": {}
+  }
+ }
+}
