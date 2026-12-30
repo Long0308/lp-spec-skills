@@ -13,6 +13,7 @@ Nhóm công cụ để agent (Claude, Codex, Cursor, Jev, computer use) điều 
 | 07 | [`revit-mcp-copy-duplicate-sheet`](07-revit-mcp-copy-duplicate-sheet/) | Bê bộ chi tiết giữa hai sheet, hai tệp hoặc hai phiên bản Revit; đặt khung nhìn đúng vị trí; giữ bộ tờ của căn hộ mẫu mà 02, 03, 04 đọc trước khi dựng | Skill cho agent | **Đã có.** Skill, đã chạy thật |
 | 08 | [`revit-mcp-legend-standardize`](08-revit-mcp-legend-standardize/) | Chuẩn hoá bảng chú giải MEP: năm cột, màu và nét theo hệ. Là phần ghi của chuẩn màu; phần kiểm nằm ở 06 | Skill cho agent | **Đã có.** Skill và một script tạo bảng chú giải, đã chạy thật |
 | 09 | [`cad-revit-bridge`](09-cad-revit-bridge/) | Cầu nối AutoCAD / ZWCAD với Revit trên cùng máy: đẩy tên layer và block sang Revit, tạo ống theo layer | HTTP trên máy + plugin CAD | **Đã có.** Mô tả kiến trúc và giao thức; mã plugin không kèm |
+| **22** | [`solver`](22-solver/) | Giải phối hợp cả căn hộ trên máy, không cần mở Revit: từ xref CAD ra tuyến 3D mọi hệ, phụ kiện, giá treo, CAD từng hệ, lệnh dựng Revit và trang xem 3D một tệp | Python: Dijkstra trên lưới thoát, MILP HiGHS, chấm va chạm độc lập · REST · MCP | **Đã có.** Hai căn mẫu KS05, KS06 đạt đủ cổng: [KS05](22-solver/vi-du/KS05.html), [KS06](22-solver/vi-du/KS06.html), kèm nhật ký giải |
 
 Module 06 nằm ở [06-revit-agent-spec-template](06-revit-agent-spec-template/SKILL.md): mã nguồn lõi, lệnh gốc, script audit và một tệp spec mẫu số tự đặt. Nội dung các trang hướng dẫn của template và bảng spec đầy đủ không kèm.
 

@@ -1,0 +1,25 @@
+{
+ "phien_ban": "2026-12-30",
+ "nguon": "Số ghi trên bộ chi tiết lắp đặt điển hình cấp thoát nước của dự án (đọc từ DWG 30/12/2026). Số của nhà cung cấp thiết bị thắng bảng này khi có.",
+ "don_vi": "mm, tính từ mặt sàn hoàn thiện (FFL); lech = lệch ngang so với tim thiết bị; tuong = từ mặt tường hoàn thiện",
+ "thiet_bi": {
+  "bon_cau":      {"ten": "bồn cầu xả sàn (S-trap)", "cap": [{"he": "CW", "dn": 15, "z": 150, "lech": 200, "ghi": "van góc"}], "thoat": {"he": "SP", "dn": 100, "vi_tri": "qua_san", "tuong": 300, "ghi": "chi tiết ghi theo nhà cung cấp; 300 là số chủ dự án chốt"}},
+  "bon_cau_ptrap": {"ten": "bồn cầu xả tường (P-trap)", "cap": [{"he": "CW", "dn": 15, "z": 150, "lech": 200, "ghi": "van góc"}], "thoat": {"he": "SP", "dn": 100, "vi_tri": "qua_tuong", "z": 190}},
+  "bon_cau_cong_cong": {"ten": "bồn cầu công cộng, van xả", "cap": [{"he": "CW", "dn": 25, "z": 640, "lech": 125, "ghi": "van xả cách tường 110"}], "thoat": {"he": "SP", "dn": 100, "vi_tri": "qua_san", "tuong": 300}},
+  "lavabo":       {"ten": "lavabo", "cap": [{"he": "HW", "dn": 15, "z": 550, "lech": -100, "ghi": "van góc"}, {"he": "PW", "dn": 15, "z": 550, "lech": 100, "ghi": "van góc"}], "thoat": {"he": "WP", "dn": 40, "vi_tri": "trong_tuong", "z": 500, "ghi": "xi phông dưới chậu, ống đứng âm tường, dưới sàn hai lơi 45°; mép chậu 830"}},
+  "bon_tam":      {"ten": "bồn tắm", "cap": [{"he": "HW", "dn": 15, "z": 850, "lech": -75, "ghi": "sen gắn tường 1700"}, {"he": "PW", "dn": 15, "z": 850, "lech": 75}], "thoat": {"he": "WP", "dn": 50, "vi_tri": "qua_san", "bay": "dưới sàn"}},
+  "sen":          {"ten": "sen đứng", "cap": [{"he": "HW", "dn": 15, "z": 950, "z_min": 900, "z_max": 1000, "lech": -75, "ghi": "củ sen; gác sen cao thêm 900, bát sen thêm 277,5"}, {"he": "PW", "dn": 15, "z": 950, "z_min": 900, "z_max": 1000, "lech": 75}], "thoat": {"he": "WP", "vi_tri": "pheu"}},
+  "chau_bep":     {"ten": "chậu rửa bếp", "cap": [{"he": "HW", "dn": 15, "z": 560, "lech": -75}, {"he": "PW", "dn": 15, "z": 560, "lech": 75}], "thoat": {"he": "WP", "dn": 50, "vi_tri": "ngoai_tuong", "tuong": 250, "z": 460, "ghi": "ống đứng đi trong tủ bếp, qua sàn; mặt bếp 800"}},
+  "chau_tieu":    {"ten": "chậu tiểu", "cap": [{"he": "CW", "dn": 15, "z": 948, "lech": 0}], "thoat": {"he": "WP", "dn": 50, "vi_tri": "trong_tuong", "ghi": "ống đứng âm tường, bẫy dưới sàn"}},
+  "may_giat":     {"ten": "máy giặt", "cap": [{"he": "PW", "dn": 15, "z": 1200, "lech": 0, "ghi": "vòi máy giặt"}, {"he": "PW", "dn": 15, "z": 500, "lech": 0, "ghi": "vòi rửa HB, cùng ống đứng"}], "thoat": {"he": "WP", "dn": 50, "vi_tri": "ngoai_tuong", "bay": "dưới sàn", "ghi": "ống chờ sau máy"}}
+ },
+ "trong_tuong": {"lop_trat_min": 15, "ghi": "Ống đứng cấp nước, ống thoát lavabo và chậu tiểu đi ÂM TƯỜNG. Cột, vách bê tông hoặc tường mỏng hơn OD + 2 lớp trát thì đi NGOÀI tường, ôm sát mặt hoàn thiện."},
+ "pheu": {"FT": "phễu có bẫy: ống từ lavabo nhập ống đứng của phễu phía trên bẫy", "FD": "phễu không bẫy: hai lơi 45°, đổ vào phễu có bẫy hoặc ống chính"},
+ "cum_giam_ap": {
+  "ngang": {"ten": "Cụm van giảm áp lắp ngang, sau bơm tăng áp", "chuoi": ["PG", "TE_VONG", "VAN", "RC", "PRV", "RC", "PG", "VAN", "TE_VONG", "TE_XA", "CB"], "vong": ["VAN"], "ghi": "PRV-C-1 dùng van cửa; PRV-C-2 dùng van tay gạt trên nhánh chính, van cửa trên đường vòng. Van xả áp ở trên, trả về ống thoát."},
+  "dung": {"ten": "Cụm van giảm áp lắp trên trục đứng, nước chảy trọng lực", "chuoi": ["TE_VONG", "TE_NHO", "PG", "VAN", "LOC", "PRV", "PG", "VAN", "TE_NHO", "TE_VONG", "CB", "TE_XA"], "vong": ["VAN"], "nho": ["PG", "VAN", "LOC", "PRV", "VAN", "PG"], "ghi": "Nhánh chính cho lưu lượng trung bình, nhánh nhỏ cho lưu lượng thấp, đường vòng có van cửa."},
+  "ten": {"PG": "đồng hồ áp", "VAN": "van chặn", "RC": "rắc co", "PRV": "van giảm áp", "LOC": "lọc chữ Y", "CB": "cảm biến áp suất", "XA": "van xả áp", "TE_VONG": "tê đường vòng", "TE_NHO": "tê nhánh nhỏ", "TE_XA": "tê van xả áp"},
+  "dai_theo_od": {"PG": 1.0, "VAN": 2.0, "RC": 1.2, "PRV": 3.5, "LOC": 3.0, "CB": 1.0, "XA": 2.0, "TE": 2.4},
+  "ghi_dai": "Chi tiết vẽ không theo tỉ lệ và không ghi kích thước. Chiều dài ở đây ước theo hình (lần OD), chỉ để dựng thử chỗ đặt; phải thay bằng số của family hoặc nhà sản xuất qua kich_thuoc."
+ }
+}

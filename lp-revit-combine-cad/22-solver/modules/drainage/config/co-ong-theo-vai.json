@@ -1,0 +1,75 @@
+{
+ "_comment": "Bảng cỡ ống thoát theo vai, đọc bởi 03.40 size_lookup. uPVC giữ DN thiết kế; cột od_mm, dn_pp dùng khi chọn PP. Vai thong_hoi luôn là uPVC. So cỡ bằng đường kính ngoài. Đổi bảng cho dự án khác: sửa tệp này hoặc truyền size_table_path.",
+ "pp": [
+  {
+   "role": "lavabo_ve_pheu",
+   "ten": "Lavabo → phễu",
+   "design_dn": "DN40",
+   "od_mm": 50,
+   "dn_pp": "DN50",
+   "status": "do"
+  },
+  {
+   "role": "pheu_ve_ong_chinh",
+   "ten": "Phễu → ống chính",
+   "design_dn": "DN50",
+   "od_mm": 75,
+   "dn_pp": "DN65",
+   "status": "do"
+  },
+  {
+   "role": "pheu_tam_ve_ong_chinh",
+   "ten": "Phễu cạnh sen → ống chính",
+   "design_dn": "DN80",
+   "od_mm": 75,
+   "dn_pp": "DN65",
+   "status": "chot"
+  },
+  {
+   "role": "pheu_ve_pheu",
+   "ten": "Phễu cạnh bồn cầu → phễu cạnh sen",
+   "design_dn": "DN50",
+   "od_mm": 75,
+   "dn_pp": "DN65",
+   "status": "chot"
+  },
+  {
+   "role": "bon_tam_ve_ong_chinh",
+   "ten": "Bồn tắm → ống chính",
+   "design_dn": "DN50",
+   "od_mm": 75,
+   "dn_pp": "DN65",
+   "status": "do"
+  },
+  {
+   "role": "ong_chinh_wp",
+   "ten": "Ống chính WP",
+   "design_dn": "DN80",
+   "od_mm": 90,
+   "dn_pp": "DN80",
+   "status": "do"
+  },
+  {
+   "role": "ong_sp",
+   "ten": "Bồn cầu và ống SP",
+   "design_dn": "DN100",
+   "od_mm": 110,
+   "dn_pp": "DN100",
+   "status": "do"
+  },
+  {
+   "role": "thong_hoi",
+   "ten": "Thông hơi VP",
+   "design_dn": "DN50",
+   "od_mm": 60,
+   "dn_pp": "DN50",
+   "status": "do"
+  }
+ ],
+ "vent_tee_by_run": {
+  "DN50": "50x50",
+  "DN65": "65x50",
+  "DN80": "90x50",
+  "DN100": "100x50"
+ }
+}

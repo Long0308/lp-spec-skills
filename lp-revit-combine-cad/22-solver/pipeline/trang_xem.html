@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TIEU_DE__</title>
+<style>
+:root{--giay:#F7FAFD;--chu:#0A2540;--mo:#5C6795;--nhan:#0B4FD9;--vien:#D6E0EE;--tot:#3E8914;--xau:#D00000}
+*{box-sizing:border-box}body{margin:0;background:var(--giay);color:var(--chu);font:14px/1.5 "Segoe UI",system-ui,sans-serif;height:100vh;display:grid;grid-template:auto 1fr/290px 1fr}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--vien)}
+h1{font-size:17px;margin:0}h2{font-size:13px;margin:16px 0 6px;color:var(--mo);font-weight:600}
+.dat{color:var(--tot);font-weight:600}.hong{color:var(--xau);font-weight:600}
+.nut{display:flex;gap:4px;margin-left:auto}.nut button,aside button{border:1px solid var(--vien);background:#fff;color:var(--chu);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}.nut button[aria-pressed=true]{background:var(--nhan);border-color:var(--nhan);color:#fff}
+aside{overflow:auto;padding:4px 16px 20px;background:#fff;border-right:1px solid var(--vien)}label{display:flex;gap:8px;align-items:center;padding:2px 0;cursor:pointer}select{width:100%;font:inherit;padding:6px;border:1px solid var(--vien);border-radius:6px;background:#fff;color:var(--chu)}label small{display:block;color:var(--mo)}.o{width:14px;height:14px;border-radius:3px;flex:none}
+main{position:relative;overflow:hidden;background:#fff}main>*{position:absolute;inset:0;width:100%;height:100%}[hidden]{display:none!important}#nk{overflow:auto;padding:16px 24px}
+table{border-collapse:collapse;margin:0 0 12px;max-width:900px}td,th{border:1px solid var(--vien);padding:5px 10px;text-align:left;vertical-align:top}th{background:var(--giay);font-weight:600}
+#tt{white-space:pre-line;min-height:88px;background:var(--giay);border-radius:6px;padding:8px 10px}svg{cursor:grab;touch-action:none}svg [data-i]{cursor:pointer}.chon{stroke:#0A2540!important;stroke-width:14px}
+@media(max-width:760px){body{grid-template:auto auto 1fr/1fr;height:auto}main{height:70vh}aside{border-right:0;max-height:34vh}}
+</style></head><body>
+<header><h1>__TIEU_DE__</h1><span id="kq"></span><div class="nut"><button data-t="top" aria-pressed="true">Mặt bằng TOP</button><button data-t="ba" aria-pressed="false">3D</button><button data-t="nk" aria-pressed="false">Nhật ký giải</button></div></header>
+<aside><h2>View template</h2><select id="vt"></select><h2>Filter</h2><div id="he"></div><p><button id="tat">Ẩn / hiện tất cả</button></p><h2>Đang chọn</h2><div id="tt">Bấm vào một ống để xem.</div><p style="color:var(--mo)">Lăn chuột để phóng, kéo để dời. Ở 3D: kéo trái để xoay, kéo phải để dời.</p></aside>
+<main><svg id="top" xmlns="http://www.w3.org/2000/svg"></svg><div id="ba" hidden></div><div id="nk" hidden></div></main>
+<script type="application/json" id="dl">__DU_LIEU__</script>
+<script type="text/plain" id="t-core">__CORE__</script><script type="text/plain" id="t-mod">__MODULE__</script>
+<script type="module">
+const D=JSON.parse(document.getElementById('dl').textContent),$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const an=new Set(),mau=h=>D.loc[h].mau,vat=[...D.ong.map(o=>({...o,k:'ong'})),...D.khoi.map(o=>({...o,k:'khoi'}))];
+const [x0,y0,x1,y1]=D.khung,X=x=>x-x0,Y=y=>y1-y,svg=$('#top');let vb=[-200,-200,x1-x0+400,y1-y0+400];
+const dat=()=>svg.setAttribute('viewBox',vb.join(' '));dat();
+const e=(t,a,c=svg)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);c.append(n);return n};
+D.tuong.forEach(p=>e('polygon',{points:p.map(q=>X(q[0])+','+Y(q[1])).join(' '),fill:'#E3E8F0',stroke:'#B9C4D6','stroke-width':4}));
+D.thiet_bi.forEach(t=>{const b=t.bb;e('rect',{x:X(b[0]),y:Y(b[3]),width:b[2]-b[0],height:b[3]-b[1],fill:'none',stroke:'#9AA5C4','stroke-width':6});e('text',{x:X(b[0])+20,y:Y(b[3])+90,'font-size':80,fill:'#5C6795'}).textContent=t.ten});
+const cao=v=>v.k=='khoi'?v.z:Math.max(...v.diem.map(p=>p[2]));
+vat.map((v,i)=>[v,i]).sort((a,b)=>cao(a[0])-cao(b[0])).forEach(([v,i])=>v.k=='khoi'?e('polygon',{points:v.hinh.map(q=>X(q[0])+','+Y(q[1])).join(' '),fill:mau(v.he),'fill-opacity':.28,stroke:mau(v.he),'stroke-width':8,'data-i':i,'data-h':v.he}):(v.bo?[[v.od+2*v.bo,.3],[v.od,1]]:[[v.od,1]]).forEach(([w,o])=>e('polyline',{points:v.diem.map(q=>X(q[0])+','+Y(q[1])).join(' '),fill:'none',stroke:mau(v.he),'stroke-width':w,'stroke-opacity':o,'stroke-linejoin':'round','stroke-linecap':'butt','data-i':i,'data-h':v.he})));
+D.pheu.forEach(p=>{e('circle',{cx:X(p.xy[0]),cy:Y(p.xy[1]),r:52,fill:'none',stroke:'#0A2540','stroke-width':10});e('text',{x:X(p.xy[0])+66,y:Y(p.xy[1])+24,'font-size':74,fill:'#0A2540'}).textContent=p.ten});
+svg.onwheel=v=>{v.preventDefault();const r=svg.getBoundingClientRect(),m=svg.getScreenCTM().inverse(),q=new DOMPoint(v.clientX,v.clientY).matrixTransform(m),f=v.deltaY>0?1.15:1/1.15;vb=[q.x-(q.x-vb[0])*f,q.y-(q.y-vb[1])*f,vb[2]*f,vb[3]*f];dat()};
+let g=null,di=0;svg.onpointerdown=v=>{g=[v.clientX,v.clientY,...vb];di=0};svg.onpointermove=v=>{if(!g)return;const s=1/svg.getScreenCTM().a;di=Math.max(di,Math.hypot(v.clientX-g[0],v.clientY-g[1]));vb=[g[2]-(v.clientX-g[0])*s,g[3]-(v.clientY-g[1])*s,vb[2],vb[3]];dat()};onpointerup=()=>g=null;
+function chon(i){document.querySelectorAll('.chon').forEach(n=>n.classList.remove('chon'));const v=vat[i];if(!v)return;const s=svg.querySelector(`[data-i="${i}"]`);if(v.k=='khoi')s.classList.add('chon');
+const c=v.k=='khoi'?[v.z-v.nc,v.z+v.nc]:[Math.min(...v.diem.map(p=>p[2]))-v.od/2,Math.max(...v.diem.map(p=>p[2]))+v.od/2],dai=v.k=='ong'?v.diem.slice(1).reduce((t,p,j)=>t+Math.hypot(p[0]-v.diem[j][0],p[1]-v.diem[j][1],p[2]-v.diem[j][2]),0):0;
+$('#tt').textContent=v.k=='khoi'?`${v.id}\n${D.loc[v.he].filter||'không có filter'}\n${D.loc[v.he].he_thong}\nĐáy ${c[0].toFixed(0)} · đỉnh ${c[1].toFixed(0)}`:`${v.tuyen}\n${D.loc[v.he].filter||v.he} · ${D.loc[v.he].he_thong}\nDN ${v.dn??'?'} · OD ${v.od}${v.bo?' · bảo ôn '+v.bo:''}\nDài ${(dai/1000).toFixed(2)} m\nĐáy ${c[0].toFixed(0)} · đỉnh ${c[1].toFixed(0)} so với FFL`}
+svg.onclick=v=>{if(di<4&&v.target.dataset.i)chon(+v.target.dataset.i)};
+const hes=[...new Set(vat.map(v=>v.he))].sort();let nhom3={};
+const ve=()=>{svg.querySelectorAll('[data-h]').forEach(n=>n.style.display=an.has(n.dataset.h)?'none':'');for(const h in nhom3)nhom3[h].visible=!an.has(h);document.querySelectorAll('#he input').forEach(n=>n.checked=!an.has(n.value));khung3&&khung3()};let khung3=null;
+hes.sort((a,b)=>(D.loc[a].view_template[0]||'~').localeCompare(D.loc[b].view_template[0]||'~')||a.localeCompare(b));
+hes.forEach(h=>{const l=document.createElement('label'),f=D.loc[h];l.innerHTML=`<input type="checkbox" checked value="${h}"><span class="o" style="background:${mau(h)}"></span><span>${f.filter||h}<small>${f.he_thong} · ${h}</small></span>`;l.firstChild.onchange=v=>{v.target.checked?an.delete(h):an.add(h);$('#vt').value='';ve()};$('#he').append(l)});
+const vts=[...new Set(hes.flatMap(h=>D.loc[h].view_template))].sort();$('#vt').innerHTML='<option value="DI_COORD">DI_COORD (tất cả hệ)</option>'+vts.map(v=>`<option>${v}</option>`).join('')+'<option value="" hidden>Tự chọn</option>';
+$('#vt').onchange=v=>{const t=v.target.value;an.clear();if(t!='DI_COORD')hes.forEach(h=>D.loc[h].view_template.includes(t)||an.add(h));ve()};
+$('#tat').onclick=()=>{an.size?an.clear():hes.forEach(h=>an.add(h));$('#vt').value=an.size?'':'DI_COORD';ve()};
+$('#kq').innerHTML=D.cong.map(c=>`<span class="${c.dat?'dat':'hong'}">${c.dat?'Đạt':'Chưa đạt'}: ${c.ten}</span>`).join(' &nbsp; ');$('#nk').innerHTML=D.nhat_ky;
+document.querySelectorAll('.nut button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nut button').forEach(c=>c.setAttribute('aria-pressed',c==b));for(const t of['top','ba','nk'])$('#'+t).toggleAttribute('hidden',t!=b.dataset.t);if(b.dataset.t=='ba')ba()});
+async function ba(){if(khung3){khung3();return}
+const u=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'})),core=u($('#t-core').textContent),T=await import(u($('#t-mod').textContent.replaceAll('./three.core.min.js',core)));
+const el=$('#ba'),R=new T.WebGLRenderer({antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(40,1,10,200000);S.background=new T.Color('#ffffff');el.append(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio));
+S.add(new T.HemisphereLight(0xffffff,0x9aa5c4,2.2));const L=new T.DirectionalLight(0xffffff,1.6);L.position.set(1,3,2);S.add(L);
+const P=p=>new T.Vector3(p[0]-(x0+x1)/2,p[2],-(p[1]-(y0+y1)/2)),bam=[];hes.forEach(h=>S.add(nhom3[h]=new T.Group()));
+const mv=h=>new T.MeshLambertMaterial({color:mau(h),transparent:true,opacity:.28,depthWrite:false});
+vat.forEach((v,i)=>{const m0=new T.MeshLambertMaterial({color:mau(v.he),emissive:mau(v.he),emissiveIntensity:.35,transparent:v.k=='khoi',opacity:v.k=='khoi'?.45:1}),t=n=>{n.userData.i=i;nhom3[v.he].add(n);bam.push(n)};
+if(v.k=='khoi'){const s=new T.Shape(v.hinh.map(q=>new T.Vector2(q[0]-(x0+x1)/2,q[1]-(y0+y1)/2))),n=new T.Mesh(new T.ExtrudeGeometry(s,{depth:2*v.nc,bevelEnabled:false}),m0);n.rotation.x=-Math.PI/2;n.position.y=v.z-v.nc;t(n)}
+else for(const [r,m] of v.bo?[[v.od/2,m0],[v.od/2+v.bo,mv(v.he)]]:[[v.od/2,m0]]){v.diem.slice(1).forEach((b,j)=>{const p=P(v.diem[j]),q=P(b),d=q.clone().sub(p),l=d.length();if(l<1)return;const n=new T.Mesh(new T.CylinderGeometry(r,r,l,16),m);n.position.copy(p).addScaledVector(d,.5);n.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());t(n)});v.diem.forEach(p=>{const n=new T.Mesh(new T.SphereGeometry(r,14,10),m);n.position.copy(P(p));t(n)})}});
+const zt=Math.min(...vat.map(v=>v.k=='khoi'?v.z-v.nc:Math.min(...v.diem.map(p=>p[2]))))-120;
+D.tuong.forEach(p=>{const s=new T.Shape(p.map(q=>new T.Vector2(q[0]-(x0+x1)/2,q[1]-(y0+y1)/2))),n=new T.Mesh(new T.ExtrudeGeometry(s,{depth:60,bevelEnabled:false}),new T.MeshLambertMaterial({color:'#D6E0EE'}));n.rotation.x=-Math.PI/2;n.position.y=zt;S.add(n)});
+const tam=new T.Vector3(0,zt+300,0);let goc=[.7,.75,Math.max(x1-x0,y1-y0)*1.5];
+khung3=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w)return;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();C.position.set(tam.x+goc[2]*Math.sin(goc[0])*Math.cos(goc[1]),tam.y+goc[2]*Math.sin(goc[1]),tam.z+goc[2]*Math.cos(goc[0])*Math.cos(goc[1]));C.lookAt(tam);R.render(S,C)};
+let k=null,d3=0;el.oncontextmenu=v=>v.preventDefault();el.onpointerdown=v=>{k=[v.clientX,v.clientY,v.button];d3=0};el.onpointermove=v=>{if(!k)return;const a=v.clientX-k[0],b=v.clientY-k[1];d3+=Math.abs(a)+Math.abs(b);if(k[2]==2||v.shiftKey){const s=goc[2]/el.clientHeight*.75,r=new T.Vector3().setFromMatrixColumn(C.matrix,0),o=new T.Vector3().setFromMatrixColumn(C.matrix,1);tam.addScaledVector(r,-a*s).addScaledVector(o,b*s)}else{goc[0]-=a*.006;goc[1]=Math.min(1.55,Math.max(-1.2,goc[1]+b*.006))}k[0]=v.clientX;k[1]=v.clientY;khung3()};
+addEventListener('pointerup',()=>k=null);el.onwheel=v=>{v.preventDefault();goc[2]*=v.deltaY>0?1.12:1/1.12;khung3()};
+el.onclick=v=>{if(d3>5)return;const r=el.getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((v.clientX-r.left)/r.width*2-1,1-(v.clientY-r.top)/r.height*2),C);const h=c.intersectObjects(bam.filter(n=>n.parent.visible))[0];if(h)chon(h.object.userData.i)};
+addEventListener('resize',khung3);ve();khung3();window.san_3d=bam.length}
+const [hs,hv]=location.hash.slice(1).split('/');if(hv){$('#vt').value=hv;$('#vt').onchange({target:$('#vt')})}
+if(hs)document.querySelector(`[data-t="${hs}"]`)?.click();
+</script></body></html>

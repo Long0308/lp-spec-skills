@@ -1,0 +1,1058 @@
+{
+ "api": "1.9.3",
+ "module": "selection",
+ "module_id": "01",
+ "ops": [
+  {
+   "description": "Danh sách thao tác của module selection kèm JSON Schema.",
+   "id": "01.00",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "catalog",
+   "write": false
+  },
+  {
+   "description": "Nguồn trần dùng được: model host và từng file link (kể cả link lồng), kèm số trần.",
+   "id": "01.07",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "ceiling_sources",
+   "write": false
+  },
+  {
+   "description": "Quét thông thủy: phân vùng cao độ từng vật MEP so với sàn / trần / dầm / sàn trên. Cần lưới nền; chưa có thì trả ready=false (gọi clear_height_warm rồi gọi lại).",
+   "id": "01.09",
+   "input_schema": {
+    "properties": {
+     "cell_mm": {
+      "description": "Cạnh ô lưới (mặc định 500).",
+      "type": "number"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "floor_tol_mm": {
+      "description": "Cách mặt sàn dưới ngưỡng này là 'sát sàn' (mặc định 100).",
+      "type": "number"
+     },
+     "limit": {
+      "description": "Số dòng tối đa trả về (mặc định 500).",
+      "type": "integer"
+     },
+     "manual_ceiling_mm": {
+      "description": "Trần cách sàn (mm) dùng ở chỗ không có trần thật (mặc định 2400).",
+      "type": "number"
+     },
+     "respect_crop": {
+      "description": "Loại vật ngoài Crop/Section Box (mặc định true).",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "op": "clear_height_scan",
+   "write": false
+  },
+  {
+   "description": "Chọn cả tuyến (chỉ tính): mọi vật nối vật lý với seed qua connector.",
+   "id": "01.05",
+   "input_schema": {
+    "properties": {
+     "element_ids": {
+      "description": "Seed. Bỏ trống = vùng đang chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "limit": {
+      "description": "Số id tối đa trả về (mặc định 2000).",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "connected_run",
+   "write": false
+  },
+  {
+   "description": "Chọn tương tự (chỉ tính, KHÔNG đổi vùng chọn): từ seed trả về mọi vật khớp tiêu chí.",
+   "id": "01.04",
+   "input_schema": {
+    "properties": {
+     "dn_max_mm": {
+      "description": "Chỉ giữ ống có DN nhỏ hơn giá trị này.",
+      "type": "number"
+     },
+     "element_ids": {
+      "description": "Seed. Bỏ trống = vùng đang chọn trong Revit.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "include_fittings": {
+      "description": "Kèm phụ kiện cùng hệ (mặc định true).",
+      "type": "boolean"
+     },
+     "limit": {
+      "description": "Số id tối đa trả về (mặc định 2000).",
+      "type": "integer"
+     },
+     "match_category": {
+      "description": "Cùng Category (mặc định true).",
+      "type": "boolean"
+     },
+     "match_level": {
+      "description": "Cùng Level (mặc định false).",
+      "type": "boolean"
+     },
+     "match_size": {
+      "description": "Cùng kích thước (mặc định false).",
+      "type": "boolean"
+     },
+     "match_system": {
+      "description": "Cùng System Type / Service Type (mặc định true).",
+      "type": "boolean"
+     },
+     "match_type": {
+      "description": "Cùng Family+Type (mặc định false = lấy cả hệ).",
+      "type": "boolean"
+     },
+     "max_height_mm": {
+      "description": "Ống gió/máng: chỉ giữ H nhỏ hơn giá trị này.",
+      "type": "number"
+     },
+     "max_width_mm": {
+      "description": "Ống gió/máng: chỉ giữ W nhỏ hơn giá trị này.",
+      "type": "number"
+     },
+     "orientation": {
+      "description": "Phương chạy: all | plan (ngang, gồm xiên/cong) | riser (đứng).",
+      "enum": [
+       "all",
+       "plan",
+       "riser"
+      ],
+      "type": "string"
+     },
+     "scope": {
+      "description": "view = vùng đang nhìn (tôn trọng Section Box/Crop) · model = toàn tài liệu.",
+      "enum": [
+       "view",
+       "model"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "op": "expand",
+   "write": false
+  },
+  {
+   "description": "Vật đang ẩn trong view hiện tại, gom theo Hệ và Category (để unhide chọn lọc).",
+   "id": "01.06",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "hidden_groups",
+   "write": false
+  },
+  {
+   "description": "Tóm tắt seed: số vật theo category, số type, số hệ.",
+   "id": "01.03",
+   "input_schema": {
+    "properties": {
+     "element_ids": {
+      "description": "Bỏ trống = vùng đang chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "seed_summary",
+   "write": false
+  },
+  {
+   "description": "Tài liệu, view đang mở, số vật đang chọn, khung cắt của view.",
+   "id": "01.01",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "status",
+   "write": false
+  },
+  {
+   "description": "Số liệu kết cấu của tầng: cao độ sàn, bề dày sàn, đáy dầm, trần. scope = all | active_view | point.",
+   "id": "01.10",
+   "input_schema": {
+    "properties": {
+     "box_mm": {
+      "description": "scope=point: cạnh hộp XY quanh điểm (mặc định 3000).",
+      "type": "number"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "scope": {
+      "description": "all = mọi Level · active_view = tầng của view · point = quanh một điểm",
+      "enum": [
+       "all",
+       "active_view",
+       "point"
+      ],
+      "type": "string"
+     },
+     "top_fallback_mm": {
+      "description": "Chiều cao tầng trên cùng khi không có Level kế trên (mặc định 4000).",
+      "type": "number"
+     },
+     "x_mm": {
+      "description": "scope=point: X (hệ nội bộ của model).",
+      "type": "number"
+     },
+     "y_mm": {
+      "description": "scope=point: Y.",
+      "type": "number"
+     },
+     "z_mm": {
+      "description": "scope=point: Z.",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "op": "storey_info",
+   "write": false
+  },
+  {
+   "description": "Danh sách hệ MEP (System Type / Service Type) kèm mã viết tắt và số phần tử: total, in_view (đang thấy), hidden (ẩn theo phần tử), shared (vật nối nhiều hệ, vd AHU nối CHWS + SA). Vật nối nhiều hệ được đếm ở MỌI hệ nó thuộc về, nên cộng total các dòng sẽ LỚN HƠN số phần tử. Gồm cả System Type đã khai trong tài liệu nhưng chưa có phần tử nào.",
+   "id": "01.02",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "scope": {
+      "description": "view = đếm theo view hiện tại (mặc định) · model = chỉ đếm tổng",
+      "enum": [
+       "view",
+       "model"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "op": "systems",
+   "write": false
+  },
+  {
+   "description": "Quét vật MEP so với đáy trần: xuyên trần / sát trần / an toàn. Bỏ qua ống đứng.",
+   "id": "01.08",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "limit": {
+      "description": "Số dòng tối đa trả về (mặc định 500).",
+      "type": "integer"
+     },
+     "manual_ceiling_z_mm": {
+      "description": "Dùng một mặt phẳng trần nhập tay (cao độ đáy, hệ host) thay cho trần trong model.",
+      "type": "number"
+     },
+     "manual_thickness_mm": {
+      "description": "Bề dày trần nhập tay.",
+      "type": "number"
+     },
+     "prefer_selection": {
+      "description": "Có vật đang chọn thì chỉ quét tập đó (mặc định true).",
+      "type": "boolean"
+     },
+     "respect_crop": {
+      "description": "Loại vật ngoài Crop/Section Box (mặc định true).",
+      "type": "boolean"
+     },
+     "scope": {
+      "description": "view | model",
+      "enum": [
+       "view",
+       "model"
+      ],
+      "type": "string"
+     },
+     "sources": {
+      "description": "Nguồn trần lấy từ ceiling_sources. Bỏ trống = mọi nguồn dùng được.",
+      "items": {
+       "properties": {
+        "link_instance_id": {
+         "type": "integer"
+        },
+        "parent_link_instance_id": {
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "tight_mm": {
+      "description": "Khe hở tối thiểu coi là an toàn (mặc định 50).",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "op": "under_ceiling_scan",
+   "write": false
+  },
+  {
+   "description": "Chuyển view đang mở sang view khác theo tên hoặc ElementId. Revit đổi view ngay SAU khi lệnh trả về; gọi status để xác nhận.",
+   "id": "01.33",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "view": {
+      "description": "Tên view (không phân biệt hoa thường) hoặc ElementId.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "op": "activate_view",
+   "write": true
+  },
+  {
+   "description": "Gỡ filter Thông thủy và khối đoạn màu khỏi view hiện tại.",
+   "id": "01.62",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "clear_height_view_clear",
+   "write": true
+  },
+  {
+   "description": "Nhân bản view hiện tại thành view 'Thông thủy' tô màu 5 vùng + legend. Phải gọi clear_height_scan trước.",
+   "id": "01.61",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "clear_height_view_create",
+   "write": true
+  },
+  {
+   "description": "Xếp hàng dựng lưới nền thông thủy (đọc trần/dầm/sàn của host và link). Chạy nền theo nhịp Idling của Revit.",
+   "id": "01.60",
+   "input_schema": {
+    "properties": {
+     "cell_mm": {
+      "description": "Cạnh ô lưới (mặc định 500).",
+      "type": "number"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "clear_height_warm",
+   "write": true
+  },
+  {
+   "description": "Cắt trên/dưới theo tầng trên khung HIỆN CÓ: 3D → Section Box · mặt cắt → Crop Region · mặt bằng → View Range. Tầng lấy từ level, element_ids, vùng chọn, hoặc tâm khung.",
+   "id": "01.30",
+   "input_schema": {
+    "properties": {
+     "by_structural_slab": {
+      "description": "Bám mặt sàn kết cấu thật (thông thủy) thay cho cao độ Level.",
+      "type": "boolean"
+     },
+     "element_ids": {
+      "description": "Suy tầng từ các vật này.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "level": {
+      "description": "Tên Level hoặc ElementId của Level.",
+      "type": "string"
+     },
+     "offset_mm": {
+      "description": "Nới biên không bám sàn (mặc định 500).",
+      "type": "number"
+     },
+     "to_level": {
+      "description": "Tuỳ chọn: Level thứ hai để crop cả DẢI tầng (vd level=hầm 2, to_level=hầm 1 ⇒ từ sàn hầm 2 tới sàn tầng kế trên hầm 1). Chỉ cho 3D và mặt cắt.",
+      "type": "string"
+     },
+     "top_fallback_mm": {
+      "description": "Chiều cao tầng trên cùng (mặc định 4000).",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "op": "crop_by_level",
+   "write": true
+  },
+  {
+   "description": "Nới (+) hoặc thu (−) bốn mặt ngang của khung hiện có, tính từ vị trí hiện tại. Mặt cắt: left/right = bề ngang, front/back = độ sâu.",
+   "id": "01.31",
+   "input_schema": {
+    "properties": {
+     "back_mm": {
+      "description": "Mặt sau.",
+      "type": "number"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "front_mm": {
+      "description": "Mặt trước.",
+      "type": "number"
+     },
+     "left_mm": {
+      "description": "Mặt trái.",
+      "type": "number"
+     },
+     "right_mm": {
+      "description": "Mặt phải.",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "op": "crop_xy",
+   "write": true
+  },
+  {
+   "description": "Hide in view (ẩn hẳn trong view hiện tại, cộng dồn).",
+   "id": "01.24",
+   "input_schema": {
+    "properties": {
+     "element_ids": {
+      "description": "Bỏ trống = vùng đang chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "hide",
+   "write": true
+  },
+  {
+   "description": "Isolate tạm trong view hiện tại, kèm Section Box (3D) hoặc Crop Box (mặt bằng/mặt cắt) quanh vùng.",
+   "id": "01.23",
+   "input_schema": {
+    "properties": {
+     "box": {
+      "description": "true (mặc định) = dựng Section Box / Crop Box quanh vùng như cửa sổ Selection. false = chỉ cô lập tạm, không đụng khung — nhanh nhất (đo 18 ms cho 3.633 phần tử, không phải dựng lại hình).",
+      "type": "boolean"
+     },
+     "element_ids": {
+      "description": "Bỏ trống = vùng đang chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "pad_mm": {
+      "description": "Đệm quanh khung (mặc định 500).",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "op": "isolate",
+   "write": true
+  },
+  {
+   "description": "Giữ các hệ của vùng chọn (mọi hệ mà phần tử được chọn nối tới), ẩn mọi thứ khác trong TOÀN view (kể cả ngoài Crop/Section Box). CAD nền được giữ. Gọi lại với vùng chọn khác thì thay lượt trước. Vật của hệ được giữ đang bị ẩn sẽ hiện lại.",
+   "id": "01.25",
+   "input_schema": {
+    "properties": {
+     "box": {
+      "description": "false (mặc định) = không dựng khung · true = dựng Section Box / Crop quanh vùng giữ nếu view chưa có.",
+      "type": "boolean"
+     },
+     "element_ids": {
+      "description": "Bỏ trống = vùng đang chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "keep_only",
+   "write": true
+  },
+  {
+   "description": "Xoá mọi khối DirectShape dựng từ file link (của cả Selection và AutoIsolateView).",
+   "id": "01.42",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "link_proxy_clear",
+   "write": true
+  },
+  {
+   "description": "Dựng khối DirectShape cho các vật thuộc FILE LINK đang được chọn trong Revit (cần Revit 2023+).",
+   "id": "01.40",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "fill_hex": {
+      "description": "Màu tô RRGGBB (mặc định E3ECF6).",
+      "type": "string"
+     },
+     "transparency": {
+      "description": "0–100.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "link_proxy_from_selection",
+   "write": true
+  },
+  {
+   "description": "Tô lại màu mọi khối DirectShape dựng từ file link trong view hiện tại.",
+   "id": "01.41",
+   "input_schema": {
+    "properties": {
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "fill_hex": {
+      "description": "Màu tô RRGGBB.",
+      "type": "string"
+     },
+     "transparency": {
+      "description": "0–100.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "link_proxy_recolor",
+   "write": true
+  },
+  {
+   "description": "Xoay Section Box (3D) hoặc Crop Box (mặt bằng) song song trục một ống/máng thẳng.",
+   "id": "01.32",
+   "input_schema": {
+    "properties": {
+     "element_id": {
+      "description": "Ống/máng thẳng. Bỏ trống = vật thẳng đầu tiên trong vùng chọn.",
+      "type": "integer"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "pad_mm": {
+      "description": "Đệm khi phải dựng khung mới (mặc định 500).",
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "op": "rotate_box_to_element",
+   "write": true
+  },
+  {
+   "description": "Đặt vùng chọn trong Revit theo element_ids, tuỳ chọn zoom tới.",
+   "id": "01.20",
+   "input_schema": {
+    "properties": {
+     "element_ids": {
+      "description": "Vật cần chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "zoom": {
+      "description": "Zoom tới vùng chọn (mặc định false).",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "op": "select",
+   "write": true
+  },
+  {
+   "description": "Chọn cả tuyến nối vật lý rồi làm tiếp: chọn / isolate / hide / chỉ giữ. Đây là nút 🔗.",
+   "id": "01.22",
+   "input_schema": {
+    "properties": {
+     "element_ids": {
+      "description": "Seed. Bỏ trống = vùng đang chọn.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "limit": {
+      "description": "Số id tối đa trả về (mặc định 2000).",
+      "type": "integer"
+     },
+     "pad_mm": {
+      "description": "Đệm quanh khung khi isolate (mặc định 500).",
+      "type": "number"
+     },
+     "then": {
+      "description": "Việc làm với kết quả: select (mặc định) | isolate (tạm + khung quanh vùng) | hide | keep_only (giữ TRỌN các hệ của ống / máng trong kết quả — nếu kết quả không có ống thì mọi hệ của thiết bị — và ẩn mọi thứ khác; trả kept_systems) | none.",
+      "enum": [
+       "select",
+       "isolate",
+       "hide",
+       "keep_only",
+       "none"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "op": "select_connected_run",
+   "write": true
+  },
+  {
+   "description": "Chọn tương tự rồi làm tiếp: chọn / isolate / hide / chỉ giữ. Đây là nút 🎯 của cửa sổ Selection.",
+   "id": "01.21",
+   "input_schema": {
+    "properties": {
+     "dn_max_mm": {
+      "description": "Chỉ giữ ống có DN nhỏ hơn giá trị này.",
+      "type": "number"
+     },
+     "element_ids": {
+      "description": "Seed. Bỏ trống = vùng đang chọn trong Revit.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "include_fittings": {
+      "description": "Kèm phụ kiện cùng hệ (mặc định true).",
+      "type": "boolean"
+     },
+     "limit": {
+      "description": "Số id tối đa trả về (mặc định 2000).",
+      "type": "integer"
+     },
+     "match_category": {
+      "description": "Cùng Category (mặc định true).",
+      "type": "boolean"
+     },
+     "match_level": {
+      "description": "Cùng Level (mặc định false).",
+      "type": "boolean"
+     },
+     "match_size": {
+      "description": "Cùng kích thước (mặc định false).",
+      "type": "boolean"
+     },
+     "match_system": {
+      "description": "Cùng System Type / Service Type (mặc định true).",
+      "type": "boolean"
+     },
+     "match_type": {
+      "description": "Cùng Family+Type (mặc định false = lấy cả hệ).",
+      "type": "boolean"
+     },
+     "max_height_mm": {
+      "description": "Ống gió/máng: chỉ giữ H nhỏ hơn giá trị này.",
+      "type": "number"
+     },
+     "max_width_mm": {
+      "description": "Ống gió/máng: chỉ giữ W nhỏ hơn giá trị này.",
+      "type": "number"
+     },
+     "orientation": {
+      "description": "Phương chạy: all | plan (ngang, gồm xiên/cong) | riser (đứng).",
+      "enum": [
+       "all",
+       "plan",
+       "riser"
+      ],
+      "type": "string"
+     },
+     "pad_mm": {
+      "description": "Đệm quanh khung khi isolate (mặc định 500).",
+      "type": "number"
+     },
+     "scope": {
+      "description": "view = vùng đang nhìn (tôn trọng Section Box/Crop) · model = toàn tài liệu.",
+      "enum": [
+       "view",
+       "model"
+      ],
+      "type": "string"
+     },
+     "then": {
+      "description": "Việc làm với kết quả: select (mặc định) | isolate (tạm + khung quanh vùng) | hide | keep_only (giữ TRỌN các hệ của ống / máng trong kết quả — nếu kết quả không có ống thì mọi hệ của thiết bị — và ẩn mọi thứ khác; trả kept_systems) | none.",
+      "enum": [
+       "select",
+       "isolate",
+       "hide",
+       "keep_only",
+       "none"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "op": "select_similar",
+   "write": true
+  },
+  {
+   "description": "Chọn / ẩn / hiện / cô lập theo TÊN HỆ hoặc MÃ VIẾT TẮT (vd SA, RA) trong view hiện tại, kèm lớp cách nhiệt của hệ đó. mode: select = chọn các phần tử của hệ · hide = ẩn hệ · show = hiện lại hệ · isolate = cô lập tạm · keep_only = chỉ giữ hệ, ẩn mọi thứ khác. Vật nối nhiều hệ: chọn / hiện / cô lập / giữ khi thuộc ÍT NHẤT một hệ trong danh sách; hide chỉ ẩn khi MỌI hệ của vật đều nằm trong danh sách (số vật để lại trả ở shared_kept) — muốn ẩn cả chúng thì truyền đủ các hệ trong MỘT lệnh hide.",
+   "id": "01.27",
+   "input_schema": {
+    "properties": {
+     "box": {
+      "description": "isolate: true (mặc định) = kèm khung quanh vùng · false = chỉ cô lập tạm, nhanh nhất. keep_only (elements): false (mặc định) = không dựng khung · true = dựng Section Box / Crop quanh vùng giữ nếu view chưa có.",
+      "type": "boolean"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "match": {
+      "description": "exact = đúng tên (mặc định) · contains = tên có chứa chuỗi",
+      "enum": [
+       "exact",
+       "contains"
+      ],
+      "type": "string"
+     },
+     "method": {
+      "description": "keep_only: elements (mặc định) = ẩn TỪNG phần tử của mọi thứ khác, kể cả kiến trúc (đo 4,5–11 s cho ~17 nghìn phần tử) · filter = ẩn các HỆ MEP KHÁC bằng view filter theo System Type / Service Type (đo ~2–3 s), không ẩn vật chưa gán hệ, kiến trúc, kết cấu, CAD; thiết bị của hệ khác ẩn theo phần tử; tạo filter tên LPO_SEL_KEEP_* trong dự án, gỡ bằng unhide all. Tên hệ sai ⇒ từ chối.",
+      "enum": [
+       "elements",
+       "filter"
+      ],
+      "type": "string"
+     },
+     "mode": {
+      "description": "Việc cần làm.",
+      "enum": [
+       "select",
+       "hide",
+       "show",
+       "isolate",
+       "keep_only"
+      ],
+      "type": "string"
+     },
+     "pad_mm": {
+      "description": "isolate: đệm quanh khung (mặc định 500).",
+      "type": "number"
+     },
+     "systems": {
+      "description": "Tên hệ hoặc mã viết tắt của hệ, lấy từ op systems (vd [\"SA\", \"RA\"] hoặc [\"M-Supply Air\"]).",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "op": "system_visibility",
+   "write": true
+  },
+  {
+   "description": "Dời các vật đã quét lên khoang trần (plenum). Phải gọi under_ceiling_scan trước trong cùng tài liệu.",
+   "id": "01.50",
+   "input_schema": {
+    "properties": {
+     "clearance_mm": {
+      "description": "Khe hở mục tiêu so với trần.",
+      "type": "number"
+     },
+     "element_ids": {
+      "description": "Vật cần dời, lấy từ kết quả under_ceiling_scan.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "op": "under_ceiling_fix",
+   "write": true
+  },
+  {
+   "description": "Hiện lại vật đã ẩn trong view hiện tại: tất cả, hoặc theo danh sách Hệ / Category lấy từ hidden_groups.",
+   "id": "01.26",
+   "input_schema": {
+    "properties": {
+     "all": {
+      "description": "true = hiện tất cả và bỏ Temporary Hide/Isolate.",
+      "type": "boolean"
+     },
+     "categories": {
+      "description": "Khoá category cần hiện.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "expect_document": {
+      "description": "Tuỳ chọn: tên tài liệu phải đang active; lệch thì từ chối.",
+      "type": "string"
+     },
+     "expect_view_id": {
+      "description": "Tuỳ chọn: ElementId của view phải đang mở (lấy từ status.view_id); lệch thì từ chối. Nên truyền ở mọi lệnh ghi.",
+      "type": "integer"
+     },
+     "systems": {
+      "description": "Khoá hệ cần hiện.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "op": "unhide",
+   "write": true
+  }
+ ]
+}

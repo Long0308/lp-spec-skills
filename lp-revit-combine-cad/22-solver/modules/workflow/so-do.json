@@ -1,0 +1,1268 @@
+{
+ "phien_ban": 11,
+ "ghi_chu": "Nguồn DUY NHẤT của nhóm, thứ tự dựng và quan hệ giữa các module. Lệnh lp_workflow, trang sơ đồ và cổng kiểm đều đọc tệp này. Thao tác trong `ops` phải có thật trong catalog của module; thao tác đang viết để ở `cho` kèm mã việc. Từ bản 7 mỗi bước thuộc một khu: K0 chuẩn bị, KR riser (hộp trục), KL layout (mặt bằng trong căn), KH kiểm và hồ sơ.",
+ "khu": [
+  {
+   "id": "K0",
+   "ten": "Chuẩn bị",
+   "viec": "Template, view, link CAD, số đo sàn dầm trần, thiết bị, cao độ"
+  },
+  {
+   "id": "KR",
+   "ten": "Riser · hộp trục",
+   "viec": "Trục theo tim tầng dưới, đấu nối vào trục, cổ cò, thông tắc, giá trục"
+  },
+  {
+   "id": "KL",
+   "ten": "Layout · mặt bằng trong căn",
+   "viec": "Chia làn trước, rồi dựng tuyến ngang từng hệ theo thứ tự nhường chỗ"
+  },
+  {
+   "id": "KH",
+   "ten": "Kiểm và hồ sơ",
+   "viec": "Hệ, làn mặt bằng, va chạm, so CAD, dim, tag, bộ tờ, keyplan"
+  }
+ ],
+ "nhom": [
+  {
+   "id": "N1",
+   "ten": "Chuẩn bị",
+   "mau": "#5B9BF5",
+   "module": [
+    "06",
+    "01",
+    "10"
+   ],
+   "viec": "Kiểm template, mở đúng view, đọc và link CAD, đo sàn dầm trần"
+  },
+  {
+   "id": "N2",
+   "ten": "Thiết bị và cao độ",
+   "mau": "#0B4FD9",
+   "module": [
+    "12",
+    "02",
+    "22",
+    "21"
+   ],
+   "viec": "Đặt thiết bị theo trần, chọn một cao độ cho máy và ống chính"
+  },
+  {
+   "id": "N3",
+   "ten": "Thoát nước",
+   "mau": "#3E8914",
+   "module": [
+    "03"
+   ],
+   "viec": "Trục theo tầng dưới, VP rồi WP rồi SP, vào trục, thông tắc"
+  },
+  {
+   "id": "N4",
+   "ten": "Điều hòa, thông gió",
+   "mau": "#9D9BF5",
+   "module": [
+    "02",
+    "20"
+   ],
+   "viec": "Nước ngưng, gió cấp, hồi, thải, tươi, nước lạnh"
+  },
+  {
+   "id": "N5",
+   "ten": "Chữa cháy",
+   "mau": "#D00000",
+   "module": [
+    "04"
+   ],
+   "viec": "Ống chính một cao độ, nhánh cổ cò hoặc ngang"
+  },
+  {
+   "id": "N6",
+   "ten": "Cấp nước",
+   "mau": "#134611",
+   "module": [
+    "15"
+   ],
+   "viec": "Trục và nhánh PPR, nhường mọi hệ khác"
+  },
+  {
+   "id": "N7",
+   "ten": "Kiểm và hồ sơ",
+   "mau": "#5C6795",
+   "module": [
+    "11",
+    "14",
+    "10",
+    "13",
+    "07",
+    "16"
+   ],
+   "viec": "Chia làn, hệ, giá đỡ, va chạm, so CAD, dim, tag, bộ tờ trình, keyplan"
+  }
+ ],
+ "module": [
+  {
+   "id": "01",
+   "ten": "selection",
+   "lenh": "lp_selection",
+   "tieu_de": "01.Selection",
+   "viec": "Chọn, ẩn, hiện, cô lập theo hệ; crop theo tầng"
+  },
+  {
+   "id": "02",
+   "ten": "acmv",
+   "lenh": "lp_acmv",
+   "tieu_de": "02.ACMV",
+   "viec": "FCU, ống gió, nước lạnh, nước ngưng"
+  },
+  {
+   "id": "03",
+   "ten": "drainage",
+   "lenh": "lp_drainage",
+   "tieu_de": "03.Drainage",
+   "viec": "Thoát nước và thông hơi"
+  },
+  {
+   "id": "04",
+   "ten": "fp",
+   "lenh": "lp_fp",
+   "tieu_de": "04.FP",
+   "viec": "Chữa cháy sprinkler"
+  },
+  {
+   "id": "06",
+   "ten": "spec_template",
+   "lenh": "lp_spec_template",
+   "tieu_de": "06.Spec-template",
+   "viec": "Kiểm template, màu hệ, cây view"
+  },
+  {
+   "id": "07",
+   "ten": "sheet",
+   "lenh": "lp_sheet",
+   "tieu_de": "07.Sheet",
+   "viec": "Bộ tờ trình từ bộ mẫu, viền keyplan đúng mép căn"
+  },
+  {
+   "id": "10",
+   "ten": "cad_reader",
+   "lenh": "lp_cad_reader",
+   "tieu_de": "10.CAD/PDF reader",
+   "viec": "Đọc CAD, khớp toạ độ, đo không gian"
+  },
+  {
+   "id": "11",
+   "ten": "spacing",
+   "lenh": "lp_spacing",
+   "tieu_de": "11.Spacing",
+   "viec": "Khoảng cách, làn nhiều hệ, dim"
+  },
+  {
+   "id": "12",
+   "ten": "ceiling",
+   "lenh": "lp_ceiling",
+   "tieu_de": "12.Ceiling",
+   "viec": "Căn cao độ theo trần, sàn, dầm"
+  },
+  {
+   "id": "13",
+   "ten": "workflow",
+   "lenh": "lp_workflow",
+   "tieu_de": "13.Workflow",
+   "viec": "Nhóm, thứ tự dựng, quan hệ, việc kế tiếp"
+  },
+  {
+   "id": "14",
+   "ten": "clash",
+   "lenh": "lp_clash",
+   "tieu_de": "14.Clash",
+   "viec": "Va chạm và né một lần đổi cao độ"
+  },
+  {
+   "id": "15",
+   "ten": "water",
+   "lenh": "lp_water",
+   "tieu_de": "15.Water",
+   "viec": "Cấp nước lạnh, nóng PPR"
+  },
+  {
+   "id": "16",
+   "ten": "support",
+   "lenh": "lp_support",
+   "tieu_de": "16.Support",
+   "viec": "Giá trục, kẹp U-bolt, kiểm tựa và khe"
+  },
+  {
+   "id": "20",
+   "ten": "route",
+   "lenh": "lp_route",
+   "tieu_de": "20.Route",
+   "viec": "Ống, ống gió, máng cáp từ CAD; chạy song song ngang hoặc trên dưới; nối lên xuống; đổi hệ"
+  },
+  {
+   "id": "21",
+   "ten": "family",
+   "lenh": "lp_family",
+   "tieu_de": "21.Family",
+   "viec": "Bộ family có sẵn; soi và sửa family chưa hợp lý, luôn lưu tên mới rồi nạp"
+  },
+  {
+   "id": "22",
+   "ten": "solver",
+   "lenh": "",
+   "tieu_de": "22.Solver",
+   "viec": "Giải cả căn trên máy: làn, tuyến, cao độ MILP, phụ kiện, giá treo, CAD từng hệ, danh sách lệnh dựng"
+  }
+ ],
+ "buoc": [
+  {
+   "id": "B01",
+   "ten": "Kiểm template và màu hệ",
+   "nhom": "N1",
+   "khu": "K0",
+   "can": [],
+   "ops": [
+    "spec_template.status",
+    "spec_template.browser_audit",
+    "spec_template.naming_audit",
+    "spec_template.systems_audit",
+    "spec_template.systems_plan",
+    "spec_template.systems_apply"
+   ],
+   "cua": "Hệ, mã và màu khớp template; hệ thiếu thì dừng"
+  },
+  {
+   "id": "B02",
+   "ten": "Mở đúng view, crop đúng tầng",
+   "nhom": "N1",
+   "khu": "K0",
+   "can": [
+    "B01"
+   ],
+   "ops": [
+    "selection.status",
+    "selection.activate_view",
+    "selection.crop_by_level",
+    "selection.crop_xy",
+    "selection.system_visibility"
+   ],
+   "cua": "Đúng tài liệu, đúng view, đúng Phase"
+  },
+  {
+   "id": "B29",
+   "ten": "Nguồn thiết kế: PDF, CAD, trích xuất, OCR",
+   "nhom": "N1",
+   "khu": "K0",
+   "can": [
+    "B02"
+   ],
+   "ops": [
+    "cad_reader.read_unit",
+    "cad_reader.learn_symbol",
+    "cad_reader.link_schematic",
+    "cad_reader.load"
+   ],
+   "cho": [],
+   "cua": "Đủ hệ, đủ thiết bị, đủ cỡ ống; mỗi nhãn truy được về toạ độ trên bản vẽ; PDF phải kiểm chồng nét có đối chứng dịch lệch"
+  },
+  {
+   "id": "B03",
+   "ten": "Link CAD vào view, khớp toạ độ",
+   "nhom": "N1",
+   "khu": "K0",
+   "can": [
+    "B29"
+   ],
+   "ops": [
+    "cad_reader.revit_link",
+    "cad_reader.cad_link_add",
+    "cad_reader.link_check"
+   ],
+   "cho": [],
+   "cua": "Mỗi hệ một link đúng view; hai điểm khớp trở lên, sai số tới 1 mm; tờ trình không có link hệ"
+  },
+  {
+   "id": "B30",
+   "ten": "Overlay: chồng các hệ, nhìn trước từ trên xuống",
+   "nhom": "N1",
+   "khu": "K0",
+   "can": [
+    "B03"
+   ],
+   "ops": [
+    "cad_reader.overlaps"
+   ],
+   "cho": [],
+   "cua": "Thấy mọi chỗ hai hệ đè nhau trên mặt bằng trước khi dựng; mỗi chỗ có cách xử lý: khác làn hoặc khác cao độ"
+  },
+  {
+   "id": "B04",
+   "ten": "Đo sàn, dầm, trần, tường và đầu chờ",
+   "nhom": "N1",
+   "khu": "K0",
+   "can": [
+    "B30"
+   ],
+   "ops": [
+    "route.type_profile",
+    "route.unit_existing",
+    "cad_reader.space_map",
+    "cad_reader.ceiling_levels",
+    "cad_reader.fill_unit",
+    "drainage.slab_scan",
+    "drainage.zone_scan",
+    "fp.open_ends",
+    "selection.storey_info"
+   ],
+   "cua": "Có số đáy dầm, đáy sàn, mặt trên trần từng vùng và cao độ mọi đầu chờ"
+  },
+  {
+   "id": "B05",
+   "ten": "Đặt thiết bị",
+   "nhom": "N2",
+   "khu": "K0",
+   "can": [
+    "B04"
+   ],
+   "ops": [
+    "family.library",
+    "family.check",
+    "family.edit_preview",
+    "family.edit",
+    "family.load",
+    "ceiling.align_preview",
+    "ceiling.align",
+    "fp.heads_list",
+    "acmv.fcu_ports",
+    "acmv.fcu_air_ports",
+    "cad_reader.devices_preview",
+    "cad_reader.devices_place",
+    "cad_reader.devices_status",
+    "acmv.fcu_orientation",
+    "acmv.fcu_orient",
+    "acmv.fcu_side_flip",
+    "ceiling.terminal_check",
+    "ceiling.terminal_align"
+   ],
+   "cho": [],
+   "cua": "FCU đúng hướng; box cách mặt trên trần 50; đầu phun đúng mặt dưới trần"
+  },
+  {
+   "id": "B06",
+   "ten": "Chốt cao độ: một cao độ FCU, một cao độ ống chính từng hệ",
+   "nhom": "N2",
+   "khu": "K0",
+   "can": [
+    "B05"
+   ],
+   "ops": [
+    "acmv.case_select",
+    "drainage.vent_elevation",
+    "drainage.ceiling_zone"
+   ],
+   "cua": "Mọi FCU trong căn cùng MỘT cao độ đáy máy; mọi hệ có dải cao độ riêng, không chồng, cách dầm và trần 50",
+   "cho": [
+    {
+     "op": "acmv.fcu_level_solve",
+     "viec": "ACMV-06"
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "ten": "Trục đứng theo tầng dưới",
+   "nhom": "N3",
+   "khu": "KR",
+   "can": [
+    "B04"
+   ],
+   "ops": [
+    "drainage.sample_measure",
+    "drainage.riser_layout_preview",
+    "drainage.riser_layout_build",
+    "cad_reader.risers",
+    "cad_reader.link_schematic"
+   ],
+   "cua": "Tim trục và chi tiết trùng tầng dưới; trục liên tục tới sàn trên"
+  },
+  {
+   "id": "B25",
+   "ten": "Trục cấp nước, nước lạnh máy, nước ngưng: kéo theo tầng dưới",
+   "nhom": "N6",
+   "khu": "KR",
+   "can": [
+    "B07"
+   ],
+   "ops": [
+    "water.riser_extend_preview",
+    "water.riser_extend"
+   ],
+   "cua": "Trùng tim, cỡ, hệ, bảo ôn và Phase với ống tầng dưới; nối kín đầu dưới, lên tới mặt sàn trên",
+   "cho": []
+  },
+  {
+   "id": "B26",
+   "ten": "Bộ giải cả căn TRƯỚC khi dựng: chia làn mặt TOP, tuyến, cao độ, phụ kiện, giá treo",
+   "nhom": "N7",
+   "khu": "KL",
+   "can": [
+    "B06",
+    "B25"
+   ],
+   "ops": [
+    "solver.status",
+    "solver.unit_solve",
+    "solver.result",
+    "solver.commands",
+    "clash.top_lane_solve",
+    "clash.top_lane_plan",
+    "spacing.lane_preview",
+    "spacing.spacing_table",
+    "solver.route_find",
+    "solver.view"
+   ],
+   "cua": "solver.unit_solve trả dat = true (0 va chạm 3D và 0 cặp chồng mặt TOP); chưa đạt thì xử lý từng chỗ solver.result nêu, hoặc khai ngoai_le kèm lý do người duyệt. Đưa thẳng tệp căn đọc từ xref (đủ chiều chảy, cỡ từng đoạn) vào top_lane_solve: mọi cặp hở mép 50 kể cả bảo ôn và khác cao độ, 0 cặp chồng; status phải là pass, chỗ kẹt thì ghi lý do kèm bề rộng cần và có. Dựng theo toạ độ bộ giải trả về, không theo tim CAD"
+  },
+  {
+   "id": "B08",
+   "ten": "VP: ống thông hơi, vẽ trước rồi chờ",
+   "nhom": "N3",
+   "khu": "KL",
+   "can": [
+    "B06",
+    "B07",
+    "B26"
+   ],
+   "ops": [
+    "drainage.route_build_preview",
+    "drainage.route_build",
+    "drainage.route_check"
+   ],
+   "cua": "Phẳng, đỉnh cách đáy dầm 50, không phụ kiện trong tường"
+  },
+  {
+   "id": "B09",
+   "ten": "WP: nước thải",
+   "nhom": "N3",
+   "khu": "KL",
+   "can": [
+    "B08"
+   ],
+   "ops": [
+    "drainage.detail_select",
+    "drainage.lavabo_drop_preview",
+    "drainage.lavabo_drop",
+    "drainage.trap_drop_preview",
+    "drainage.trap_drop",
+    "drainage.funnel_branch_preview",
+    "drainage.funnel_branch",
+    "drainage.funnel_to_main_preview",
+    "drainage.funnel_to_funnel_preview",
+    "drainage.drop_45_preview",
+    "drainage.drop_45",
+    "drainage.offset_45_preview",
+    "drainage.offset_45",
+    "drainage.wye_drain_preview",
+    "drainage.wye_drain_connect",
+    "drainage.network_plan",
+    "drainage.network_check",
+    "drainage.network_preview",
+    "drainage.network_build"
+   ],
+   "cho": [],
+   "cua": "Dốc 1% về trục, lơi và Y 45 độ, vào trục đúng bộ mẫu"
+  },
+  {
+   "id": "B10",
+   "ten": "SP: nước phân",
+   "nhom": "N3",
+   "khu": "KL",
+   "can": [
+    "B09"
+   ],
+   "ops": [
+    "drainage.pipe_slope",
+    "drainage.size_lookup",
+    "drainage.network_tree"
+   ],
+   "cua": "Như WP; bồn cầu lơi sát Y"
+  },
+  {
+   "id": "B11",
+   "ten": "Vào trục, CO, cổ cò, thông tắc, VP lên trục",
+   "nhom": "N3",
+   "khu": "KR",
+   "can": [
+    "B10"
+   ],
+   "ops": [
+    "drainage.riser_tap_preview",
+    "drainage.riser_tap",
+    "drainage.riser_tap_new_branch",
+    "drainage.cleanout_preview",
+    "drainage.cleanout_add",
+    "drainage.stack_cleanout_preview",
+    "drainage.stack_cleanout",
+    "drainage.vent_stack_preview",
+    "drainage.vent_stack_connect",
+    "drainage.vent_connect_preview",
+    "drainage.vent_connect",
+    "drainage.vent_to_riser_preview",
+    "drainage.vent_to_riser",
+    "drainage.network_status"
+   ],
+   "cua": "Từng đầu thiết bị về được trục; mỗi trục có thông tắc",
+   "cho": []
+  },
+  {
+   "id": "B12",
+   "ten": "CD: nước ngưng về trục",
+   "nhom": "N4",
+   "khu": "KL",
+   "can": [
+    "B06",
+    "B11",
+    "B26"
+   ],
+   "ops": [
+    "acmv.cd_drain_build"
+   ],
+   "cua": "Dốc 1% liên tục, chỉ lơi 45 độ, không lên rồi xuống"
+  },
+  {
+   "id": "B13",
+   "ten": "Gió cấp và gió hồi",
+   "nhom": "N4",
+   "khu": "KL",
+   "can": [
+    "B12"
+   ],
+   "ops": [
+    "acmv.duct_ra_sa_build",
+    "acmv.box_fcu_build",
+    "acmv.box_ra_duct_sa_build",
+    "acmv.air_route_preview",
+    "acmv.air_route_build",
+    "acmv.terminal_connect_preview",
+    "acmv.terminal_connect",
+    "acmv.terminal_place",
+    "acmv.supply_box_select",
+    "acmv.supply_straight_preview",
+    "acmv.supply_straight_build",
+    "acmv.duct_fitting_replace",
+    "route.cad_layers",
+    "route.create_preview",
+    "route.create",
+    "route.connect_preview",
+    "route.connect"
+   ],
+   "cho": [],
+   "cua": "Hình học vướng thì đi thẳng; tim gió một trục từ FCU; mặt miệng khớp CAD"
+  },
+  {
+   "id": "B14",
+   "ten": "Gió thải toilet",
+   "nhom": "N4",
+   "khu": "KL",
+   "can": [
+    "B11"
+   ],
+   "ops": [
+    "acmv.fan_duct_build",
+    "acmv.damper_wall_center_preview",
+    "acmv.damper_wall_center",
+    "acmv.round_tee_preview",
+    "acmv.round_tee"
+   ],
+   "cua": "Miệng hút, quạt, van một chiều, van chặn lửa nối kín tới đầu chờ; van chặn lửa đúng tim tường, có đoạn ống rồi mới tới van một chiều; chia nhánh ống tròn bằng tê tròn; ống mềm để kiểu Flex",
+   "cho": []
+  },
+  {
+   "id": "B15",
+   "ten": "Gió tươi",
+   "nhom": "N4",
+   "khu": "KL",
+   "can": [
+    "B13"
+   ],
+   "ops": [
+    "acmv.air_run_build"
+   ],
+   "cua": "Từ đầu chờ có van chặn lửa, qua van chỉnh lưu lượng, tới box hồi"
+  },
+  {
+   "id": "B16",
+   "ten": "CHW: nước lạnh vào FCU",
+   "nhom": "N4",
+   "khu": "KL",
+   "can": [
+    "B13",
+    "B15",
+    "B25"
+   ],
+   "ops": [
+    "acmv.main_pair_measure",
+    "acmv.valve_info",
+    "acmv.chain_preview",
+    "acmv.chiller_set_build",
+    "acmv.branch_to_main_build",
+    "acmv.all_build",
+    "acmv.cluster_check",
+    "acmv.elements_read"
+   ],
+   "cua": "Cặp chính một cao độ từ nguồn tới sát máy; mỗi ống đổi cao độ đúng một lần tại máy; hai ống lồng nhau không cắt; rời máy trên dưới cùng trục; startout thuộc hệ cấp; cụm van 250 – 260",
+   "cho": [
+    {
+     "op": "acmv.chiller_solve",
+     "viec": "ACMV-06"
+    }
+   ]
+  },
+  {
+   "id": "B17",
+   "ten": "Chữa cháy: ống chính, nhánh, đầu phun",
+   "nhom": "N5",
+   "khu": "KL",
+   "can": [
+    "B13",
+    "B15"
+   ],
+   "ops": [
+    "fp.cad_pipe_layers",
+    "fp.pipes_from_cad",
+    "fp.heads_place",
+    "fp.routing_check",
+    "fp.connect_preview",
+    "fp.connect_heads",
+    "fp.connect_crossing",
+    "fp.connect_pair",
+    "fp.network_check",
+    "fp.network_tree",
+    "fp.unit_plan",
+    "fp.unit_build"
+   ],
+   "cua": "Ống chính một cao độ, không băng giữa phòng; ống song song cách hàng đầu phun 200 rồi mổ ngang hoặc cổ cò, không cắm thẳng; ít co nhất; mọi đầu phun về được gốc; không đầu phun nào nằm dưới máy, box"
+  },
+  {
+   "id": "B18",
+   "ten": "Cấp nước lạnh và nóng: tuyến ngang",
+   "nhom": "N6",
+   "khu": "KL",
+   "can": [
+    "B16",
+    "B17",
+    "B25"
+   ],
+   "ops": [
+    "water.network_plan",
+    "water.network_build",
+    "water.network_status",
+    "water.end_caps_attach",
+    "route.parallel_preview",
+    "route.parallel_create"
+   ],
+   "cua": "Nhánh nhường mọi hệ, đúng làn đã chia; dựng mạng và ghi xong mới gắn đầu chờ ở lượt riêng; đọc lại đúng hệ"
+  },
+  {
+   "id": "B27",
+   "ten": "Giá đỡ trục đứng",
+   "nhom": "N7",
+   "khu": "KR",
+   "can": [
+    "B11",
+    "B25"
+   ],
+   "ops": [
+    "drainage.riser_support_place",
+    "support.duct_riser_place",
+    "support.riser_clamp_place",
+    "support.riser_pair_place",
+    "support.riser_pair_plan",
+    "support.riser_clamp_plan",
+    "support.riser_read",
+    "support.ubolt_fit",
+    "support.duct_riser_plan",
+    "support.clearance_check"
+   ],
+   "cua": "Cặp nước lạnh có giá ở mặt sàn, tựa bê tông tối thiểu 50 mỗi đầu; U-bolt đúng cỡ ngoài của ống, tim trùng tim; kẹp ở thân ống thẳng"
+  },
+  {
+   "id": "B24",
+   "ten": "Giá treo ống ngang và ống gió",
+   "nhom": "N7",
+   "khu": "KL",
+   "can": [
+    "B17",
+    "B18",
+    "B26"
+   ],
+   "ops": [
+    "fp.hangers_place",
+    "solver.result",
+    "support.wall_bracket_plan",
+    "support.wall_bracket_place",
+    "support.clearance_check"
+   ],
+   "cho": [],
+   "cua": "Loại giá và khoảng cách theo số chủ dự án chốt; ty tới sàn thật; quét lại va chạm sau khi đặt"
+  },
+  {
+   "id": "B28",
+   "ten": "Cổng hệ: từng phần tử đúng hệ của tuyến",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B11",
+    "B12",
+    "B14",
+    "B16",
+    "B17",
+    "B18",
+    "B25"
+   ],
+   "ops": [
+    "clash.system_check",
+    "route.system_change_preview",
+    "route.system_change"
+   ],
+   "cua": "Đọc lại SAU khi ghi: tham số hệ và hệ của từng cổng đúng với nhãn tuyến; 0 phần tử Undefined hoặc sai hệ"
+  },
+  {
+   "id": "B19",
+   "ten": "Kiểm làn, khoảng cách và va chạm",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B12",
+    "B14",
+    "B16",
+    "B17",
+    "B24",
+    "B27",
+    "B28"
+   ],
+   "ops": [
+    "clash.top_lane_check",
+    "spacing.lane_check",
+    "spacing.lane_preview",
+    "spacing.group_measure",
+    "spacing.layout_check",
+    "spacing.layout_preview",
+    "spacing.layout_apply",
+    "spacing.vertical_apply",
+    "selection.under_ceiling_scan",
+    "selection.clear_height_scan",
+    "clash.clash_scan",
+    "clash.loop_plan",
+    "clash.loop_apply",
+    "clash.reroute_preview",
+    "clash.reroute",
+    "clash.profile_check"
+   ],
+   "cua": "top_lane_check trên model đã dựng: 0 cặp dưới 50 ngoài danh sách có lý do. Không cặp nào chạm; nhìn từ trên xuống không ống nào che ống nào, mép tới mép 50 kể cả bảo ôn; mỗi tuyến tối đa một lần đổi cao độ, không vai bò"
+  },
+  {
+   "id": "B20",
+   "ten": "So với CAD, lưu hình chi tiết từng nhóm",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B19"
+   ],
+   "ops": [
+    "cad_reader.compare_unit",
+    "selection.connected_run",
+    "drainage.cad_layout_link",
+    "drainage.cad_compare"
+   ],
+   "cho": [],
+   "cua": "Từng nét CAD có ống tương ứng, chỗ lệch ghi lý do"
+  },
+  {
+   "id": "B21",
+   "ten": "Dim và tag trên mặt bằng, mặt cắt",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B20"
+   ],
+   "ops": [
+    "spacing.dim_preview",
+    "spacing.dim_place",
+    "spacing.dim_check",
+    "spacing.dim_list",
+    "spacing.dim_3d",
+    "sheet.tag_columns_preview",
+    "sheet.tag_columns",
+    "sheet.tag_check"
+   ],
+   "cua": "Tag thành cột thẳng, leader rơi đứng, không cắt nhau, mút ở đoạn nhìn thấy; ống đứng chỉ ghi cỡ; BOD đúng Level; dim trần và sàn neo mặt thật",
+   "cho": []
+  },
+  {
+   "id": "B22",
+   "ten": "Bộ bản vẽ trình: bìa, danh mục, mặt bằng, mặt cắt, 3D",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B21"
+   ],
+   "ops": [
+    "sheet.set_clone",
+    "sheet.set_check"
+   ],
+   "cua": "Đủ 5 tờ; danh mục đủ dòng; view thấy hình; khung không tràn; tỉ lệ ghi đúng; view cùng bộ lọc và phase với mẫu; hộp cắt 3D dưới đáy sàn trên"
+  },
+  {
+   "id": "B23",
+   "ten": "Keyplan: viền đúng mép căn",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B22"
+   ],
+   "ops": [
+    "sheet.keyplan_border_preview",
+    "sheet.keyplan_border"
+   ],
+   "cua": "Tường ngăn căn lấy tim; tường hành lang, hộp trục, mặt dựng lấy mặt ngoài; vùng tô và nét viền trùng nhau từng đỉnh"
+  },
+  {
+   "id": "B31",
+   "ten": "Tách CAD từng hệ, sang shop CAD",
+   "nhom": "N7",
+   "khu": "KH",
+   "can": [
+    "B23"
+   ],
+   "ops": [
+    "solver.result"
+   ],
+   "cua": "Một tệp phối hợp và mỗi hệ một tệp CAD cùng gốc toạ độ (thư mục cad của lần giải); đưa sang bước shop CAD của lp-spec-qltk; số ống từng hệ khớp mô hình"
+  }
+ ],
+ "quan_he": [
+  {
+   "tu": "06",
+   "den": "01",
+   "loai": "đầu vào",
+   "y": "tên hệ, mã, màu"
+  },
+  {
+   "tu": "10",
+   "den": "12",
+   "loai": "đầu vào",
+   "y": "vị trí thiết bị, vùng trần"
+  },
+  {
+   "tu": "10",
+   "den": "03",
+   "loai": "đầu vào",
+   "y": "tim ống, trục, nhãn DN"
+  },
+  {
+   "tu": "10",
+   "den": "02",
+   "loai": "đầu vào",
+   "y": "tim gió, khung miệng"
+  },
+  {
+   "tu": "10",
+   "den": "04",
+   "loai": "đầu vào",
+   "y": "tim ống, đầu phun"
+  },
+  {
+   "tu": "12",
+   "den": "02",
+   "loai": "đầu vào",
+   "y": "cao độ FCU, box, miệng"
+  },
+  {
+   "tu": "12",
+   "den": "04",
+   "loai": "đầu vào",
+   "y": "mặt trần cho đầu phun"
+  },
+  {
+   "tu": "03",
+   "den": "02",
+   "loai": "chừa chỗ",
+   "y": "ống tự chảy giữ nguyên, gió và nước lạnh né"
+  },
+  {
+   "tu": "02",
+   "den": "04",
+   "loai": "chừa chỗ",
+   "y": "FCU, box, ống gió lớn"
+  },
+  {
+   "tu": "02",
+   "den": "11",
+   "loai": "kiểm",
+   "y": "cặp ống chính, cụm van"
+  },
+  {
+   "tu": "03",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "ống không được dời"
+  },
+  {
+   "tu": "02",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "ống gió, nước lạnh"
+  },
+  {
+   "tu": "04",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "ống chính, nhánh"
+  },
+  {
+   "tu": "11",
+   "den": "14",
+   "loai": "bổ trợ",
+   "y": "khe yêu cầu từng cặp"
+  },
+  {
+   "tu": "14",
+   "den": "02",
+   "loai": "trả về",
+   "y": "cao độ mới của tuyến phải nhường"
+  },
+  {
+   "tu": "14",
+   "den": "04",
+   "loai": "trả về",
+   "y": "làn mới của nhánh"
+  },
+  {
+   "tu": "01",
+   "den": "14",
+   "loai": "bổ trợ",
+   "y": "cô lập cặp va để xem"
+  },
+  {
+   "tu": "04",
+   "den": "15",
+   "loai": "chừa chỗ",
+   "y": "cấp nước đi sau cùng"
+  },
+  {
+   "tu": "11",
+   "den": "07",
+   "loai": "đầu vào",
+   "y": "view đã dim"
+  },
+  {
+   "tu": "10",
+   "den": "07",
+   "loai": "đầu vào",
+   "y": "đa giác căn cho keyplan"
+  },
+  {
+   "tu": "15",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "hệ từng phần tử, làn mặt bằng"
+  },
+  {
+   "tu": "14",
+   "den": "15",
+   "loai": "trả về",
+   "y": "làn cho ống phải nhường"
+  },
+  {
+   "tu": "03",
+   "den": "16",
+   "loai": "đầu vào",
+   "y": "trục thoát, đoạn ống thẳng"
+  },
+  {
+   "tu": "15",
+   "den": "16",
+   "loai": "đầu vào",
+   "y": "trục cấp nước, nước lạnh máy"
+  },
+  {
+   "tu": "16",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "giá và ty so với ống"
+  },
+  {
+   "tu": "10",
+   "den": "14",
+   "loai": "đầu vào",
+   "y": "tim ống, chiều chảy, cỡ từng đoạn đọc từ xref"
+  },
+  {
+   "tu": "14",
+   "den": "03",
+   "loai": "đầu vào",
+   "y": "làn đã giải"
+  },
+  {
+   "tu": "10",
+   "den": "22",
+   "loai": "đầu vào",
+   "y": "tuyến, thiết bị, không gian của căn"
+  },
+  {
+   "tu": "22",
+   "den": "13",
+   "loai": "đầu vào",
+   "y": "danh sách lệnh dựng theo thứ tự"
+  },
+  {
+   "tu": "22",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "tuyến đã giải so với model đã dựng"
+  },
+  {
+   "tu": "22",
+   "den": "20",
+   "loai": "đầu vào",
+   "y": "đoạn ống, ống gió đã giải"
+  },
+  {
+   "tu": "20",
+   "den": "14",
+   "loai": "kiểm",
+   "y": "ống mới so với model"
+  },
+  {
+   "tu": "21",
+   "den": "16",
+   "loai": "đầu vào",
+   "y": "giá đỡ, U-bolt đúng cỡ"
+  },
+  {
+   "tu": "21",
+   "den": "02",
+   "loai": "đầu vào",
+   "y": "box, miệng gió, van"
+  }
+ ],
+ "uu_tien": [
+  "Trục đứng và ống tự chảy (WP, SP, CD), thông hơi VP",
+  "FCU và ống gió lớn (SA, RA)",
+  "Nước lạnh CHW",
+  "Gió nhỏ (FA, TE)",
+  "Chữa cháy",
+  "Cấp nước PPR"
+ ],
+ "tra_cuu": [
+  "selection.systems",
+  "selection.seed_summary",
+  "selection.expand",
+  "selection.hidden_groups",
+  "selection.ceiling_sources",
+  "selection.select",
+  "selection.select_similar",
+  "selection.select_connected_run",
+  "selection.isolate",
+  "selection.hide",
+  "selection.keep_only",
+  "selection.unhide",
+  "selection.rotate_box_to_element",
+  "selection.link_proxy_from_selection",
+  "selection.link_proxy_recolor",
+  "selection.link_proxy_clear",
+  "selection.under_ceiling_fix",
+  "selection.clear_height_warm",
+  "selection.clear_height_view_create",
+  "selection.clear_height_view_clear",
+  "acmv.spacing_table",
+  "drainage.pipes_list",
+  "drainage.pipe_info",
+  "drainage.options",
+  "drainage.fitting_mapping",
+  "drainage.wye_on_horizontal_preview",
+  "fp.pipes_list",
+  "fp.systems",
+  "fp.heads_unconnected",
+  "fp.size_by_heads",
+  "fp.head_spacing",
+  "fp.fittings_to_threaded",
+  "cad_reader.run_project",
+  "cad_reader.load",
+  "cad_reader.list",
+  "cad_reader.learn_symbol",
+  "spacing.spacing_table",
+  "spacing.tool_settings",
+  "spec_template.guides",
+  "spec_template.guide_text",
+  "spec_template.browser_tree",
+  "spec_template.browser_plan",
+  "spec_template.browser_rebuild",
+  "spec_template.view_set_params"
+ ],
+ "tool": [
+  {
+   "ten": "Selection",
+   "module": "01",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoDetailFCU",
+   "module": "02",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoConnectBend",
+   "module": "03",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoConnectRiser",
+   "module": "03",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoConnectY",
+   "module": "03",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoConnectSprinkler",
+   "module": "04",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "CreatePipeFromCad",
+   "module": "04",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoSaping",
+   "module": "11",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "CreateDimensionSection",
+   "module": "11",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AlignCeiling",
+   "module": "12",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "CheckClashInfor",
+   "module": "14",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "AutoConnectMep",
+   "module": "20",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "Dim3D",
+   "module": "11",
+   "muc": "chờ đưa vào",
+   "viec": "chưa mở, cần phép sửa Dim3D"
+  },
+  {
+   "ten": "AutoConnectElbowPPR",
+   "module": "15",
+   "muc": "chờ đưa vào",
+   "viec": "WTR-01"
+  },
+  {
+   "ten": "CreateGrill",
+   "module": "02",
+   "muc": "chờ đưa vào",
+   "viec": "ACMV-GRL-01"
+  },
+  {
+   "ten": "CreateBranchDuct",
+   "module": "02",
+   "muc": "chờ đưa vào",
+   "viec": "ACMV-GRL-01"
+  },
+  {
+   "ten": "DuctRiser",
+   "module": "02",
+   "muc": "chờ đưa vào",
+   "viec": "ACMV-GRL-01"
+  },
+  {
+   "ten": "AutoTransitionFittingDuct",
+   "module": "02",
+   "muc": "chờ đưa vào",
+   "viec": "ACMV-GRL-01"
+  },
+  {
+   "ten": "AutoSupport",
+   "module": "16",
+   "muc": "chờ đưa vào",
+   "viec": "HGR-01 giá treo mọi hệ"
+  },
+  {
+   "ten": "AutoSleeve",
+   "module": "17",
+   "muc": "chờ đưa vào",
+   "viec": "SLV-01 lỗ chờ"
+  },
+  {
+   "ten": "AutoTagSmart",
+   "module": "18",
+   "muc": "chờ đưa vào",
+   "viec": "DOC-01 tag"
+  },
+  {
+   "ten": "CreateTagSection",
+   "module": "18",
+   "muc": "chờ đưa vào",
+   "viec": "DOC-01 tag"
+  },
+  {
+   "ten": "SheetManager",
+   "module": "07",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "SettingMEPF",
+   "module": "06",
+   "muc": "chờ đưa vào",
+   "viec": "SPEC-02 ghi hệ và màu"
+  },
+  {
+   "ten": "AutoChangeLevel",
+   "module": "19",
+   "muc": "chờ đưa vào",
+   "viec": "BOQ-01 tầng và khối lượng"
+  },
+  {
+   "ten": "BOQ",
+   "module": "19",
+   "muc": "chờ đưa vào",
+   "viec": "BOQ-01, đã có cổng riêng lp_boq_*"
+  },
+  {
+   "ten": "AutoParallel",
+   "module": "20",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "ChangeSystemType",
+   "module": "20",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "CreateBranchDuctFromCad",
+   "module": "20",
+   "muc": "trong bộ"
+  },
+  {
+   "ten": "CreateBranchCableTrayFromCad",
+   "module": "20",
+   "muc": "trong bộ"
+  }
+ ]
+}

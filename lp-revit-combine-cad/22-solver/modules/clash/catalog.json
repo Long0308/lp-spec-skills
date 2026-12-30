@@ -1,0 +1,1400 @@
+{
+  "ok": true,
+  "module": "clash",
+  "module_id": "14",
+  "api": "0.4.0",
+  "ops": [
+    {
+      "id": "14.00",
+      "op": "catalog",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": null,
+      "tool": null,
+      "source": null,
+      "description": "Danh sách thao tác, JSON Schema và bảng luật CL-01..CL-06.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "id": "14.01",
+      "op": "status",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": null,
+      "tool": null,
+      "source": null,
+      "description": "Tài liệu và view đang mở, bản CheckClashInfor.dll đang dùng, các link và trạng thái nạp.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.02",
+      "op": "rules",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": null,
+      "tool": null,
+      "source": null,
+      "description": "Bảng luật CL-01..CL-06, giá trị mặc định, bảng phân loại hệ theo hạng, và so với MepClearanceRules.GetPriority. Không chạm Revit.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Chỉ lấy một luật, vd CL-03."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.10",
+      "op": "clash_scan",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-01 · CL-05",
+      "tool": "CheckClashInfor",
+      "source": "LP/CheckClashInfor/Models/MepClearanceRule.cs (GetRequiredGap, GetRequiredSideGap)",
+      "description": "Quét va chạm: từng cặp chạm hoặc thiếu khe giữa MEP với MEP, thiết bị, sàn, dầm, trần (kể cả trong file link). Mỗi cặp nêu id, hệ, hạng, cỡ, bảo ôn tính vào, khe đo được, khe yêu cầu, bên nào phải nhường. Không mở giao dịch.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "element_ids": {
+            "type": "array",
+            "description": "Phần tử MEP cần kiểm (tối đa 200). Hoặc dùng system + vùng.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "system": {
+            "type": "string",
+            "description": "Viết tắt hoặc một phần tên hệ (vd WP, CHWS, \"Supply Air\"). Dùng khi không truyền element_ids."
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng hộp [minX, minY, minZ, maxX, maxY, maxZ] theo mm, toạ độ tài liệu đang mở. Bỏ trống = theo scope.",
+            "items": {
+              "type": "number"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "description": "Khi dùng system mà không có region_mm: view (mặc định) hoặc document.",
+            "enum": [
+              "view",
+              "document"
+            ]
+          },
+          "include_structure": {
+            "type": "boolean",
+            "description": "Xét sàn, dầm, trần (kể cả trong file link). Mặc định true."
+          },
+          "include_mep": {
+            "type": "boolean",
+            "description": "Xét MEP với MEP và thiết bị cơ điện. Mặc định true."
+          },
+          "only_violations": {
+            "type": "boolean",
+            "description": "true (mặc định) = chỉ trả cặp chạm hoặc thiếu khe."
+          },
+          "margin_mm": {
+            "type": "number",
+            "description": "Biên tìm kiếm quanh mỗi phần tử (mặc định 300)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Số cặp tối đa trả về (mặc định 200, tối đa 1000)."
+          },
+          "probe_step_mm": {
+            "type": "number",
+            "description": "Bước lấy mẫu tia đứng dọc ống để đọc sàn, dầm, trần (mặc định 250)."
+          },
+          "struct_gap_mm": {
+            "type": "number",
+            "description": "Khe tới đáy dầm, đáy sàn, mặt trên trần (CL-05, mặc định 50)."
+          },
+          "large_duct_mm": {
+            "type": "number",
+            "description": "Ống gió có cạnh lớn nhất từ số này trở lên là ống gió lớn (mặc định 400)."
+          },
+          "link_ids": {
+            "type": "array",
+            "description": "Chỉ lấy sàn, dầm, trần từ tài liệu đang mở và các link này; bỏ trống = mọi link đã nạp.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.11",
+      "op": "reroute_preview",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-01 · CL-02 · CL-03 · CL-04 · CL-05 · CL-06",
+      "tool": "CheckClashInfor",
+      "source": "LP/CheckClashInfor/Service/MepRerouteService.cs (Reroute, RerouteMulti)",
+      "description": "Một tuyến, mọi vật cản của nó: gộp vật cản gần nhau thành một bao, trả MỘT phương án (cầu một cặp, hoặc chuyển cả đoạn còn lại, hoặc blocked kèm số đo). Giữ XY; chỉ khi blocked mới nêu số dời ngang. Không mở giao dịch.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "element_id": {
+            "type": "integer",
+            "description": "Phần tử MEP (ống, ống gió, máng cáp) nằm trên đoạn thẳng cần né. Bắt buộc. Lõi tự tìm đoạn thẳng liên tục chứa nó (qua nối trực tiếp hoặc phụ kiện hai cổng thẳng hàng)."
+          },
+          "direction": {
+            "type": "string",
+            "description": "auto (mặc định) = chọn bên ít dời hơn · up · down. Chỉ giới hạn phương án, không bỏ qua giới hạn sàn, dầm, trần.",
+            "enum": [
+              "auto",
+              "up",
+              "down"
+            ]
+          },
+          "angle_deg": {
+            "type": "number",
+            "description": "Góc đoạn xiên (mặc định 45). Chỉ 45 hoặc 90 khi ghi, vì MepRerouteService chỉ có hai kiểu cắt."
+          },
+          "max_pairs": {
+            "type": "integer",
+            "description": "Số cặp đổi cao độ tối đa trên một tuyến (CL-03, mặc định 1). Tăng lên chỉ khi người gọi nói rõ; thao tác ghi vẫn chỉ dựng được một cặp."
+          },
+          "min_straight_mm": {
+            "type": "number",
+            "description": "Đoạn thẳng tối thiểu giữa hai co (CL-02, mặc định 150; thực tế lấy max(số này, cỡ ống) như MepRerouteService)."
+          },
+          "side_margin_mm": {
+            "type": "number",
+            "description": "Lề của cầu mỗi bên ngoài mép vật cản (mặc định 50)."
+          },
+          "struct_gap_mm": {
+            "type": "number",
+            "description": "Khe tới đáy dầm, đáy sàn, mặt trên trần (CL-05, mặc định 50)."
+          },
+          "shift_from": {
+            "type": "string",
+            "description": "Khi phải chuyển cả đoạn còn lại: end (mặc định) = giữ đầu s=0 ở cao độ cũ · start = giữ đầu cuối.",
+            "enum": [
+              "end",
+              "start"
+            ]
+          },
+          "search_mm": {
+            "type": "number",
+            "description": "Chỉ xét vật cản trong khoảng này trên và dưới tim ống (mặc định 2000)."
+          },
+          "probe_step_mm": {
+            "type": "number",
+            "description": "Bước lấy mẫu tia đứng để đọc sàn, dầm, trần dọc tuyến (mặc định 150)."
+          },
+          "large_duct_mm": {
+            "type": "number",
+            "description": "Ống gió có cạnh lớn nhất từ số này trở lên là ống gió lớn (mặc định 400)."
+          },
+          "link_ids": {
+            "type": "array",
+            "description": "Chỉ lấy sàn, dầm, trần từ tài liệu đang mở và các link này; bỏ trống = mọi link đã nạp.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "accept_unloaded_links": {
+            "type": "boolean",
+            "description": "true = vẫn xét khi còn link chưa nạp (link đó có thể chứa dầm, sàn, trần). Mặc định từ chối ghi."
+          },
+          "accept_unclassified": {
+            "type": "boolean",
+            "description": "true = chấp nhận hệ không nhận ra được (hạng đoán theo mặc định). Mặc định từ chối ghi."
+          },
+          "yield_to_ids": {
+            "type": "array",
+            "description": "Phần tử MEP coi là vật cản mà tuyến này PHẢI nhường dù CL-01 xếp bên kia nhường (CL-13: 1 ống úp lên 4 ống). Các bước của loop_plan dùng tham số này; bỏ trống = như cũ.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "ignore_ids": {
+            "type": "array",
+            "description": "Phần tử MEP KHÔNG coi là vật cản của tuyến này (bên kia nhường, hoặc thuộc cụm khác giải ở vòng sau). Các bước của loop_plan dùng tham số này; bỏ trống = như cũ.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.12",
+      "op": "profile_check",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-03 · CL-06",
+      "tool": "CheckClashInfor",
+      "source": "connector của MEPCurve và phụ kiện",
+      "description": "Đi dọc một tuyến theo connector, đếm số lần đổi cao độ và chỉ ra chỗ lên rồi xuống (vai bò): vị trí, độ cao, bề dài. Báo vi phạm CL-03 (quá một cặp) và CL-06 (ống tự chảy có đoạn lên rồi xuống). Không mở giao dịch.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "element_id": {
+            "type": "integer",
+            "description": "Một phần tử MEP trên tuyến. Lõi đi theo connector về hai phía. Bắt buộc."
+          },
+          "max_pairs": {
+            "type": "integer",
+            "description": "Số cặp đổi cao độ cho phép (CL-03, mặc định 1)."
+          },
+          "flat_tol_deg": {
+            "type": "number",
+            "description": "Đoạn dốc hơn góc này mới tính là một lần đổi cao độ (mặc định 10; ống tự chảy 1–2 % chỉ khoảng 1°)."
+          },
+          "max_pieces": {
+            "type": "integer",
+            "description": "Số đoạn tối đa khi đi dọc tuyến (mặc định 300, tối đa 1000)."
+          },
+          "large_duct_mm": {
+            "type": "number",
+            "description": "Ống gió có cạnh lớn nhất từ số này trở lên là ống gió lớn (mặc định 400)."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.13",
+      "op": "system_check",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-07",
+      "tool": null,
+      "source": "kiem_he.py (cổng hệ, ca căn mẫu 30/12/2026)",
+      "description": "Cổng hệ: với từng ống, ống gió, phụ kiện, van, so mã viết tắt ở tham số VÀ MEPSystem của từng cổng End với hệ phải có (theo expected: tiền tố nhãn → mã hệ; hoặc lan từ root_ids theo connector). Trả danh sách sai: id, nhãn, hệ phải có, hệ tham số, hệ từng cổng, toạ độ; phân biệt undefined, wrong_system, mixed; gom theo cụm liền nhau kèm phần tử đầu cụm. Thiếu dữ liệu thì not_evaluated kèm lý do, không bao giờ là đạt. Không mở giao dịch.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "element_ids": {
+            "type": "array",
+            "description": "Ống, ống gió, phụ kiện, van cần kiểm (tối đa max_elements). Phần tử không có hệ phải có thì ra not_evaluated.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "label_prefix": {
+            "type": "string",
+            "description": "Tiền tố Comments chung: lấy mọi phần tử mang nhãn bắt đầu bằng chuỗi này (vd mã căn). Phần tiền tố được bỏ trước khi so với khoá của expected."
+          },
+          "expected": {
+            "type": "object",
+            "description": "Hệ phải có theo nhãn: {tiền tố nhãn: mã hệ}, vd {\"N-PW\": \"PW\", \"CHWS\": \"CHWS\"}. Khớp dài nhất thắng. Phần tử lấy theo label_prefix mà không khớp khoá nào thì không xét (skipped_no_rule); phần tử nêu thẳng trong element_ids thì ra not_evaluated."
+          },
+          "expected_system": {
+            "type": "string",
+            "description": "Mã hệ chung cho các phần tử nêu thẳng trong element_ids (vd PW). expected theo nhãn và hệ lan từ root_ids được ưu tiên hơn."
+          },
+          "root_ids": {
+            "type": "array",
+            "description": "Phần tử gốc ĐÃ đúng hệ: hệ của chúng được lan theo connector tới mọi phần tử nối (ống, phụ kiện, van); hệ phải có của phần tử lan tới là hệ của gốc. Hai gốc khác hệ cùng lan tới một phần tử ⇒ not_evaluated root_conflict.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng hộp [minX, minY, minZ, maxX, maxY, maxZ] mm, toạ độ TÀI LIỆU (không theo frame).",
+            "items": {
+              "type": "number"
+            }
+          },
+          "max_elements": {
+            "type": "integer",
+            "description": "Số phần tử tối đa một lượt (mặc định 2000, tối đa 5000); vượt thì từ chối, thu hẹp bằng region_mm."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Số phần tử sai tối đa trả về (mặc định 200, tối đa 1000)."
+          },
+          "frame": {
+            "type": "object",
+            "description": "Hệ toạ độ cục bộ {origin_mm: [x, y], angle_deg}: toạ độ tài liệu = origin + xoay(angle) · (u, v), góc ngược chiều kim đồng hồ (cùng quy ước module 15). Có frame thì tuyến mới và bóng thêm vào (routes, shadows) khai theo (u, v), và kết quả kèm toạ độ cục bộ. Bỏ trống = không xoay, gốc (0, 0)."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.14",
+      "op": "top_lane_check",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-08 · CL-09",
+      "tool": null,
+      "source": "lan_doc.py (cặp song song hở dưới 50 nhìn từ trên xuống, ca căn mẫu 30/12/2026)",
+      "description": "Nhìn từ trên xuống không chồng: mọi đoạn ngang song song (lệch hướng ≤ max_angle_deg, chồng dọc ≥ min_overlap_mm), kể cả khác cao độ và khác hệ, phải hở mép ngoài tới mép ngoài ≥ min_gap_mm, bảo ôn tính từ mặt ngoài. Trả từng cặp: khe, độ dài chồng, hai phía, stacked (khe < 0) hoặc tight. Bóng ống đứng và phễu báo ở mục shadows. Ngoại lệ phải kèm lý do. Khác spacing.lane_check ở chỗ nào: TICH-HOP.md. Không mở giao dịch.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "element_ids": {
+            "type": "array",
+            "description": "Đoạn ngang (hoặc ống đứng) mục tiêu, tối đa 2000. Mỗi mục tiêu so với mọi đoạn ngang trong vùng đọc.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "label_prefix": {
+            "type": "string",
+            "description": "Tiền tố Comments: mọi phần tử mang nhãn bắt đầu bằng chuỗi này là mục tiêu."
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng hộp [minX, minY, minZ, maxX, maxY, maxZ] mm, toạ độ TÀI LIỆU (không theo frame).",
+            "items": {
+              "type": "number"
+            }
+          },
+          "frame": {
+            "type": "object",
+            "description": "Hệ toạ độ cục bộ {origin_mm: [x, y], angle_deg}: toạ độ tài liệu = origin + xoay(angle) · (u, v), góc ngược chiều kim đồng hồ (cùng quy ước module 15). Có frame thì tuyến mới và bóng thêm vào (routes, shadows) khai theo (u, v), và kết quả kèm toạ độ cục bộ. Bỏ trống = không xoay, gốc (0, 0)."
+          },
+          "min_gap_mm": {
+            "type": "number",
+            "description": "CL-08 khe mép ngoài tới mép ngoài nhỏ nhất (mặc định 50)."
+          },
+          "min_overlap_mm": {
+            "type": "number",
+            "description": "CL-08 chồng dọc nhỏ nhất để hai đoạn song song được xét (mặc định 60)."
+          },
+          "max_angle_deg": {
+            "type": "number",
+            "description": "CL-08 lệch hướng tối đa để coi là song song (mặc định 3)."
+          },
+          "same_axis_mm": {
+            "type": "number",
+            "description": "CL-08 hai đoạn cùng hệ có tim lệch nhỏ hơn số này là một tuyến nối nhau, bỏ qua (mặc định 3)."
+          },
+          "max_dz_mm": {
+            "type": "number",
+            "description": "CL-08 hai đoạn lệch cao độ hơn số này là khác tầng, không so (mặc định 2500)."
+          },
+          "tol_mm": {
+            "type": "number",
+            "description": "Dung sai làm tròn: vi phạm khi khe < yêu cầu − tol_mm (mặc định 0,5)."
+          },
+          "exceptions": {
+            "type": "array",
+            "description": "Cặp được miễn: [{a, b, reason}]; a, b là id phần tử hoặc tên tuyến mới (khớp mọi đoạn tuyến#chỉ số). reason bắt buộc. Cặp được miễn vẫn được liệt kê ở exceptions_applied kèm khe thật; ngoại lệ không khớp cặp nào nằm ở exceptions_unused.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "include_risers": {
+            "type": "boolean",
+            "description": "CL-09 xét bóng ống đứng (mặc định true)."
+          },
+          "include_funnels": {
+            "type": "boolean",
+            "description": "CL-09 xét bóng phễu (mặc định true)."
+          },
+          "fixture_keywords": {
+            "type": "array",
+            "description": "Từ khoá (không phân biệt hoa thường) trong tên family hoặc loại để nhận ra phễu; mặc định phễu, phieu, funnel, floor drain.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "riser_gap_mm": {
+            "type": "number",
+            "description": "CL-09 khe riêng cho bóng (mặc định bằng min_gap_mm)."
+          },
+          "riser_z_margin_mm": {
+            "type": "number",
+            "description": "CL-09 nới dải cao độ của đoạn ngang khi so với ống đứng (mặc định 0)."
+          },
+          "ignore_riser_z": {
+            "type": "boolean",
+            "description": "CL-09 true = coi mọi ống đứng là vật cản bất kể cao độ (chỉ nhìn mặt bằng). Mặc định false."
+          },
+          "shadows": {
+            "type": "array",
+            "description": "Bóng thêm: [{name, system, u, v, r_mm, z0_mm, z1_mm}] cho ống đứng hoặc phễu chưa có trong model; u, v theo frame.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "margin_mm": {
+            "type": "number",
+            "description": "Mở rộng vùng đọc quanh phần tử mục tiêu hoặc quanh các tuyến mới (mặc định 600)."
+          },
+          "z_margin_mm": {
+            "type": "number",
+            "description": "Mở rộng vùng đọc theo cao độ quanh phần tử mục tiêu hoặc tuyến mới (mặc định 1000); region_mm thì dùng nguyên văn."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Số cặp và số bóng tối đa trả về mỗi mục (mặc định 200, tối đa 1000)."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.15",
+      "op": "top_lane_plan",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-08 · CL-09 · CL-10",
+      "tool": null,
+      "source": "lan_thu.py, lan_moi.py (chấm phương án chia làn ngoài Revit, ca căn mẫu 30/12/2026)",
+      "description": "Chấm phương án chia làn TRƯỚC khi dựng: tuyến mới (polyline mm + đường kính ngoài + bảo ôn + hệ + cao độ) ghép với hiện trạng đọc từ model, sau khi bỏ phần tử bị thay (replace_ids, replace_labels), rồi chấm bằng đúng bộ luật của top_lane_check cộng khe tới ống đứng theo dải cao độ thật. Trả so sánh trước và sau (số cặp, số chồng), verdict clean · better · same · worse, cặp mới sinh ra, mục thay không khớp phần tử nào. Có existing thì chạy không cần Revit. Không chạm model.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "routes": {
+            "type": "array",
+            "description": "Tuyến mới: [{name, system, od_mm, insulation_mm, z_mm, height_mm, points: [[u, v], …]}]. points theo frame; z_mm là cao độ tim cả tuyến; height_mm bỏ trống = od_mm. Bắt buộc, tối đa 100 tuyến, mỗi tuyến 2–200 điểm.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "replace_ids": {
+            "type": "array",
+            "description": "Id phần tử hiện có sẽ bị thay (loại khỏi hiện trạng khi chấm 'sau').",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "replace_labels": {
+            "type": "array",
+            "description": "Nhãn Comments của phần tử sẽ bị thay: đúng nhãn, hoặc tiền tố khi kết thúc bằng * (vd \"CHWS-*\"). So với nhãn nguyên văn và nhãn đã bỏ label_prefix.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "label_prefix": {
+            "type": "string",
+            "description": "Tiền tố Comments chung: chỉ cặp có ít nhất một bên mang nhãn này hoặc là tuyến mới mới được tính; bỏ trống = mọi cặp trong vùng. Cũng được bỏ khỏi nhãn khi khớp replace_labels."
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng hộp [minX, minY, minZ, maxX, maxY, maxZ] mm, toạ độ TÀI LIỆU (không theo frame).",
+            "items": {
+              "type": "number"
+            }
+          },
+          "existing": {
+            "type": "array",
+            "description": "Ảnh chụp hiện trạng thay cho việc đọc model: [{id, system, label, a: [x, y, z], b: [x, y, z], od_mm, insulation_mm, height_mm}], toạ độ TÀI LIỆU. Có existing thì thao tác không cần tài liệu mở. Bỏ trống = đọc từ model trong vùng.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "existing_risers": {
+            "type": "array",
+            "description": "Kèm existing: ống đứng và phễu: [{id, system, label, x, y, r_mm, z0_mm, z1_mm, kind}], toạ độ tài liệu.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "frame": {
+            "type": "object",
+            "description": "Hệ toạ độ cục bộ {origin_mm: [x, y], angle_deg}: toạ độ tài liệu = origin + xoay(angle) · (u, v), góc ngược chiều kim đồng hồ (cùng quy ước module 15). Có frame thì tuyến mới và bóng thêm vào (routes, shadows) khai theo (u, v), và kết quả kèm toạ độ cục bộ. Bỏ trống = không xoay, gốc (0, 0)."
+          },
+          "min_gap_mm": {
+            "type": "number",
+            "description": "CL-08 khe mép ngoài tới mép ngoài nhỏ nhất (mặc định 50)."
+          },
+          "min_overlap_mm": {
+            "type": "number",
+            "description": "CL-08 chồng dọc nhỏ nhất để hai đoạn song song được xét (mặc định 60)."
+          },
+          "max_angle_deg": {
+            "type": "number",
+            "description": "CL-08 lệch hướng tối đa để coi là song song (mặc định 3)."
+          },
+          "same_axis_mm": {
+            "type": "number",
+            "description": "CL-08 hai đoạn cùng hệ có tim lệch nhỏ hơn số này là một tuyến nối nhau, bỏ qua (mặc định 3)."
+          },
+          "max_dz_mm": {
+            "type": "number",
+            "description": "CL-08 hai đoạn lệch cao độ hơn số này là khác tầng, không so (mặc định 2500)."
+          },
+          "tol_mm": {
+            "type": "number",
+            "description": "Dung sai làm tròn: vi phạm khi khe < yêu cầu − tol_mm (mặc định 0,5)."
+          },
+          "exceptions": {
+            "type": "array",
+            "description": "Cặp được miễn: [{a, b, reason}]; a, b là id phần tử hoặc tên tuyến mới (khớp mọi đoạn tuyến#chỉ số). reason bắt buộc. Cặp được miễn vẫn được liệt kê ở exceptions_applied kèm khe thật; ngoại lệ không khớp cặp nào nằm ở exceptions_unused.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "include_risers": {
+            "type": "boolean",
+            "description": "CL-09 xét bóng ống đứng (mặc định true)."
+          },
+          "include_funnels": {
+            "type": "boolean",
+            "description": "CL-09 xét bóng phễu (mặc định true)."
+          },
+          "fixture_keywords": {
+            "type": "array",
+            "description": "Từ khoá (không phân biệt hoa thường) trong tên family hoặc loại để nhận ra phễu; mặc định phễu, phieu, funnel, floor drain.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "riser_gap_mm": {
+            "type": "number",
+            "description": "CL-09 khe riêng cho bóng (mặc định bằng min_gap_mm)."
+          },
+          "riser_z_margin_mm": {
+            "type": "number",
+            "description": "CL-09 nới dải cao độ của đoạn ngang khi so với ống đứng (mặc định 0)."
+          },
+          "ignore_riser_z": {
+            "type": "boolean",
+            "description": "CL-09 true = coi mọi ống đứng là vật cản bất kể cao độ (chỉ nhìn mặt bằng). Mặc định false."
+          },
+          "shadows": {
+            "type": "array",
+            "description": "Bóng thêm: [{name, system, u, v, r_mm, z0_mm, z1_mm}] cho ống đứng hoặc phễu chưa có trong model; u, v theo frame.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "margin_mm": {
+            "type": "number",
+            "description": "Mở rộng vùng đọc quanh phần tử mục tiêu hoặc quanh các tuyến mới (mặc định 600)."
+          },
+          "z_margin_mm": {
+            "type": "number",
+            "description": "Mở rộng vùng đọc theo cao độ quanh phần tử mục tiêu hoặc tuyến mới (mặc định 1000); region_mm thì dùng nguyên văn."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Số cặp và số bóng tối đa trả về mỗi mục (mặc định 200, tối đa 1000)."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.16",
+      "op": "top_lane_solve",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-08 · CL-09 · CL-11 · CL-12",
+      "tool": null,
+      "source": "bộ giải thuần ClashRules.cs (LaneSolver, LaneCad); căn đọc từ xref của lp-spec-qltk",
+      "description": "Tự chia làn mép–mép TRƯỚC khi dựng. Đưa unit_file (tệp căn cad_reader.read_unit đọc từ xref: có chiều chảy, DN, đường kính ngoài, trục, tường) hoặc routes. Bộ giải dời song song từng đoạn cho mọi cặp đủ khe, ít dời nhất, đầu thiết bị và trục đứng yên; trả tim mới từng đoạn theo đúng mã, chiều, cỡ của CAD, danh sách đoạn đã dời, chỗ còn kẹt kèm bề rộng cần và có. Kết quả được chấm lại độc lập bằng luật của top_lane_check. Không cần Revit trừ khi read_model = true. Không chạm model.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "unit_file": {
+            "type": "string",
+            "description": "Đường dẫn tệp căn (.json, schema lp-spec-qltk/mat-bang) do cad_reader.read_unit cất. Đưa đúng một trong hai: unit_file hoặc routes."
+          },
+          "routes": {
+            "type": "array",
+            "description": "Tuyến theo CAD: như routes của top_lane_plan, thêm fixed (cả tuyến đứng yên), fixed_segments (số thứ tự đoạn đứng yên, từ 0), weight (giá dời mỗi mm), max_shift_mm.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "systems": {
+            "type": "array",
+            "description": "unit_file: chỉ lấy các hệ này; bỏ trống = mọi hệ có tim ống.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fixed_systems": {
+            "type": "array",
+            "description": "Hệ đứng yên, vd [\"SP\", \"WP\"] khi ống thoát đã dựng.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insulation_by_system": {
+            "type": "object",
+            "description": "unit_file: bảo ôn một phía theo hệ, mm, vd {\"HW\": 25, \"HWR\": 25}. Bỏ trống = không bọc."
+          },
+          "z_by_system": {
+            "type": "object",
+            "description": "unit_file: cao độ tim theo hệ, mm. Bỏ trống thì mọi ống đứng đều là vật cản bất kể cao độ."
+          },
+          "cad_offset_mm": {
+            "type": "array",
+            "description": "unit_file: [du, dv] cộng vào toạ độ CAD để về hệ cục bộ của căn trong frame.",
+            "items": {
+              "type": "number"
+            }
+          },
+          "snap_mm": {
+            "type": "number",
+            "description": "unit_file: hai đầu đoạn cách nhau tới số này là một điểm (mặc định 5)."
+          },
+          "walls": {
+            "type": "array",
+            "description": "Tường thêm: [{name, u0, v0, u1, v1}] hệ cục bộ. Ống không được chạy dọc trong tường; xuyên vuông góc thì được.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "wall_gap_mm": {
+            "type": "number",
+            "description": "Khe từ mép ngoài ống tới mặt tường khi chạy dọc tường (mặc định 20)."
+          },
+          "max_shift_mm": {
+            "type": "number",
+            "description": "Dời xa nhất so với CAD (mặc định 600)."
+          },
+          "min_leg_mm": {
+            "type": "number",
+            "description": "Đoạn ngắn nhất giữa hai co (mặc định 80)."
+          },
+          "allow_jog": {
+            "type": "boolean",
+            "description": "Cho bẻ hai khuỷu ngay sau đầu cố định khi hết cách (mặc định true; hệ tự chảy không bao giờ bẻ)."
+          },
+          "jog_cost": {
+            "type": "number",
+            "description": "Giá mỗi khuỷu, tính bằng mm dời tương đương (mặc định 1000)."
+          },
+          "stub_mm": {
+            "type": "number",
+            "description": "Đoạn thẳng giữ lại sau đầu cố định trước khuỷu (mặc định 59)."
+          },
+          "read_model": {
+            "type": "boolean",
+            "description": "true = đọc thêm hiện trạng trong region_mm từ model đang mở. Mặc định false: không cần Revit."
+          },
+          "replace_ids": {
+            "type": "array",
+            "description": "Phần tử hiện trạng sẽ bị thay, không tính là vật cản.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "replace_labels": {
+            "type": "array",
+            "description": "Nhãn Comments sẽ bị thay (như top_lane_plan).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "label_prefix": {
+            "type": "string",
+            "description": "Tiền tố nhãn chung, bỏ khi khớp replace_labels."
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng hộp [minX, minY, minZ, maxX, maxY, maxZ] mm, toạ độ TÀI LIỆU (không theo frame).",
+            "items": {
+              "type": "number"
+            }
+          },
+          "existing": {
+            "type": "array",
+            "description": "Ảnh chụp hiện trạng (như top_lane_plan), toạ độ TÀI LIỆU.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "existing_risers": {
+            "type": "array",
+            "description": "Ống đứng kèm existing (như top_lane_plan).",
+            "items": {
+              "type": "object"
+            }
+          },
+          "frame": {
+            "type": "object",
+            "description": "Hệ toạ độ cục bộ {origin_mm: [x, y], angle_deg}: toạ độ tài liệu = origin + xoay(angle) · (u, v), góc ngược chiều kim đồng hồ (cùng quy ước module 15). Có frame thì tuyến mới và bóng thêm vào (routes, shadows) khai theo (u, v), và kết quả kèm toạ độ cục bộ. Bỏ trống = không xoay, gốc (0, 0)."
+          },
+          "min_gap_mm": {
+            "type": "number",
+            "description": "CL-08 khe mép ngoài tới mép ngoài nhỏ nhất (mặc định 50)."
+          },
+          "min_overlap_mm": {
+            "type": "number",
+            "description": "CL-08 chồng dọc nhỏ nhất để hai đoạn song song được xét (mặc định 60)."
+          },
+          "max_angle_deg": {
+            "type": "number",
+            "description": "CL-08 lệch hướng tối đa để coi là song song (mặc định 3)."
+          },
+          "same_axis_mm": {
+            "type": "number",
+            "description": "CL-08 hai đoạn cùng hệ có tim lệch nhỏ hơn số này là một tuyến nối nhau, bỏ qua (mặc định 3)."
+          },
+          "max_dz_mm": {
+            "type": "number",
+            "description": "CL-08 hai đoạn lệch cao độ hơn số này là khác tầng, không so (mặc định 2500)."
+          },
+          "tol_mm": {
+            "type": "number",
+            "description": "Dung sai làm tròn: vi phạm khi khe < yêu cầu − tol_mm (mặc định 0,5)."
+          },
+          "exceptions": {
+            "type": "array",
+            "description": "Cặp được miễn: [{a, b, reason}]; a, b là id phần tử hoặc tên tuyến mới (khớp mọi đoạn tuyến#chỉ số). reason bắt buộc. Cặp được miễn vẫn được liệt kê ở exceptions_applied kèm khe thật; ngoại lệ không khớp cặp nào nằm ở exceptions_unused.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "include_risers": {
+            "type": "boolean",
+            "description": "CL-09 xét bóng ống đứng (mặc định true)."
+          },
+          "include_funnels": {
+            "type": "boolean",
+            "description": "CL-09 xét bóng phễu (mặc định true)."
+          },
+          "fixture_keywords": {
+            "type": "array",
+            "description": "Từ khoá (không phân biệt hoa thường) trong tên family hoặc loại để nhận ra phễu; mặc định phễu, phieu, funnel, floor drain.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "riser_gap_mm": {
+            "type": "number",
+            "description": "CL-09 khe riêng cho bóng (mặc định bằng min_gap_mm)."
+          },
+          "riser_z_margin_mm": {
+            "type": "number",
+            "description": "CL-09 nới dải cao độ của đoạn ngang khi so với ống đứng (mặc định 0)."
+          },
+          "ignore_riser_z": {
+            "type": "boolean",
+            "description": "CL-09 true = coi mọi ống đứng là vật cản bất kể cao độ (chỉ nhìn mặt bằng). Mặc định false."
+          },
+          "shadows": {
+            "type": "array",
+            "description": "Bóng thêm: [{name, system, u, v, r_mm, z0_mm, z1_mm}] cho ống đứng hoặc phễu chưa có trong model; u, v theo frame.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "margin_mm": {
+            "type": "number",
+            "description": "Mở rộng vùng đọc quanh phần tử mục tiêu hoặc quanh các tuyến mới (mặc định 600)."
+          },
+          "z_margin_mm": {
+            "type": "number",
+            "description": "Mở rộng vùng đọc theo cao độ quanh phần tử mục tiêu hoặc tuyến mới (mặc định 1000); region_mm thì dùng nguyên văn."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Số cặp và số bóng tối đa trả về mỗi mục (mặc định 200, tối đa 1000)."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.17",
+      "op": "loop_plan",
+      "write": false,
+      "uat_pending": false,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-13 · CL-01 · CL-02 · CL-03 · CL-04 · CL-05 · CL-06",
+      "tool": "CheckClashInfor",
+      "source": "bộ giải thuần ClashRules.cs (LoopSolver, DecideSite) trên ClashRules.Plan; kết quả là tham số của op reroute",
+      "description": "Giải VÒNG, chỉ lập kế hoạch: quét cả mạng, gom cặp va thành cụm theo tuyến cắt qua (CL-02), chọn cụm nặng nhất, chọn bên nhường theo CL-13 (số ít né số nhiều: 1 ống úp lên né 4 ống), lập cầu bằng đúng bộ giải reroute_preview, cập nhật hình học trong bộ nhớ rồi quét lại CẢ mạng, lặp tới khi hết va. Mỗi vòng sửa một cụm; chỉ nhận khi số va giảm hẳn, không thì lùi và thử hướng ngược hoặc bên kia. Bắt được đi vòng quanh và số va không giảm, dừng kèm lý do (solved · no_progress · blocked · cycle · safety_cap). Trả danh sách bước có thứ tự (mỗi bước là tham số của reroute), số va trước và sau từng vòng, va mới sinh ra, và phần không giải được kèm số đo. Không mở giao dịch. Có segments thì chạy không cần Revit.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "segments": {
+            "type": "array",
+            "description": "Mạng đưa thẳng vào, KHÔNG cần Revit: mỗi phần tử là một tuyến thẳng {id, kind (pipe|duct|tray|equipment), system (viết tắt), system_name, type, size_mm, od_mm | width_mm + height_mm, insulation_mm, a: [x, y, z], b: [x, y, z], box (thiết bị: 6 số), links (id tuyến nối trực tiếp), pairs_used, movable}. Có segments thì bỏ qua phạm vi quét.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "structure": {
+            "type": "array",
+            "description": "Kết cấu hộp đi kèm segments: [{id, kind (slab|beam|ceiling), box: [minX, minY, minZ, maxX, maxY, maxZ]}].",
+            "items": {
+              "type": "object"
+            }
+          },
+          "req_vertical_mm": {
+            "type": "number",
+            "description": "Chỉ với segments: khe đứng yêu cầu giữa hai tuyến (mặc định 100; trong Revit lấy từ MepClearanceRules)."
+          },
+          "req_side_mm": {
+            "type": "number",
+            "description": "Chỉ với segments: khe ngang yêu cầu giữa hai tuyến (mặc định 50)."
+          },
+          "count_rule": {
+            "type": "boolean",
+            "description": "CL-13: true (mặc định) = xét cả số tuyến ở chỗ giao, bên ít tuyến nhường. false = chỉ hạng CL-01 rồi cỡ."
+          },
+          "count_margin": {
+            "type": "integer",
+            "description": "CL-13: bên ít chỉ nhường khi tổng số lần đổi cao độ ít hơn bên kia ít nhất số này (mặc định 2: ít hơn một tuyến, mỗi cầu hai lần)."
+          },
+          "max_rounds": {
+            "type": "integer",
+            "description": "Chặn an toàn số vòng (mặc định 500, tối đa 5000). Số vòng không thể vượt số cặp va vì mỗi tuyến chỉ có một cầu."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Số dòng tối đa mỗi danh sách trả về (mặc định 200, tối đa 1000)."
+          },
+          "element_ids": {
+            "type": "array",
+            "description": "Phần tử MEP làm mốc: vùng quét là hộp bao của chúng nới margin_mm (tối đa 200). Hoặc dùng system + region_mm, hoặc chỉ region_mm.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "system": {
+            "type": "string",
+            "description": "Viết tắt hoặc một phần tên hệ làm mốc (vd WP, CHWS). Dùng khi không truyền element_ids."
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng quét [minX, minY, minZ, maxX, maxY, maxZ] mm, toạ độ tài liệu. Có region_mm thì mọi MEP trong vùng là mạng (không nới thêm).",
+            "items": {
+              "type": "number"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "description": "Khi dùng system mà không có region_mm: view (mặc định) hoặc document.",
+            "enum": [
+              "view",
+              "document"
+            ]
+          },
+          "margin_mm": {
+            "type": "number",
+            "description": "Nới vùng quanh phần tử mốc (mặc định 600; theo cao độ nới thêm 600)."
+          },
+          "direction": {
+            "type": "string",
+            "description": "auto (mặc định) = mỗi bước chọn bên ít dời hơn; up · down ép một hướng.",
+            "enum": [
+              "auto",
+              "up",
+              "down"
+            ]
+          },
+          "angle_deg": {
+            "type": "number",
+            "description": "Góc đoạn xiên (mặc định 45). Chỉ 45 hoặc 90 khi ghi."
+          },
+          "min_straight_mm": {
+            "type": "number",
+            "description": "Đoạn thẳng tối thiểu giữa hai co (CL-02, mặc định 150)."
+          },
+          "side_margin_mm": {
+            "type": "number",
+            "description": "Lề tối thiểu của cầu mỗi bên (mặc định 50; mỗi bước tự nâng lên bằng khe ngang yêu cầu lớn nhất của cụm)."
+          },
+          "struct_gap_mm": {
+            "type": "number",
+            "description": "Khe tới đáy dầm, đáy sàn, mặt trên trần (CL-05, mặc định 50)."
+          },
+          "large_duct_mm": {
+            "type": "number",
+            "description": "Ống gió có cạnh lớn nhất từ số này trở lên là ống gió lớn (mặc định 400)."
+          },
+          "search_mm": {
+            "type": "number",
+            "description": "Chỉ xét kết cấu trong khoảng này trên và dưới tim ống (mặc định 2000)."
+          },
+          "probe_step_mm": {
+            "type": "number",
+            "description": "Bước lấy mẫu tia đứng để đọc sàn, dầm, trần dọc tuyến (mặc định 150)."
+          },
+          "link_ids": {
+            "type": "array",
+            "description": "Chỉ lấy sàn, dầm, trần từ tài liệu đang mở và các link này; bỏ trống = mọi link đã nạp.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "accept_unloaded_links": {
+            "type": "boolean",
+            "description": "true = vẫn xét khi còn link chưa nạp. Mặc định từ chối ghi."
+          },
+          "accept_unclassified": {
+            "type": "boolean",
+            "description": "true = chấp nhận hệ không nhận ra được (hạng đoán). Mặc định bước nào dính hệ lạ bị đánh dấu apply_blockers và loop_apply từ chối."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.20",
+      "op": "reroute",
+      "write": true,
+      "uat_pending": true,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-01 · CL-02 · CL-03 · CL-04 · CL-05 · CL-06",
+      "tool": "CheckClashInfor",
+      "source": "LP/CheckClashInfor/Service/MepRerouteService.cs (Reroute, skipCascade, obsBoxOverride)",
+      "description": "Áp phương án của reroute_preview qua MepRerouteService trong khung ghi chung: một lần cắt theo bao gộp, giữ XY, đọc lại từng cầu và từng vật cản trước và sau Commit. Chỉ dựng được phương án 'bump' một cặp nằm trọn trong một đoạn ống; dạng khác trả precheck_failed. dry_run mặc định; ghi thật bị khoá (uat_required) tới khi đạt UAT.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "element_id": {
+            "type": "integer",
+            "description": "Phần tử MEP (ống, ống gió, máng cáp) nằm trên đoạn thẳng cần né. Bắt buộc. Lõi tự tìm đoạn thẳng liên tục chứa nó (qua nối trực tiếp hoặc phụ kiện hai cổng thẳng hàng)."
+          },
+          "direction": {
+            "type": "string",
+            "description": "auto (mặc định) = chọn bên ít dời hơn · up · down. Chỉ giới hạn phương án, không bỏ qua giới hạn sàn, dầm, trần.",
+            "enum": [
+              "auto",
+              "up",
+              "down"
+            ]
+          },
+          "angle_deg": {
+            "type": "number",
+            "description": "Góc đoạn xiên (mặc định 45). Chỉ 45 hoặc 90 khi ghi, vì MepRerouteService chỉ có hai kiểu cắt."
+          },
+          "max_pairs": {
+            "type": "integer",
+            "description": "Số cặp đổi cao độ tối đa trên một tuyến (CL-03, mặc định 1). Tăng lên chỉ khi người gọi nói rõ; thao tác ghi vẫn chỉ dựng được một cặp."
+          },
+          "min_straight_mm": {
+            "type": "number",
+            "description": "Đoạn thẳng tối thiểu giữa hai co (CL-02, mặc định 150; thực tế lấy max(số này, cỡ ống) như MepRerouteService)."
+          },
+          "side_margin_mm": {
+            "type": "number",
+            "description": "Lề của cầu mỗi bên ngoài mép vật cản (mặc định 50)."
+          },
+          "struct_gap_mm": {
+            "type": "number",
+            "description": "Khe tới đáy dầm, đáy sàn, mặt trên trần (CL-05, mặc định 50)."
+          },
+          "shift_from": {
+            "type": "string",
+            "description": "Khi phải chuyển cả đoạn còn lại: end (mặc định) = giữ đầu s=0 ở cao độ cũ · start = giữ đầu cuối.",
+            "enum": [
+              "end",
+              "start"
+            ]
+          },
+          "search_mm": {
+            "type": "number",
+            "description": "Chỉ xét vật cản trong khoảng này trên và dưới tim ống (mặc định 2000)."
+          },
+          "probe_step_mm": {
+            "type": "number",
+            "description": "Bước lấy mẫu tia đứng để đọc sàn, dầm, trần dọc tuyến (mặc định 150)."
+          },
+          "large_duct_mm": {
+            "type": "number",
+            "description": "Ống gió có cạnh lớn nhất từ số này trở lên là ống gió lớn (mặc định 400)."
+          },
+          "link_ids": {
+            "type": "array",
+            "description": "Chỉ lấy sàn, dầm, trần từ tài liệu đang mở và các link này; bỏ trống = mọi link đã nạp.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "accept_unloaded_links": {
+            "type": "boolean",
+            "description": "true = vẫn xét khi còn link chưa nạp (link đó có thể chứa dầm, sàn, trần). Mặc định từ chối ghi."
+          },
+          "accept_unclassified": {
+            "type": "boolean",
+            "description": "true = chấp nhận hệ không nhận ra được (hạng đoán theo mặc định). Mặc định từ chối ghi."
+          },
+          "yield_to_ids": {
+            "type": "array",
+            "description": "Phần tử MEP coi là vật cản mà tuyến này PHẢI nhường dù CL-01 xếp bên kia nhường (CL-13: 1 ống úp lên 4 ống). Các bước của loop_plan dùng tham số này; bỏ trống = như cũ.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "ignore_ids": {
+            "type": "array",
+            "description": "Phần tử MEP KHÔNG coi là vật cản của tuyến này (bên kia nhường, hoặc thuộc cụm khác giải ở vòng sau). Các bước của loop_plan dùng tham số này; bỏ trống = như cũ.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true (MẶC ĐỊNH) = dựng trong giao dịch, đọc lại, rồi LÙI hết — chỉ trả toạ độ và kết quả đọc lại. false = ghi thật."
+          },
+          "allow_workshared": {
+            "type": "boolean",
+            "description": "Tài liệu workshared bị từ chối mặc định; true = cho ghi (chỉ bản sao detach)."
+          },
+          "uat_run": {
+            "type": "boolean",
+            "description": "Thao tác này CHƯA qua UAT nên dry_run=false bị từ chối (uat_required). true = lượt UAT, chỉ có tác dụng trên tài liệu có chữ UAT trong tên."
+          }
+        }
+      }
+    },
+    {
+      "id": "14.21",
+      "op": "loop_apply",
+      "write": true,
+      "uat_pending": true,
+      "opened": true,
+      "status": "chuẩn",
+      "rule": "CL-13 · CL-01 · CL-02 · CL-03 · CL-05",
+      "tool": "CheckClashInfor",
+      "source": "ClashApi.OpReroute (MepRerouteService.Reroute) lặp theo kế hoạch của loop_plan",
+      "description": "Chạy các bước của loop_plan trong MỘT khung ghi chung (một TransactionGroup, một Transaction, không mở nhóm riêng): mỗi bước dựng lại phương án trên mô hình hiện tại, gọi MepRerouteService, đọc lại cầu, rồi quét lại CẢ mạng bằng hình học thật. Bước nào làm TĂNG số va thì lùi cả lượt. dry_run mặc định (dựng, đo, lùi hết); ghi thật bị khoá (uat_required) tới khi đạt UAT.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "description": "Các bước của loop_plan, theo thứ tự: mỗi phần tử có args là tham số gọi thẳng op reroute ({element_id, direction, yield_to_ids, ignore_ids, ...}); các khoá khác (n, round, số va trước sau) được bỏ qua. Tối đa 200 bước.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "plan_clashes_before": {
+            "type": "integer",
+            "description": "Số va loop_plan đã đếm lúc lập kế hoạch. Có thì lệch với số va đo lại bây giờ là từ chối (kế hoạch lỗi thời)."
+          },
+          "element_ids": {
+            "type": "array",
+            "description": "Phần tử MEP làm mốc: vùng quét là hộp bao của chúng nới margin_mm (tối đa 200). Hoặc dùng system + region_mm, hoặc chỉ region_mm.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "system": {
+            "type": "string",
+            "description": "Viết tắt hoặc một phần tên hệ làm mốc (vd WP, CHWS). Dùng khi không truyền element_ids."
+          },
+          "region_mm": {
+            "type": "array",
+            "description": "Vùng quét [minX, minY, minZ, maxX, maxY, maxZ] mm, toạ độ tài liệu. Có region_mm thì mọi MEP trong vùng là mạng (không nới thêm).",
+            "items": {
+              "type": "number"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "description": "Khi dùng system mà không có region_mm: view (mặc định) hoặc document.",
+            "enum": [
+              "view",
+              "document"
+            ]
+          },
+          "margin_mm": {
+            "type": "number",
+            "description": "Nới vùng quanh phần tử mốc (mặc định 600; theo cao độ nới thêm 600)."
+          },
+          "direction": {
+            "type": "string",
+            "description": "auto (mặc định) = mỗi bước chọn bên ít dời hơn; up · down ép một hướng.",
+            "enum": [
+              "auto",
+              "up",
+              "down"
+            ]
+          },
+          "angle_deg": {
+            "type": "number",
+            "description": "Góc đoạn xiên (mặc định 45). Chỉ 45 hoặc 90 khi ghi."
+          },
+          "min_straight_mm": {
+            "type": "number",
+            "description": "Đoạn thẳng tối thiểu giữa hai co (CL-02, mặc định 150)."
+          },
+          "side_margin_mm": {
+            "type": "number",
+            "description": "Lề tối thiểu của cầu mỗi bên (mặc định 50; mỗi bước tự nâng lên bằng khe ngang yêu cầu lớn nhất của cụm)."
+          },
+          "struct_gap_mm": {
+            "type": "number",
+            "description": "Khe tới đáy dầm, đáy sàn, mặt trên trần (CL-05, mặc định 50)."
+          },
+          "large_duct_mm": {
+            "type": "number",
+            "description": "Ống gió có cạnh lớn nhất từ số này trở lên là ống gió lớn (mặc định 400)."
+          },
+          "search_mm": {
+            "type": "number",
+            "description": "Chỉ xét kết cấu trong khoảng này trên và dưới tim ống (mặc định 2000)."
+          },
+          "probe_step_mm": {
+            "type": "number",
+            "description": "Bước lấy mẫu tia đứng để đọc sàn, dầm, trần dọc tuyến (mặc định 150)."
+          },
+          "link_ids": {
+            "type": "array",
+            "description": "Chỉ lấy sàn, dầm, trần từ tài liệu đang mở và các link này; bỏ trống = mọi link đã nạp.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "accept_unloaded_links": {
+            "type": "boolean",
+            "description": "true = vẫn xét khi còn link chưa nạp. Mặc định từ chối ghi."
+          },
+          "accept_unclassified": {
+            "type": "boolean",
+            "description": "true = chấp nhận hệ không nhận ra được (hạng đoán). Mặc định bước nào dính hệ lạ bị đánh dấu apply_blockers và loop_apply từ chối."
+          },
+          "expect_document": {
+            "type": "string",
+            "description": "Tên tài liệu phải đang active; lệch thì từ chối. BẮT BUỘC với thao tác ghi."
+          },
+          "expect_path": {
+            "type": "string",
+            "description": "Tuỳ chọn: đường dẫn đầy đủ của tài liệu (PathName hoặc central); lệch thì từ chối."
+          },
+          "expect_view_id": {
+            "type": "integer",
+            "description": "Tuỳ chọn: ElementId của view phải đang mở; lệch thì từ chối."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true (MẶC ĐỊNH) = dựng trong giao dịch, đọc lại, rồi LÙI hết — chỉ trả toạ độ và kết quả đọc lại. false = ghi thật."
+          },
+          "allow_workshared": {
+            "type": "boolean",
+            "description": "Tài liệu workshared bị từ chối mặc định; true = cho ghi (chỉ bản sao detach)."
+          },
+          "uat_run": {
+            "type": "boolean",
+            "description": "Thao tác này CHƯA qua UAT nên dry_run=false bị từ chối (uat_required). true = lượt UAT, chỉ có tác dụng trên tài liệu có chữ UAT trong tên."
+          }
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "CL-01",
+      "name": "Thứ tự nhường giữa các hệ; bên hạng thấp hơn nhường",
+      "value": "1 thoát nước tự chảy WP·SP·CD và thông hơi VP (giữ nguyên) > 2 FCU và ống gió lớn (≥ 400) > 3 nước lạnh CHW > 4 ống gió nhỏ > 5 chữa cháy > 6 cấp nước PPR (> 7 máng cáp, thêm)",
+      "source": "giao việc CLASH-01 ngày 30/12/2026. KHÁC MepClearanceRules.GetPriority ở CHW so với ống gió nhỏ, PPR so với chữa cháy, FCU: xem TICH-HOP.md mục 4"
+    },
+    {
+      "id": "CL-02",
+      "name": "Vật cản gần nhau trên cùng tuyến gộp thành một bao, qua trong một lần đổi cao độ",
+      "value": "gộp khi khoảng trống giữa hai cầu < chạy xiên đoạn trước + chạy xiên đoạn sau + đoạn thẳng tối thiểu; chạy xiên = dz / tan(góc); đoạn thẳng tối thiểu = max(150, cỡ ống)",
+      "source": "giao việc CLASH-01; 150 và cỡ ống = MepRerouteService.cs:127 (minEdge); RerouteMulti (cs:556) cũng cắt đúng một lần theo bao chung"
+    },
+    {
+      "id": "CL-03",
+      "name": "Mỗi tuyến tối đa một cặp đổi cao độ (đi lệch rồi trở về) hoặc một bước chuyển không trở về",
+      "value": "max_pairs = 1; cần nhiều hơn thì thử chuyển cả đoạn còn lại sang cao độ mới; vẫn không được thì blocked kèm số đo, không dựng nhấp nhô",
+      "source": "giao việc CLASH-01; chủ dự án: \"không được vai bò lên xuống liên tục\""
+    },
+    {
+      "id": "CL-04",
+      "name": "Giữ XY, đổi Z; hết Z hợp lệ mới đề nghị dời ngang và phải nêu số",
+      "value": "lateral_mm = 0 khi có phương án đổi Z; khi blocked nêu lateral.right_mm / left_mm / recommended_mm",
+      "source": "giao việc CLASH-01"
+    },
+    {
+      "id": "CL-05",
+      "name": "Giới hạn trên: đáy dầm hoặc sàn trừ 50; giới hạn dưới: mặt trên trần cộng 50; tính cả bảo ôn",
+      "value": "struct_gap_mm = 50; kích thước ống dùng phủ bì = ống trần + 2 × bảo ôn",
+      "source": "giao việc CLASH-01; khớp MepClearanceRules.BeamClearanceMm = 50 (MepClearanceRule.cs:48)"
+    },
+    {
+      "id": "CL-06",
+      "name": "Ống tự chảy không bao giờ bị né bằng cách nâng lên rồi hạ xuống",
+      "value": "WP·SP·CD (và RP, RW, KP, WW, SW, GI): reroute_preview trả blocked gravity_no_bump; profile_check báo gravity_bump nếu tuyến có đoạn lên rồi xuống",
+      "source": "giao việc CLASH-01"
+    },
+    {
+      "id": "CL-07",
+      "name": "Hệ đúng: mã viết tắt ở tham số VÀ ở MEPSystem của TỪNG cổng End phải bằng hệ phải có; phân biệt undefined (mọi nguồn trống), wrong_system (không nguồn nào khớp, có nguồn mang hệ khác), mixed (có nguồn khớp, có nguồn trống hoặc khác)",
+      "value": "so từng nguồn với hệ phải có, không phân biệt hoa thường; trống, \"-\" và Undefined đều là trống; hệ phải có lấy từ expected (tiền tố nhãn, khớp dài nhất) hoặc từ root_ids lan theo connector; sai nối liền nhau gom thành cụm, đầu cụm là phần tử sát phần tử đã đúng",
+      "source": "giao việc CLA-02 ngày 30/12/2026; ca thật: 15 phần tử nhánh cuối bị Undefined sau khi ghi trong khi lúc dựng đọc ra đúng hệ, tê một cổng đúng một cổng trống (kiem_he.py)"
+    },
+    {
+      "id": "CL-08",
+      "name": "Nhìn từ trên xuống không chồng: mọi đoạn ngang song song, KỂ CẢ khác cao độ và khác hệ, phải hở mép ngoài tới mép ngoài ≥ min_gap_mm; có bảo ôn thì tính từ mặt ngoài bảo ôn",
+      "value": "min_gap_mm 50 · min_overlap_mm 60 (chồng dọc) · max_angle_deg 3 (lệch hướng) · same_axis_mm 3 (hai đoạn cùng tim cùng hệ là một tuyến, bỏ qua) · max_dz_mm 2500 (hơn là khác tầng, không so) · tol_mm 0,5; stacked khi khe làm tròn 0,1 mm < 0, tight khi còn lại; giao cắt vuông góc không tính; đoạn dốc hơn 0,3 hoặc chạy ngang dưới 5 mm không phải đoạn ngang",
+      "source": "giao việc CLA-02 (luật chủ dự án); lan_doc.py. KHÁC SpacingLanes (module 11): xem TICH-HOP.md; dung sai 0,5 là đoán"
+    },
+    {
+      "id": "CL-09",
+      "name": "Bóng ống đứng và phễu là vật cản riêng: khe từ mép ngoài đoạn ngang tới mép ngoài bóng tròn ≥ riser_gap_mm, chỉ tính khi dải cao độ của đoạn ngang (kể bảo ôn) chạm dải cao độ thật của ống đứng",
+      "value": "riser_gap_mm mặc định bằng min_gap_mm (50) · riser_z_margin_mm 0 · ignore_riser_z false; bóng cùng hệ bị bỏ qua; ống đứng bán kính ngoài kể bảo ôn; phễu lấy hình tròn bao hộp bao",
+      "source": "giao việc CLA-02; lan_thu.py (in khe < 30 và lọc tay theo cao độ). Hình tròn bao của phễu và từ khoá nhận phễu là đoán"
+    },
+    {
+      "id": "CL-10",
+      "name": "Chấm phương án TRƯỚC khi dựng: hiện trạng bỏ phần bị thay (id hoặc nhãn), cộng tuyến mới, chấm bằng đúng CL-08 và CL-09 rồi so trước và sau",
+      "value": "verdict: clean (sau 0 vi phạm) · better · same · worse theo số vi phạm rồi số chồng; resolved, introduced, persisted theo cặp; mục thay không khớp phần tử nào được báo để nới vùng",
+      "source": "giao việc CLA-02; lan_thu.py, lan_moi.py. Số thật ca kiểm: hiện trạng 37 cặp 16 chồng; như đã dựng 9 cặp 1 chồng; phương án thiết kế 11 cặp 1 chồng"
+    },
+    {
+      "id": "CL-11",
+      "name": "Tự chia làn mép–mép: dời song song từng đoạn cho đủ khe CL-08, CL-09, đổi ít nhất so với CAD; hai đầu tuyến đứng yên, đầu tê trượt theo ống mẹ; không đảo chiều đoạn",
+      "value": "max_shift_mm 600 · min_leg_mm 80 · wall_gap_mm 20 · stub_mm 59 · jog_cost 1000; hết cách mới bẻ hai khuỷu ngay sau đầu cố định, không bẻ hệ tự chảy (WP, SP, RP, CD); giá dời theo hệ: tự chảy 4, thông hơi và gió 3, nước lạnh máy 2, còn lại 1; không đủ chỗ thì nêu need_mm và have_mm",
+      "source": "chủ dự án 30/12/2026: kiểm mép–mép trên mặt TOP, đưa bộ giải vào workflow. Các ngưỡng 80, 59, 1000 và giá theo hệ là đoán"
+    },
+    {
+      "id": "CL-12",
+      "name": "Lấy tuyến thẳng từ căn đọc bằng xref: mã đoạn, chiều chảy, DN, đường kính ngoài từng đoạn; trả kết quả về đúng mã, đúng chiều, đúng cỡ",
+      "value": "snap_mm 5; đỉnh hai đoạn nối thành tuyến, đỉnh từ ba đoạn thì cặp thẳng hàng là ống chính; đoạn chưa đọc được cỡ nằm ở missing_size và không bao giờ cho status pass",
+      "source": "chủ dự án 30/12/2026: bộ giải xref đã có chiều, hướng, size"
+    },
+    {
+      "id": "CL-13",
+      "name": "Số ít né số nhiều, xét theo CHỖ GIAO: một tuyến cắt qua một cụm tuyến gần nhau (cụm gộp theo CL-02) thì bên ít tuyến nhường, bằng MỘT cầu qua cả cụm (1 ống úp lên né 4 ống)",
+      "value": "thứ tự: (a) kết cấu, thiết bị, ống tự chảy, thông hơi không bao giờ nhường, và tuyến đã dùng hết cặp đổi cao độ (CL-03) cũng không nhường được · (b) ống gió lớn không nhường ống nhỏ chỉ vì đếm số · (c) hai bên đều nhường được và tổng số lần đổi cao độ khác nhau ít nhất count_margin (mặc định 2 = một tuyến, mỗi cầu 2 lần; 1 với từ 2 trở lên): bên ít hơn nhường, kể cả khác hạng · (d) còn lại hạng CL-01, rồi cỡ nhỏ nhường cỡ lớn, theo từng tuyến trong cụm; chọn lên hay xuống theo CL-04, CL-05, CL-06 (ClashRules.Plan); kết quả nêu lý do và số lần đổi của cả hai phương án; count_rule=false tắt luật đếm",
+      "source": "chủ dự án 30/12/2026 (giao việc CLASH-03): \"số lượng giao cắt thì lấy số nhỏ né số nhiều, ví dụ 1 ống úp lên né 4 ống\". Ngưỡng \"hẳn\" = 2 lần đổi và việc ống gió lớn không nhường vì đếm là cách đọc của giao việc, cần chủ dự án xác nhận"
+    }
+  ]
+}

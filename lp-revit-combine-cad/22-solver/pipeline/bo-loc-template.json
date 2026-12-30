@@ -1,0 +1,542 @@
+{
+ "nguon": "references/spec/spec.json của skill revit-agent-spec-template (DI_GUIDE_03_BANG_MAU_HE_THONG)",
+ "he": {
+  "BPA": {
+   "filter": "DI_VT_DUCT_BPD",
+   "he_thong": "M-Bypass Air",
+   "mau": "#00CED1",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_HVAC"
+   ]
+  },
+  "BW": {
+   "filter": "DI_VT_DUCT_BW",
+   "he_thong": "E-Busway",
+   "mau": "#FFA500",
+   "view_template": [
+    "DI_ELC_COORD",
+    "DI_E_BUSWAY"
+   ]
+  },
+  "CA": {
+   "filter": "DI_VT_PIPE_CA",
+   "he_thong": "M-Compressed Air",
+   "mau": "#0000FF",
+   "view_template": [
+    "DI_M_GAS"
+   ]
+  },
+  "CD": {
+   "filter": "DI_VT_PIPE_CD",
+   "he_thong": "M-Cond Drain",
+   "mau": "#87CEEB",
+   "view_template": [
+    "DI_M_CD"
+   ]
+  },
+  "CEA": {
+   "filter": "DI_VT_DUCT_CEA",
+   "he_thong": "M-Carpark Exhaust Air",
+   "mau": "#6A1B9A",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_EXHAUST"
+   ]
+  },
+  "CHWR": {
+   "filter": "DI_VT_PIPE_CHWR",
+   "he_thong": "M-Chiller Return",
+   "mau": "#BF00FF",
+   "view_template": [
+    "DI_M_PIPE_CHILLER_COORD"
+   ]
+  },
+  "CHWS": {
+   "filter": "DI_VT_PIPE_CHWS",
+   "he_thong": "M-Chiller Supply",
+   "mau": "#EAAAFF",
+   "view_template": [
+    "DI_M_PIPE_CHILLER_COORD"
+   ]
+  },
+  "CO2": {
+   "filter": "DI_VT_PIPE_CO2",
+   "he_thong": "F-CO2",
+   "mau": "#FF00BF",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "CSA": {
+   "filter": "DI_VT_DUCT_CSA",
+   "he_thong": "M-Carpark Supply Air",
+   "mau": "#7B1FA2",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_FRESH"
+   ]
+  },
+  "CW": {
+   "filter": "DI_VT_PIPE_CW",
+   "he_thong": "P-Cold Water",
+   "mau": "#003FFF",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "CWP": {
+   "filter": "DI_VT_PIPE_CW",
+   "he_thong": "P-Cold Water-Pump",
+   "mau": "#B0B0B0",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "CWR": {
+   "filter": "DI_VT_PIPE_CWR",
+   "he_thong": "M-Cond Return",
+   "mau": "#8D00BD",
+   "view_template": [
+    "DI_M_PIPE_CHILLER_COORD"
+   ]
+  },
+  "CWS": {
+   "filter": "DI_VT_PIPE_CWS",
+   "he_thong": "M-Cond Supply",
+   "mau": "#AD7EBD",
+   "view_template": [
+    "DI_M_PIPE_CHILLER_COORD"
+   ]
+  },
+  "DR": {
+   "filter": "DI_VT_PIPE_DR",
+   "he_thong": "F-Drencher",
+   "mau": "#FF5CA8",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "Dry": {
+   "filter": "DI_VT_PIPE_DRY",
+   "he_thong": "F-Dry",
+   "mau": "#FFAAEA",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "EA": {
+   "filter": "DI_VT_DUCT_EAD",
+   "he_thong": "M-Exhaust Air",
+   "mau": "#67A552",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_EXHAUST"
+   ]
+  },
+  "ELV": {
+   "filter": "DI_VT_PIPE_ELV",
+   "he_thong": "E-ELV",
+   "mau": "#0096FF",
+   "view_template": [
+    "DI_ELC_COORD",
+    "DI_ELC_ELV"
+   ]
+  },
+  "EV": {
+   "filter": "DI_VT_PIPE_EV",
+   "he_thong": "E-EV",
+   "mau": "#FF8C00",
+   "view_template": [
+    "DI_ELC_COORD",
+    "DI_ELC_EV"
+   ]
+  },
+  "FA": {
+   "filter": "DI_VT_DUCT_FAD",
+   "he_thong": "M-Fresh Air",
+   "mau": "#00BFFF",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_FRESH"
+   ]
+  },
+  "FD": {
+   "filter": "DI_VT_PIPE_FD",
+   "he_thong": "F-Drain",
+   "mau": "#005EBD",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "FH": {
+   "filter": "DI_VT_PIPE_FH",
+   "he_thong": "F-Hydrant",
+   "mau": "#C81E1E",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "FHC": {
+   "filter": "DI_VT_PIPE_FHC",
+   "he_thong": "F-FHC",
+   "mau": "#FF00BF",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "FL": {
+   "filter": "DI_VT_PIPE_FOAM",
+   "he_thong": "F-Foam",
+   "mau": "#BD008D",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "FM200": {
+   "filter": "DI_VT_PIPE_FM200",
+   "he_thong": "F-FM200",
+   "mau": "#BD008D",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "FP": {
+   "filter": "DI_VT_PIPE_FP",
+   "he_thong": "F-Sprinkler",
+   "mau": "#FF0000",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "GAS": {
+   "filter": "DI_VT_PIPE_GAS",
+   "he_thong": "M-HVAC Gas",
+   "mau": "#FFFF00",
+   "view_template": [
+    "DI_M_GAS"
+   ]
+  },
+  "GEA": {
+   "filter": "DI_VT_DUCT_GEA",
+   "he_thong": "M-Generator Exhaust Air",
+   "mau": "#4E342E",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_EXHAUST"
+   ]
+  },
+  "GRW": {
+   "filter": "DI_VT_PIPE_GRW",
+   "he_thong": "P-Grey Water",
+   "mau": "#9E9E9E",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "GW": {
+   "filter": "DI_VT_PIPE_GW",
+   "he_thong": "P-Grease Waste Pipe",
+   "mau": "#B4783C",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "HHWR": {
+   "filter": "DI_VT_PIPE_HHWR",
+   "he_thong": "M-Heating Return",
+   "mau": "#FF007F",
+   "view_template": [
+    "DI_M_PIPE_CHILLER_COORD"
+   ]
+  },
+  "HHWS": {
+   "filter": "DI_VT_PIPE_HHWS",
+   "he_thong": "M-Heating Supply",
+   "mau": "#FF003F",
+   "view_template": [
+    "DI_M_PIPE_CHILLER_COORD"
+   ]
+  },
+  "HR": {
+   "filter": "DI_VT_PIPE_HR",
+   "he_thong": "F-Hosereel",
+   "mau": "#FFAAEA",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "HW": {
+   "filter": "DI_VT_PIPE_HWS",
+   "he_thong": "P-Hot Water Supply",
+   "mau": "#FF3C3C",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "HWR": {
+   "filter": "DI_VT_PIPE_HWR",
+   "he_thong": "P-Hot Water Return",
+   "mau": "#FFAAAA",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "HWS": {
+   "filter": "DI_VT_PIPE_HWS",
+   "he_thong": "P-Hot Water Supply",
+   "mau": "#FF3C3C",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "IG": {
+   "filter": "DI_VT_PIPE_IG",
+   "he_thong": "F-Inergen",
+   "mau": "#BD008D",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "KE": {
+   "filter": "DI_VT_DUCT_KED",
+   "he_thong": "M-Kitchen Exhaust Air",
+   "mau": "#FF6600",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_EXHAUST"
+   ]
+  },
+  "KSA": {
+   "filter": "DI_VT_DUCT_KSD",
+   "he_thong": "M-Kitchen Supply Air",
+   "mau": "#FFCC00",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_KITCHEN"
+   ]
+  },
+  "KWP": {
+   "filter": "DI_VT_PIPE_KWP",
+   "he_thong": "P-Kitchen Waste",
+   "mau": "#FF8040",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "LPA": {
+   "filter": "DI_VT_DUCT_LPA",
+   "he_thong": "M-Lift Pressurize Air",
+   "mau": "#D32F2F",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_PCCC"
+   ]
+  },
+  "LPG": {
+   "filter": "DI_VT_PIPE_LPG",
+   "he_thong": "P-LPG",
+   "mau": "#FF8F00",
+   "view_template": [
+    "DI_M_GAS"
+   ]
+  },
+  "MA": {
+   "filter": "DI_VT_DUCT_MAD",
+   "he_thong": "M-Make Up Air",
+   "mau": "#FF007F",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_SA&RA"
+   ]
+  },
+  "MV": {
+   "filter": "DI_VT_PIPE_MV",
+   "he_thong": "E-MV",
+   "mau": "#FF0000",
+   "view_template": [
+    "DI_ELC_COORD",
+    "DI_ELC_MV"
+   ]
+  },
+  "MXA": {
+   "filter": "DI_VT_DUCT_MXA",
+   "he_thong": "M-Mixed Air",
+   "mau": "#FBC02D",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_SA&RA"
+   ]
+  },
+  "NG": {
+   "filter": "DI_VT_PIPE_GS",
+   "he_thong": "P-Natural Gas",
+   "mau": "#FFFF00",
+   "view_template": [
+    "DI_M_GAS"
+   ]
+  },
+  "OA": {
+   "filter": "DI_VT_DUCT_OAD",
+   "he_thong": "M-Outside Air",
+   "mau": "#00FF00",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_FRESH"
+   ]
+  },
+  "OF": {
+   "filter": "DI_VT_PIPE_OF",
+   "he_thong": "P-Overflow",
+   "mau": "#006064",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "PA": {
+   "filter": "DI_VT_DUCT_PAD",
+   "he_thong": "M-Pressurize Air",
+   "mau": "#00684E",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_PCCC"
+   ]
+  },
+  "PCA": {
+   "filter": "DI_VT_DUCT_PCA",
+   "he_thong": "M-Pre-Cooled Air",
+   "mau": "#00D200",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_FRESH"
+   ]
+  },
+  "PMW": {
+   "filter": "DI_VT_PIPE_PMW",
+   "he_thong": "P-Make-up Water",
+   "mau": "#0288D1",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "PW": {
+   "filter": "DI_VT_PIPE_PW",
+   "he_thong": "P-Potable Water",
+   "mau": "#00B0F0",
+   "view_template": [
+    "DI_P_PIPE_WATER_SUPPLY_COORD"
+   ]
+  },
+  "RA": {
+   "filter": "DI_VT_DUCT_RAD",
+   "he_thong": "M-Return Air",
+   "mau": "#00FF7F",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_SA&RA"
+   ]
+  },
+  "RLA": {
+   "filter": "DI_VT_DUCT_RLD",
+   "he_thong": "M-Relief Air",
+   "mau": "#20B2AA",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_HVAC"
+   ]
+  },
+  "RP": {
+   "filter": "DI_VT_PIPE_RW",
+   "he_thong": "P-Rain Water",
+   "mau": "#8000FF",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD",
+    "DI_P_PIPE_RAIN_WATER"
+   ]
+  },
+  "SA": {
+   "filter": "DI_VT_DUCT_SAD",
+   "he_thong": "M-Supply Air",
+   "mau": "#007FFF",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_SA&RA"
+   ]
+  },
+  "SE": {
+   "filter": "DI_VT_DUCT_SED",
+   "he_thong": "M-Smoke Exhaust Air",
+   "mau": "#7FFF00",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_PCCC"
+   ]
+  },
+  "SLP": {
+   "filter": "DI_VT_PIPE_SLP",
+   "he_thong": "P-Sludge Pipe",
+   "mau": "#795548",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "SP": {
+   "filter": "DI_VT_PIPE_SW",
+   "he_thong": "P-Soil Pipe",
+   "mau": "#FF7F00",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "SPK": {
+   "filter": "DI_VT_PIPE_FP",
+   "he_thong": "F-Sprinkler",
+   "mau": "#FF0000",
+   "view_template": [
+    "DI_F_PIPE_COORD"
+   ]
+  },
+  "SW": {
+   "filter": "DI_VT_PIPE_SW",
+   "he_thong": "P-Storm Water",
+   "mau": "#DBB7FF",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "TA": {
+   "filter": "DI_VT_DUCT_TA",
+   "he_thong": "M-Transfer Air",
+   "mau": "#0277BD",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_SA&RA"
+   ]
+  },
+  "TE": {
+   "filter": "DI_VT_DUCT_TED",
+   "he_thong": "M-Toilet Exhaust Air",
+   "mau": "#9933CC",
+   "view_template": [
+    "DI_M_DUCT_COORD",
+    "DI_M_DUCT_EXHAUST"
+   ]
+  },
+  "VP": {
+   "filter": "DI_VT_PIPE_VP",
+   "he_thong": "P-Vent",
+   "mau": "#FFBF00",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  },
+  "WP": {
+   "filter": "DI_VT_PIPE_WW",
+   "he_thong": "P-Waste Pipe",
+   "mau": "#4C2626",
+   "view_template": [
+    "DI_P_PIPE_DRAINAGE_COORD"
+   ]
+  }
+ }
+}

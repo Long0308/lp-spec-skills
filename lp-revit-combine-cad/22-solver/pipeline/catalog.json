@@ -1,0 +1,244 @@
+{
+ "module": "solver",
+ "api": "0.1.0",
+ "module_id": "22",
+ "needs_revit": false,
+ "ops": [
+  {
+   "id": "22.00",
+   "op": "catalog",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Danh sách thao tác kèm JSON Schema.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.01",
+   "op": "status",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Bộ giải sẵn sàng chưa: phiên bản Python, thư viện, bộ chia làn, bộ đổi IFC, lõi xem 3D. Thiếu gì nói cách cài.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.02",
+   "op": "rules",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Mọi luật bộ giải đang áp và giá trị mặc định của từng thông số.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.10",
+   "op": "unit_solve",
+   "write": false,
+   "status": "chuẩn",
+   "description": "GIẢI CẢ CĂN trong một lần gọi: chia làn mép–mép mặt TOP → tự tìm tuyến cho hệ chưa có nét (CHW, CD, FA, TE…) → gỡ chỗ còn chồng → MILP cao độ mọi hệ (1 ống né nhiều ống, nhỏ né lớn, ống dốc đứng yên, chui dầm, tránh trần và bẫy) → phụ kiện từng nút → giá treo → CAD phối hợp và từng hệ → IFC → danh sách lệnh dựng Revit có thứ tự. Trả tóm tắt và đường dẫn tệp. Gọi thao tác này TRƯỚC khi tự nghĩ tuyến.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "unit_file": {
+      "type": "string",
+      "description": "Tệp căn đọc từ xref (cad_reader.read_unit cất; schema lp-spec-qltk/mat-bang). Bắt buộc."
+     },
+     "space_file": {
+      "type": "string",
+      "description": "Tệp không gian: danh sách khối tường, trần, dầm, sàn, cột; hoặc kết quả JSON của cad_reader.space_map. Bắt buộc, hoặc truyền thẳng space."
+     },
+     "space": {
+      "type": [
+       "object",
+       "array"
+      ],
+      "description": "Không gian truyền thẳng, cùng khuôn space_file."
+     },
+     "settings": {
+      "type": "object",
+      "description": "Thông số: doi_khong_gian [dx, dy] (toạ độ bản vẽ → hệ không gian), day_san (đáy sàn chính, mm), cot_san, bao_on {hệ: mm}, noi [{ten, he, od, dn, tu, den, rong, cao, z_dau, duoi_may}] (tuyến tự tìm giữa đầu chờ và máy: CHW, CD, FA, TE…), ngoai_le [[tuyến, tuyến, lý do]], cao_do_co_dinh {hệ: z}, khung_toa_do {origin_mm, angle_deg}, khe, khe_tren, khe_tran, doc. Xem solver.rules."
+     },
+     "settings_file": {
+      "type": "string",
+      "description": "Tệp JSON thông số, thay cho settings."
+     },
+     "out_dir": {
+      "type": "string",
+      "description": "Thư mục ghi kết quả. Bắt buộc. Chỉ ghi trong thư mục này."
+     },
+     "colors_file": {
+      "type": "string",
+      "description": "Bảng màu theo filter của view trong dự án {hệ hoặc nhóm: #RRGGBB}. Bỏ trống = bảng màu template."
+     },
+     "profile_file": {
+      "type": "string",
+      "description": "Tệp JSON kết quả route.type_profile (học từ căn hoặc tầng đã dựng): tự điền ElementId loại ống, hệ, Level vào lệnh dựng và bảo ôn cho hệ chưa khai."
+     },
+     "existing_file": {
+      "type": "string",
+      "description": "Tệp JSON kết quả route.unit_existing (tham số lấy ở `hoi_co_san` của solver.commands): tự điền tê vào trục, đầu phun, thiết bị và báo phần đã dựng."
+     },
+     "time_limit_s": {
+      "type": "number",
+      "description": "Hạn giải MILP, giây (mặc định 60)."
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.11",
+   "op": "commands",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Danh sách lệnh dựng của lần giải gần nhất trong out_dir, lọc theo bước hoặc trạng thái; mỗi lệnh có op, tham số, và tham số còn thiếu phải lấy từ model.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "out_dir": {
+      "type": "string",
+      "description": "Thư mục ghi kết quả. Bắt buộc. Chỉ ghi trong thư mục này."
+     },
+     "step": {
+      "type": "string",
+      "description": "Chỉ một bước, vd B18."
+     },
+     "state": {
+      "type": "string",
+      "description": "san_sang · co_tuyen · luc_chay.",
+      "enum": [
+       "san_sang",
+       "co_tuyen",
+       "luc_chay"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Số lệnh tối đa (mặc định 40)."
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.12",
+   "op": "result",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Đọc một phần kết quả giải: cao_do, nhac, mat_top, cham, phu_kien, gia_treo, ong, khoi, chia_lan.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "out_dir": {
+      "type": "string",
+      "description": "Thư mục ghi kết quả. Bắt buộc. Chỉ ghi trong thư mục này."
+     },
+     "part": {
+      "type": "string",
+      "description": "Phần cần đọc.",
+      "enum": [
+       "cao_do",
+       "nhac",
+       "mat_top",
+       "cham",
+       "phu_kien",
+       "gia_treo",
+       "ong",
+       "khoi",
+       "chia_lan"
+      ]
+     },
+     "system": {
+      "type": "string",
+      "description": "Chỉ một hệ (ong, khoi, phu_kien, gia_treo)."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Số dòng tối đa (mặc định 100)."
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.13",
+   "op": "route_find",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Tìm một tuyến trên mặt bằng giữa hai điểm, né ống, cột, không chạy dọc trong tường, mép–mép đủ khe. Trả điểm gãy, số co, chiều dài.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "array",
+      "description": "[x, y] mm."
+     },
+     "to": {
+      "type": "array",
+      "description": "[x, y] mm."
+     },
+     "width_mm": {
+      "type": "number",
+      "description": "Bề rộng ngoài kể bảo ôn."
+     },
+     "pipes": {
+      "type": "array",
+      "description": "Ống phải né: [{a: [x, y], b: [x, y], od, insulation}]."
+     },
+     "walls": {
+      "type": "array",
+      "description": "Tường: [[x0, y0, x1, y1]]."
+     },
+     "blocks": {
+      "type": "array",
+      "description": "Vùng cấm (cột, hộp kỹ thuật): [[x0, y0, x1, y1]]."
+     },
+     "gap_mm": {
+      "type": "number",
+      "description": "Khe mép–mép (mặc định 50)."
+     },
+     "bends_45": {
+      "type": "boolean",
+      "description": "true = đổi hướng bằng hai lơi 45°."
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  {
+   "id": "22.14",
+   "op": "view",
+   "write": false,
+   "status": "chuẩn",
+   "description": "Mở mô hình 3D của lần giải trong trình duyệt (chỉ máy này). Trả địa chỉ.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "out_dir": {
+      "type": "string",
+      "description": "Thư mục ghi kết quả. Bắt buộc. Chỉ ghi trong thư mục này."
+     },
+     "port": {
+      "type": "integer",
+      "description": "Cổng (mặc định 18960)."
+     },
+     "open": {
+      "type": "boolean",
+      "description": "false = chỉ trả địa chỉ."
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ ]
+}
